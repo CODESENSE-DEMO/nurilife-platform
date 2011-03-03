@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	공통상세코드 (TB_CMM_CODE_DETAIL) SQL Mapper
+	작성자 : 강민호
+-->
+<mapper namespace="cmmCodeDetailDAO">
+
+	<resultMap id="cmmCodeDetail" type="kr.co.nurilife.nbs.cmm.service.CmmCodeDetailVO">
+		<result property="codeId" column="CODE_ID"/>
+		<result property="code" column="CODE"/>
+		<result property="codeNm" column="CODE_NM"/>
+		<result property="codeDc" column="CODE_DC"/>
+		<result property="sortOrdr" column="SORT_ORDR"/>
+		<result property="useAt" column="USE_AT"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertCmmCodeDetail" parameterType="kr.co.nurilife.nbs.cmm.service.CmmCodeDetailVO">
+
+			INSERT INTO TB_CMM_CODE_DETAIL
+				( CODE_ID
+				  , CODE
+				  , CODE_NM
+				  , CODE_DC
+				  , SORT_ORDR
+				  , USE_AT
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{codeId}
+				  , #{code}
+				  , #{codeNm}
+				  , #{codeDc}
+				  , #{sortOrdr}
+				  , #{useAt}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateCmmCodeDetail" parameterType="kr.co.nurilife.nbs.cmm.service.CmmCodeDetailVO">
+
+			UPDATE TB_CMM_CODE_DETAIL
+			SET CODE_NM = #{codeNm},
+			   CODE_DC = #{codeDc},
+			   SORT_ORDR = #{sortOrdr},
+			   USE_AT = #{useAt}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE CODE_ID = #{codeId}
+		   AND CODE = #{code}
+
+	</update>
+
+	<delete id="deleteCmmCodeDetail" parameterType="kr.co.nurilife.nbs.cmm.service.CmmCodeDetailVO">
+
+			DELETE FROM TB_CMM_CODE_DETAIL
+			WHERE CODE_ID = #{codeId}
+		   AND CODE = #{code}
+
+	</delete>
+
+	<select id="selectCmmCodeDetail" parameterType="kr.co.nurilife.nbs.cmm.service.CmmCodeDetailVO" resultMap="cmmCodeDetail">
+
+			SELECT
+				CODE_ID
+				, CODE
+				, CODE_NM
+				, CODE_DC
+				, SORT_ORDR
+				, USE_AT
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_CMM_CODE_DETAIL
+			WHERE CODE_ID = #{codeId}
+		   AND CODE = #{code}
+
+	</select>
+
+	<select id="selectCmmCodeDetailList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.CODE_ID,
+						  A.CODE,
+						  A.CODE_NM,
+						  A.CODE_DC,
+						  A.SORT_ORDR,
+						  A.USE_AT,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_CMM_CODE_DETAIL A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CODE_ID LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CODE_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY CODE_ID, CODE DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectCmmCodeDetailListTotCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_CMM_CODE_DETAIL A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CODE_ID LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CODE_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

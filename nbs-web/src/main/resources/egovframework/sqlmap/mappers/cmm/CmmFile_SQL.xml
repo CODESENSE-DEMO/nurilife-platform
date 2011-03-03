@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	첨부파일 (TB_CMM_FILE) SQL Mapper
+	작성자 : 강민호
+-->
+<mapper namespace="cmmFileDAO">
+
+	<resultMap id="cmmFile" type="kr.co.nurilife.nbs.cmm.service.CmmFileVO">
+		<result property="atchFileId" column="ATCH_FILE_ID"/>
+		<result property="fileSn" column="FILE_SN"/>
+		<result property="fileStreCours" column="FILE_STRE_COURS"/>
+		<result property="streFileNm" column="STRE_FILE_NM"/>
+		<result property="orignlFileNm" column="ORIGNL_FILE_NM"/>
+		<result property="fileExtsn" column="FILE_EXTSN"/>
+		<result property="fileSize" column="FILE_SIZE"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertCmmFile" parameterType="kr.co.nurilife.nbs.cmm.service.CmmFileVO">
+
+			INSERT INTO TB_CMM_FILE
+				( ATCH_FILE_ID
+				  , FILE_SN
+				  , FILE_STRE_COURS
+				  , STRE_FILE_NM
+				  , ORIGNL_FILE_NM
+				  , FILE_EXTSN
+				  , FILE_SIZE
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{atchFileId}
+				  , #{fileSn}
+				  , #{fileStreCours}
+				  , #{streFileNm}
+				  , #{orignlFileNm}
+				  , #{fileExtsn}
+				  , #{fileSize}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateCmmFile" parameterType="kr.co.nurilife.nbs.cmm.service.CmmFileVO">
+
+			UPDATE TB_CMM_FILE
+			SET FILE_STRE_COURS = #{fileStreCours},
+			   STRE_FILE_NM = #{streFileNm},
+			   ORIGNL_FILE_NM = #{orignlFileNm},
+			   FILE_EXTSN = #{fileExtsn},
+			   FILE_SIZE = #{fileSize}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE ATCH_FILE_ID = #{atchFileId}
+		   AND FILE_SN = #{fileSn}
+
+	</update>
+
+	<delete id="deleteCmmFile" parameterType="kr.co.nurilife.nbs.cmm.service.CmmFileVO">
+
+			DELETE FROM TB_CMM_FILE
+			WHERE ATCH_FILE_ID = #{atchFileId}
+		   AND FILE_SN = #{fileSn}
+
+	</delete>
+
+	<select id="selectCmmFile" parameterType="kr.co.nurilife.nbs.cmm.service.CmmFileVO" resultMap="cmmFile">
+
+			SELECT
+				ATCH_FILE_ID
+				, FILE_SN
+				, FILE_STRE_COURS
+				, STRE_FILE_NM
+				, ORIGNL_FILE_NM
+				, FILE_EXTSN
+				, FILE_SIZE
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_CMM_FILE
+			WHERE ATCH_FILE_ID = #{atchFileId}
+		   AND FILE_SN = #{fileSn}
+
+	</select>
+
+	<select id="selectCmmFileList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.ATCH_FILE_ID,
+						  A.FILE_SN,
+						  A.FILE_STRE_COURS,
+						  A.STRE_FILE_NM,
+						  A.ORIGNL_FILE_NM,
+						  A.FILE_EXTSN,
+						  A.FILE_SIZE,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_CMM_FILE A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				ATCH_FILE_ID LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				FILE_STRE_COURS LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY ATCH_FILE_ID, FILE_SN DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectCmmFileListTotCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_CMM_FILE A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				ATCH_FILE_ID LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				FILE_STRE_COURS LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

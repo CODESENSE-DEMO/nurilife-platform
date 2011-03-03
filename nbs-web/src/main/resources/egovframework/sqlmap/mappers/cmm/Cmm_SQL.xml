@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cmmDAO">
+
+	<select id="selectCodeDetailList" parameterType="string" resultType="egovMap">
+		SELECT CODE_ID, CODE, CODE_NM, CODE_DC
+		FROM TB_CMM_CODE_DETAIL
+		WHERE CODE_ID = #{codeId}
+		  AND USE_AT = 'Y'
+		ORDER BY SORT_ORDR
+	</select>
+
+	<select id="selectCodeNm" parameterType="map" resultType="string">
+		SELECT CODE_NM FROM TB_CMM_CODE_DETAIL WHERE CODE_ID = #{codeId} AND CODE = #{code}
+	</select>
+
+	<!-- 테이블명/컬럼명은 소스 상수로만 넘어온다 (사용자 입력 아님) -->
+	<select id="selectNextNo" parameterType="map" resultType="string">
+		SELECT #{prefix} || TO_CHAR(SYSDATE, 'YYYYMMDD')
+			   || LPAD(NVL(MAX(TO_NUMBER(SUBSTR(${columnNm}, LENGTH(#{prefix}) + 9))), 0) + 1, 4, '0')
+		FROM ${tableNm}
+		WHERE ${columnNm} LIKE #{prefix} || TO_CHAR(SYSDATE, 'YYYYMMDD') || '%'
+	</select>
+
+	<select id="selectDynamicList" parameterType="map" resultType="egovMap">
+		${sql}
+	</select>
+
+</mapper>
