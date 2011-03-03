@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	판매채널 (TB_PD_SALE_CHANNEL) SQL Mapper
+	작성자 : 장혜린
+-->
+<mapper namespace="pdSaleChannelDAO">
+
+	<resultMap id="pdSaleChannel" type="kr.co.nurilife.nbs.pd.service.PdSaleChannelVO">
+		<result property="prodCd" column="PROD_CD"/>
+		<result property="channelCd" column="CHANNEL_CD"/>
+		<result property="maxSumAssured" column="MAX_SUM_ASSURED"/>
+		<result property="saleYn" column="SALE_YN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertPdSaleChannel" parameterType="kr.co.nurilife.nbs.pd.service.PdSaleChannelVO">
+
+			INSERT INTO TB_PD_SALE_CHANNEL
+				( PROD_CD
+				  , CHANNEL_CD
+				  , MAX_SUM_ASSURED
+				  , SALE_YN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{prodCd}
+				  , #{channelCd}
+				  , #{maxSumAssured}
+				  , #{saleYn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updatePdSaleChannel" parameterType="kr.co.nurilife.nbs.pd.service.PdSaleChannelVO">
+
+			UPDATE TB_PD_SALE_CHANNEL
+			SET MAX_SUM_ASSURED = #{maxSumAssured},
+			   SALE_YN = #{saleYn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE PROD_CD = #{prodCd}
+		   AND CHANNEL_CD = #{channelCd}
+
+	</update>
+
+	<delete id="deletePdSaleChannel" parameterType="kr.co.nurilife.nbs.pd.service.PdSaleChannelVO">
+
+			DELETE FROM TB_PD_SALE_CHANNEL
+			WHERE PROD_CD = #{prodCd}
+		   AND CHANNEL_CD = #{channelCd}
+
+	</delete>
+
+	<select id="selectPdSaleChannel" parameterType="kr.co.nurilife.nbs.pd.service.PdSaleChannelVO" resultMap="pdSaleChannel">
+
+			SELECT
+				PROD_CD
+				, CHANNEL_CD
+				, MAX_SUM_ASSURED
+				, SALE_YN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_PD_SALE_CHANNEL
+			WHERE PROD_CD = #{prodCd}
+		   AND CHANNEL_CD = #{channelCd}
+
+	</select>
+
+	<select id="selectPdSaleChannelList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.PROD_CD,
+						  A.CHANNEL_CD,
+						  A.MAX_SUM_ASSURED,
+						  A.SALE_YN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_PD_SALE_CHANNEL A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				PROD_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				PROD_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY PROD_CD, CHANNEL_CD DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectPdSaleChannelListTotCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_PD_SALE_CHANNEL A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				PROD_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				PROD_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

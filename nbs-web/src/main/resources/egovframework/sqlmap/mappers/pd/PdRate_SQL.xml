@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	보험료율 (TB_PD_RATE) SQL Mapper
+	작성자 : 최동욱
+-->
+<mapper namespace="pdRateDAO">
+
+	<resultMap id="pdRate" type="kr.co.nurilife.nbs.pd.service.PdRateVO">
+		<result property="prodCd" column="PROD_CD"/>
+		<result property="sexCd" column="SEX_CD"/>
+		<result property="insAge" column="INS_AGE"/>
+		<result property="payTermYy" column="PAY_TERM_YY"/>
+		<result property="insTermYy" column="INS_TERM_YY"/>
+		<result property="rate" column="RATE"/>
+		<result property="applyStartDt" column="APPLY_START_DT"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertPdRate" parameterType="kr.co.nurilife.nbs.pd.service.PdRateVO">
+
+			INSERT INTO TB_PD_RATE
+				( PROD_CD
+				  , SEX_CD
+				  , INS_AGE
+				  , PAY_TERM_YY
+				  , INS_TERM_YY
+				  , RATE
+				  , APPLY_START_DT
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{prodCd}
+				  , #{sexCd}
+				  , #{insAge}
+				  , #{payTermYy}
+				  , #{insTermYy}
+				  , #{rate}
+				  , #{applyStartDt}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updatePdRate" parameterType="kr.co.nurilife.nbs.pd.service.PdRateVO">
+
+			UPDATE TB_PD_RATE
+			SET RATE = #{rate},
+			   APPLY_START_DT = #{applyStartDt}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE PROD_CD = #{prodCd}
+		   AND SEX_CD = #{sexCd}
+		   AND INS_AGE = #{insAge}
+		   AND PAY_TERM_YY = #{payTermYy}
+		   AND INS_TERM_YY = #{insTermYy}
+
+	</update>
+
+	<delete id="deletePdRate" parameterType="kr.co.nurilife.nbs.pd.service.PdRateVO">
+
+			DELETE FROM TB_PD_RATE
+			WHERE PROD_CD = #{prodCd}
+		   AND SEX_CD = #{sexCd}
+		   AND INS_AGE = #{insAge}
+		   AND PAY_TERM_YY = #{payTermYy}
+		   AND INS_TERM_YY = #{insTermYy}
+
+	</delete>
+
+	<select id="selectPdRate" parameterType="kr.co.nurilife.nbs.pd.service.PdRateVO" resultMap="pdRate">
+
+			SELECT
+				PROD_CD
+				, SEX_CD
+				, INS_AGE
+				, PAY_TERM_YY
+				, INS_TERM_YY
+				, RATE
+				, APPLY_START_DT
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_PD_RATE
+			WHERE PROD_CD = #{prodCd}
+		   AND SEX_CD = #{sexCd}
+		   AND INS_AGE = #{insAge}
+		   AND PAY_TERM_YY = #{payTermYy}
+		   AND INS_TERM_YY = #{insTermYy}
+
+	</select>
+
+	<select id="selectPdRateList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.PROD_CD,
+						  A.SEX_CD,
+						  A.INS_AGE,
+						  A.PAY_TERM_YY,
+						  A.INS_TERM_YY,
+						  A.RATE,
+						  A.APPLY_START_DT,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_PD_RATE A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				PROD_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				PROD_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY PROD_CD, SEX_CD, INS_AGE, PAY_TERM_YY, INS_TERM_YY DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectPdRateListTotCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_PD_RATE A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				PROD_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				PROD_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

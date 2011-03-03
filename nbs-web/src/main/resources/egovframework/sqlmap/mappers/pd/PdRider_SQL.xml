@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	특약 (TB_PD_RIDER) SQL Mapper
+	작성자 : 한승우
+-->
+<mapper namespace="pdRiderDAO">
+
+	<resultMap id="pdRider" type="kr.co.nurilife.nbs.pd.service.PdRiderVO">
+		<result property="riderCd" column="RIDER_CD"/>
+		<result property="riderNm" column="RIDER_NM"/>
+		<result property="riderTypeCd" column="RIDER_TYPE_CD"/>
+		<result property="minSumAssured" column="MIN_SUM_ASSURED"/>
+		<result property="maxSumAssured" column="MAX_SUM_ASSURED"/>
+		<result property="exemptDays" column="EXEMPT_DAYS"/>
+		<result property="saleYn" column="SALE_YN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertPdRider" parameterType="kr.co.nurilife.nbs.pd.service.PdRiderVO">
+
+			INSERT INTO TB_PD_RIDER
+				( RIDER_CD
+				  , RIDER_NM
+				  , RIDER_TYPE_CD
+				  , MIN_SUM_ASSURED
+				  , MAX_SUM_ASSURED
+				  , EXEMPT_DAYS
+				  , SALE_YN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{riderCd}
+				  , #{riderNm}
+				  , #{riderTypeCd}
+				  , #{minSumAssured}
+				  , #{maxSumAssured}
+				  , #{exemptDays}
+				  , #{saleYn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updatePdRider" parameterType="kr.co.nurilife.nbs.pd.service.PdRiderVO">
+
+			UPDATE TB_PD_RIDER
+			SET RIDER_NM = #{riderNm},
+			   RIDER_TYPE_CD = #{riderTypeCd},
+			   MIN_SUM_ASSURED = #{minSumAssured},
+			   MAX_SUM_ASSURED = #{maxSumAssured},
+			   EXEMPT_DAYS = #{exemptDays},
+			   SALE_YN = #{saleYn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE RIDER_CD = #{riderCd}
+
+	</update>
+
+	<delete id="deletePdRider" parameterType="kr.co.nurilife.nbs.pd.service.PdRiderVO">
+
+			DELETE FROM TB_PD_RIDER
+			WHERE RIDER_CD = #{riderCd}
+
+	</delete>
+
+	<select id="selectPdRider" parameterType="kr.co.nurilife.nbs.pd.service.PdRiderVO" resultMap="pdRider">
+
+			SELECT
+				RIDER_CD
+				, RIDER_NM
+				, RIDER_TYPE_CD
+				, MIN_SUM_ASSURED
+				, MAX_SUM_ASSURED
+				, EXEMPT_DAYS
+				, SALE_YN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_PD_RIDER
+			WHERE RIDER_CD = #{riderCd}
+
+	</select>
+
+	<select id="selectPdRiderList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.RIDER_CD,
+						  A.RIDER_NM,
+						  A.RIDER_TYPE_CD,
+						  A.MIN_SUM_ASSURED,
+						  A.MAX_SUM_ASSURED,
+						  A.EXEMPT_DAYS,
+						  A.SALE_YN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_PD_RIDER A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				RIDER_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				RIDER_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY RIDER_CD DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectPdRiderListTotCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_PD_RIDER A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				RIDER_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				RIDER_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

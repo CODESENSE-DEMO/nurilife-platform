@@ -1,0 +1,73 @@
+package kr.co.nurilife.nbs.pd.service;
+
+import java.util.List;
+
+import kr.co.nurilife.nbs.cmm.service.CmmDefaultVO;
+
+/**
+ * @Class Name : PdProdRiderService.java
+ * @Description : 상품특약매핑 Service Interface
+ * @Modification Information
+ * @
+ * @  수정일          수정자         수정내용
+ * @ ------------   --------    ---------------------------
+ * @ 2011.03.24     오지은         최초생성
+ *
+ * @author 누리생명 신계약시스템 구축 TF (오지은)
+ * @since 2011.03.24
+ * @version 1.0
+ * @see
+ *
+ *  Copyright (C) by NURI LIFE INSURANCE All right reserved.
+ */
+public interface PdProdRiderService {
+
+	/**
+	 * 상품특약매핑을(를) 등록한다.
+	 * @param vo - 등록할 정보가 담긴 PdProdRiderVO
+	 * @return 등록 결과
+	 * @exception Exception
+	 */
+	String insertPdProdRider(PdProdRiderVO vo) throws Exception;
+
+	/**
+	 * 상품특약매핑을(를) 수정한다.
+	 * @param vo - 수정할 정보가 담긴 PdProdRiderVO
+	 * @return void형
+	 * @exception Exception
+	 */
+	void updatePdProdRider(PdProdRiderVO vo) throws Exception;
+
+	/**
+	 * 상품특약매핑을(를) 삭제한다.
+	 * @param vo - 삭제할 정보가 담긴 PdProdRiderVO
+	 * @return void형
+	 * @exception Exception
+	 */
+	void deletePdProdRider(PdProdRiderVO vo) throws Exception;
+
+	/**
+	 * 상품특약매핑을(를) 조회한다.
+	 * @param vo - 조회할 정보가 담긴 PdProdRiderVO
+	 * @return 조회한 상품특약매핑
+	 * @exception Exception
+	 */
+	PdProdRiderVO selectPdProdRider(PdProdRiderVO vo) throws Exception;
+
+	/**
+	 * 상품특약매핑 목록을 조회한다.
+	 * @param searchVO - 조회할 정보가 담긴 VO
+	 * @return 상품특약매핑 목록
+	 * @exception Exception
+	 */
+	List<?> selectPdProdRiderList(CmmDefaultVO searchVO) throws Exception;
+
+	/**
+	 * 상품특약매핑 총 갯수를 조회한다.
+	 * @param searchVO - 조회할 정보가 담긴 VO
+	 * @return 상품특약매핑 총 갯수
+	 * @exception
+	 */
+	int selectPdProdRiderListTotCnt(CmmDefaultVO searchVO);
+
+}

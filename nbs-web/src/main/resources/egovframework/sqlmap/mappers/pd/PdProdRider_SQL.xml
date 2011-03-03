@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	상품특약매핑 (TB_PD_PROD_RIDER) SQL Mapper
+	작성자 : 신미경
+-->
+<mapper namespace="pdProdRiderDAO">
+
+	<resultMap id="pdProdRider" type="kr.co.nurilife.nbs.pd.service.PdProdRiderVO">
+		<result property="prodCd" column="PROD_CD"/>
+		<result property="riderCd" column="RIDER_CD"/>
+		<result property="mandatoryYn" column="MANDATORY_YN"/>
+		<result property="maxRatio" column="MAX_RATIO"/>
+		<result property="sortOrdr" column="SORT_ORDR"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertPdProdRider" parameterType="kr.co.nurilife.nbs.pd.service.PdProdRiderVO">
+
+			INSERT INTO TB_PD_PROD_RIDER
+				( PROD_CD
+				  , RIDER_CD
+				  , MANDATORY_YN
+				  , MAX_RATIO
+				  , SORT_ORDR
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{prodCd}
+				  , #{riderCd}
+				  , #{mandatoryYn}
+				  , #{maxRatio}
+				  , #{sortOrdr}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updatePdProdRider" parameterType="kr.co.nurilife.nbs.pd.service.PdProdRiderVO">
+
+			UPDATE TB_PD_PROD_RIDER
+			SET MANDATORY_YN = #{mandatoryYn},
+			   MAX_RATIO = #{maxRatio},
+			   SORT_ORDR = #{sortOrdr}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE PROD_CD = #{prodCd}
+		   AND RIDER_CD = #{riderCd}
+
+	</update>
+
+	<delete id="deletePdProdRider" parameterType="kr.co.nurilife.nbs.pd.service.PdProdRiderVO">
+
+			DELETE FROM TB_PD_PROD_RIDER
+			WHERE PROD_CD = #{prodCd}
+		   AND RIDER_CD = #{riderCd}
+
+	</delete>
+
+	<select id="selectPdProdRider" parameterType="kr.co.nurilife.nbs.pd.service.PdProdRiderVO" resultMap="pdProdRider">
+
+			SELECT
+				PROD_CD
+				, RIDER_CD
+				, MANDATORY_YN
+				, MAX_RATIO
+				, SORT_ORDR
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_PD_PROD_RIDER
+			WHERE PROD_CD = #{prodCd}
+		   AND RIDER_CD = #{riderCd}
+
+	</select>
+
+	<select id="selectPdProdRiderList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.PROD_CD,
+						  A.RIDER_CD,
+						  A.MANDATORY_YN,
+						  A.MAX_RATIO,
+						  A.SORT_ORDR,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_PD_PROD_RIDER A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				PROD_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				PROD_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY PROD_CD, RIDER_CD DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectPdProdRiderListTotCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_PD_PROD_RIDER A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				PROD_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				PROD_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

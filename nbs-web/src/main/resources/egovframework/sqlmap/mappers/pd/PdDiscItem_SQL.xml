@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	고지항목 (TB_PD_DISC_ITEM) SQL Mapper
+	작성자 : 신미경
+-->
+<mapper namespace="pdDiscItemDAO">
+
+	<resultMap id="pdDiscItem" type="kr.co.nurilife.nbs.pd.service.PdDiscItemVO">
+		<result property="discItemCd" column="DISC_ITEM_CD"/>
+		<result property="discItemNm" column="DISC_ITEM_NM"/>
+		<result property="discTypeCd" column="DISC_TYPE_CD"/>
+		<result property="periodMm" column="PERIOD_MM"/>
+		<result property="sortOrdr" column="SORT_ORDR"/>
+		<result property="useAt" column="USE_AT"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertPdDiscItem" parameterType="kr.co.nurilife.nbs.pd.service.PdDiscItemVO">
+
+			INSERT INTO TB_PD_DISC_ITEM
+				( DISC_ITEM_CD
+				  , DISC_ITEM_NM
+				  , DISC_TYPE_CD
+				  , PERIOD_MM
+				  , SORT_ORDR
+				  , USE_AT
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{discItemCd}
+				  , #{discItemNm}
+				  , #{discTypeCd}
+				  , #{periodMm}
+				  , #{sortOrdr}
+				  , #{useAt}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updatePdDiscItem" parameterType="kr.co.nurilife.nbs.pd.service.PdDiscItemVO">
+
+			UPDATE TB_PD_DISC_ITEM
+			SET DISC_ITEM_NM = #{discItemNm},
+			   DISC_TYPE_CD = #{discTypeCd},
+			   PERIOD_MM = #{periodMm},
+			   SORT_ORDR = #{sortOrdr},
+			   USE_AT = #{useAt}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE DISC_ITEM_CD = #{discItemCd}
+
+	</update>
+
+	<delete id="deletePdDiscItem" parameterType="kr.co.nurilife.nbs.pd.service.PdDiscItemVO">
+
+			DELETE FROM TB_PD_DISC_ITEM
+			WHERE DISC_ITEM_CD = #{discItemCd}
+
+	</delete>
+
+	<select id="selectPdDiscItem" parameterType="kr.co.nurilife.nbs.pd.service.PdDiscItemVO" resultMap="pdDiscItem">
+
+			SELECT
+				DISC_ITEM_CD
+				, DISC_ITEM_NM
+				, DISC_TYPE_CD
+				, PERIOD_MM
+				, SORT_ORDR
+				, USE_AT
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_PD_DISC_ITEM
+			WHERE DISC_ITEM_CD = #{discItemCd}
+
+	</select>
+
+	<select id="selectPdDiscItemList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.DISC_ITEM_CD,
+						  A.DISC_ITEM_NM,
+						  A.DISC_TYPE_CD,
+						  A.PERIOD_MM,
+						  A.SORT_ORDR,
+						  A.USE_AT,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_PD_DISC_ITEM A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				DISC_ITEM_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				DISC_ITEM_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY DISC_ITEM_CD DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectPdDiscItemListTotCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_PD_DISC_ITEM A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				DISC_ITEM_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				DISC_ITEM_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>
