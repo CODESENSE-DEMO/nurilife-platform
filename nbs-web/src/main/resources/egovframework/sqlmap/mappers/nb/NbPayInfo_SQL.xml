@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	초회보험료납입 (TB_NB_PAY_INFO) SQL Mapper
+	작성자 : 오지은
+-->
+<mapper namespace="nbPayInfoDAO">
+
+	<resultMap id="nbPayInfo" type="kr.co.nurilife.nbs.nb.service.NbPayInfoVO">
+		<result property="contNo" column="CONT_NO"/>
+		<result property="payMethodCd" column="PAY_METHOD_CD"/>
+		<result property="bankCd" column="BANK_CD"/>
+		<result property="acctNo" column="ACCT_NO"/>
+		<result property="cardNo" column="CARD_NO"/>
+		<result property="payAmt" column="PAY_AMT"/>
+		<result property="payDt" column="PAY_DT"/>
+		<result property="payStatCd" column="PAY_STAT_CD"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertNbPayInfo" parameterType="kr.co.nurilife.nbs.nb.service.NbPayInfoVO">
+
+			INSERT INTO TB_NB_PAY_INFO
+				( CONT_NO
+				  , PAY_METHOD_CD
+				  , BANK_CD
+				  , ACCT_NO
+				  , CARD_NO
+				  , PAY_AMT
+				  , PAY_DT
+				  , PAY_STAT_CD
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{contNo}
+				  , #{payMethodCd}
+				  , #{bankCd}
+				  , #{acctNo}
+				  , #{cardNo}
+				  , #{payAmt}
+				  , #{payDt}
+				  , #{payStatCd}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateNbPayInfo" parameterType="kr.co.nurilife.nbs.nb.service.NbPayInfoVO">
+
+			UPDATE TB_NB_PAY_INFO
+			SET PAY_METHOD_CD = #{payMethodCd},
+			   BANK_CD = #{bankCd},
+			   ACCT_NO = #{acctNo},
+			   CARD_NO = #{cardNo},
+			   PAY_AMT = #{payAmt},
+			   PAY_DT = #{payDt},
+			   PAY_STAT_CD = #{payStatCd}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE CONT_NO = #{contNo}
+
+	</update>
+
+	<delete id="deleteNbPayInfo" parameterType="kr.co.nurilife.nbs.nb.service.NbPayInfoVO">
+
+			DELETE FROM TB_NB_PAY_INFO
+			WHERE CONT_NO = #{contNo}
+
+	</delete>
+
+	<select id="selectNbPayInfo" parameterType="kr.co.nurilife.nbs.nb.service.NbPayInfoVO" resultMap="nbPayInfo">
+
+			SELECT
+				CONT_NO
+				, PAY_METHOD_CD
+				, BANK_CD
+				, ACCT_NO
+				, CARD_NO
+				, PAY_AMT
+				, PAY_DT
+				, PAY_STAT_CD
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_NB_PAY_INFO
+			WHERE CONT_NO = #{contNo}
+
+	</select>
+
+	<select id="selectNbPayInfoList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.CONT_NO,
+						  A.PAY_METHOD_CD,
+						  A.BANK_CD,
+						  A.ACCT_NO,
+						  A.CARD_NO,
+						  A.PAY_AMT,
+						  A.PAY_DT,
+						  A.PAY_STAT_CD,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_NB_PAY_INFO A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				BANK_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY CONT_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectNbPayInfoListTotCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_NB_PAY_INFO A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				BANK_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

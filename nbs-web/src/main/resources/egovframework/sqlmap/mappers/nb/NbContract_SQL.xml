@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	청약 (TB_NB_CONTRACT) SQL Mapper
+	작성자 : 최동욱
+-->
+<mapper namespace="nbContractDAO">
+
+	<resultMap id="nbContract" type="kr.co.nurilife.nbs.nb.service.NbContractVO">
+		<result property="contNo" column="CONT_NO"/>
+		<result property="prodCd" column="PROD_CD"/>
+		<result property="contractorNo" column="CONTRACTOR_NO"/>
+		<result property="insuredNo" column="INSURED_NO"/>
+		<result property="insuredNm" column="INSURED_NM"/>
+		<result property="juminNo" column="JUMIN_NO"/>
+		<result property="birthDt" column="BIRTH_DT"/>
+		<result property="sexCd" column="SEX_CD"/>
+		<result property="jobCd" column="JOB_CD"/>
+		<result property="jobGrade" column="JOB_GRADE"/>
+		<result property="heightCm" column="HEIGHT_CM"/>
+		<result property="weightKg" column="WEIGHT_KG"/>
+		<result property="smokeYn" column="SMOKE_YN"/>
+		<result property="drinkCd" column="DRINK_CD"/>
+		<result property="foreignYn" column="FOREIGN_YN"/>
+		<result property="visaCd" column="VISA_CD"/>
+		<result property="annualIncome" column="ANNUAL_INCOME"/>
+		<result property="sumAssured" column="SUM_ASSURED"/>
+		<result property="premium" column="PREMIUM"/>
+		<result property="payCycleCd" column="PAY_CYCLE_CD"/>
+		<result property="payTermYy" column="PAY_TERM_YY"/>
+		<result property="insTermYy" column="INS_TERM_YY"/>
+		<result property="contDt" column="CONT_DT"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="uwResultCd" column="UW_RESULT_CD"/>
+		<result property="uwGradeCd" column="UW_GRADE_CD"/>
+		<result property="extraRate" column="EXTRA_RATE"/>
+		<result property="channelCd" column="CHANNEL_CD"/>
+		<result property="agentCd" column="AGENT_CD"/>
+		<result property="branchCd" column="BRANCH_CD"/>
+		<result property="dueBirthDt" column="DUE_BIRTH_DT"/>
+		<result property="annuityStartAge" column="ANNUITY_START_AGE"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertNbContract" parameterType="kr.co.nurilife.nbs.nb.service.NbContractVO">
+
+			INSERT INTO TB_NB_CONTRACT
+				( CONT_NO
+				  , PROD_CD
+				  , CONTRACTOR_NO
+				  , INSURED_NO
+				  , INSURED_NM
+				  , JUMIN_NO
+				  , BIRTH_DT
+				  , SEX_CD
+				  , JOB_CD
+				  , JOB_GRADE
+				  , HEIGHT_CM
+				  , WEIGHT_KG
+				  , SMOKE_YN
+				  , DRINK_CD
+				  , FOREIGN_YN
+				  , VISA_CD
+				  , ANNUAL_INCOME
+				  , SUM_ASSURED
+				  , PREMIUM
+				  , PAY_CYCLE_CD
+				  , PAY_TERM_YY
+				  , INS_TERM_YY
+				  , CONT_DT
+				  , STAT_CD
+				  , UW_RESULT_CD
+				  , UW_GRADE_CD
+				  , EXTRA_RATE
+				  , CHANNEL_CD
+				  , AGENT_CD
+				  , BRANCH_CD
+				  , DUE_BIRTH_DT
+				  , ANNUITY_START_AGE
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{contNo}
+				  , #{prodCd}
+				  , #{contractorNo}
+				  , #{insuredNo}
+				  , #{insuredNm}
+				  , #{juminNo}
+				  , #{birthDt}
+				  , #{sexCd}
+				  , #{jobCd}
+				  , #{jobGrade}
+				  , #{heightCm}
+				  , #{weightKg}
+				  , #{smokeYn}
+				  , #{drinkCd}
+				  , #{foreignYn}
+				  , #{visaCd}
+				  , #{annualIncome}
+				  , #{sumAssured}
+				  , #{premium}
+				  , #{payCycleCd}
+				  , #{payTermYy}
+				  , #{insTermYy}
+				  , #{contDt}
+				  , #{statCd}
+				  , #{uwResultCd}
+				  , #{uwGradeCd}
+				  , #{extraRate}
+				  , #{channelCd}
+				  , #{agentCd}
+				  , #{branchCd}
+				  , #{dueBirthDt}
+				  , #{annuityStartAge}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateNbContract" parameterType="kr.co.nurilife.nbs.nb.service.NbContractVO">
+
+			UPDATE TB_NB_CONTRACT
+			SET PROD_CD = #{prodCd},
+			   CONTRACTOR_NO = #{contractorNo},
+			   INSURED_NO = #{insuredNo},
+			   INSURED_NM = #{insuredNm},
+			   JUMIN_NO = #{juminNo},
+			   BIRTH_DT = #{birthDt},
+			   SEX_CD = #{sexCd},
+			   JOB_CD = #{jobCd},
+			   JOB_GRADE = #{jobGrade},
+			   HEIGHT_CM = #{heightCm},
+			   WEIGHT_KG = #{weightKg},
+			   SMOKE_YN = #{smokeYn},
+			   DRINK_CD = #{drinkCd},
+			   FOREIGN_YN = #{foreignYn},
+			   VISA_CD = #{visaCd},
+			   ANNUAL_INCOME = #{annualIncome},
+			   SUM_ASSURED = #{sumAssured},
+			   PREMIUM = #{premium},
+			   PAY_CYCLE_CD = #{payCycleCd},
+			   PAY_TERM_YY = #{payTermYy},
+			   INS_TERM_YY = #{insTermYy},
+			   CONT_DT = #{contDt},
+			   STAT_CD = #{statCd},
+			   UW_RESULT_CD = #{uwResultCd},
+			   UW_GRADE_CD = #{uwGradeCd},
+			   EXTRA_RATE = #{extraRate},
+			   CHANNEL_CD = #{channelCd},
+			   AGENT_CD = #{agentCd},
+			   BRANCH_CD = #{branchCd},
+			   DUE_BIRTH_DT = #{dueBirthDt},
+			   ANNUITY_START_AGE = #{annuityStartAge}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE CONT_NO = #{contNo}
+
+	</update>
+
+	<delete id="deleteNbContract" parameterType="kr.co.nurilife.nbs.nb.service.NbContractVO">
+
+			DELETE FROM TB_NB_CONTRACT
+			WHERE CONT_NO = #{contNo}
+
+	</delete>
+
+	<select id="selectNbContract" parameterType="kr.co.nurilife.nbs.nb.service.NbContractVO" resultMap="nbContract">
+
+			SELECT
+				CONT_NO
+				, PROD_CD
+				, CONTRACTOR_NO
+				, INSURED_NO
+				, INSURED_NM
+				, JUMIN_NO
+				, BIRTH_DT
+				, SEX_CD
+				, JOB_CD
+				, JOB_GRADE
+				, HEIGHT_CM
+				, WEIGHT_KG
+				, SMOKE_YN
+				, DRINK_CD
+				, FOREIGN_YN
+				, VISA_CD
+				, ANNUAL_INCOME
+				, SUM_ASSURED
+				, PREMIUM
+				, PAY_CYCLE_CD
+				, PAY_TERM_YY
+				, INS_TERM_YY
+				, CONT_DT
+				, STAT_CD
+				, UW_RESULT_CD
+				, UW_GRADE_CD
+				, EXTRA_RATE
+				, CHANNEL_CD
+				, AGENT_CD
+				, BRANCH_CD
+				, DUE_BIRTH_DT
+				, ANNUITY_START_AGE
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_NB_CONTRACT
+			WHERE CONT_NO = #{contNo}
+
+	</select>
+
+	<select id="selectNbContractList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.CONT_NO,
+						  A.PROD_CD,
+						  A.CONTRACTOR_NO,
+						  A.INSURED_NO,
+						  A.INSURED_NM,
+						  A.JUMIN_NO,
+						  A.BIRTH_DT,
+						  A.SEX_CD,
+						  A.JOB_CD,
+						  A.JOB_GRADE,
+						  A.HEIGHT_CM,
+						  A.WEIGHT_KG,
+						  A.SMOKE_YN,
+						  A.DRINK_CD,
+						  A.FOREIGN_YN,
+						  A.VISA_CD,
+						  A.ANNUAL_INCOME,
+						  A.SUM_ASSURED,
+						  A.PREMIUM,
+						  A.PAY_CYCLE_CD,
+						  A.PAY_TERM_YY,
+						  A.INS_TERM_YY,
+						  A.CONT_DT,
+						  A.STAT_CD,
+						  A.UW_RESULT_CD,
+						  A.UW_GRADE_CD,
+						  A.EXTRA_RATE,
+						  A.CHANNEL_CD,
+						  A.AGENT_CD,
+						  A.BRANCH_CD,
+						  A.DUE_BIRTH_DT,
+						  A.ANNUITY_START_AGE,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_NB_CONTRACT A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				PROD_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY CONT_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectNbContractListTotCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_NB_CONTRACT A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				PROD_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	수익자 (TB_NB_BENEFICIARY) SQL Mapper
+	작성자 : 서준호
+-->
+<mapper namespace="nbBeneficiaryDAO">
+
+	<resultMap id="nbBeneficiary" type="kr.co.nurilife.nbs.nb.service.NbBeneficiaryVO">
+		<result property="contNo" column="CONT_NO"/>
+		<result property="benefSeq" column="BENEF_SEQ"/>
+		<result property="benefTypeCd" column="BENEF_TYPE_CD"/>
+		<result property="custNo" column="CUST_NO"/>
+		<result property="benefNm" column="BENEF_NM"/>
+		<result property="relCd" column="REL_CD"/>
+		<result property="shareRate" column="SHARE_RATE"/>
+		<result property="legalHeirYn" column="LEGAL_HEIR_YN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertNbBeneficiary" parameterType="kr.co.nurilife.nbs.nb.service.NbBeneficiaryVO">
+
+			INSERT INTO TB_NB_BENEFICIARY
+				( CONT_NO
+				  , BENEF_SEQ
+				  , BENEF_TYPE_CD
+				  , CUST_NO
+				  , BENEF_NM
+				  , REL_CD
+				  , SHARE_RATE
+				  , LEGAL_HEIR_YN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{contNo}
+				  , #{benefSeq}
+				  , #{benefTypeCd}
+				  , #{custNo}
+				  , #{benefNm}
+				  , #{relCd}
+				  , #{shareRate}
+				  , #{legalHeirYn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateNbBeneficiary" parameterType="kr.co.nurilife.nbs.nb.service.NbBeneficiaryVO">
+
+			UPDATE TB_NB_BENEFICIARY
+			SET BENEF_TYPE_CD = #{benefTypeCd},
+			   CUST_NO = #{custNo},
+			   BENEF_NM = #{benefNm},
+			   REL_CD = #{relCd},
+			   SHARE_RATE = #{shareRate},
+			   LEGAL_HEIR_YN = #{legalHeirYn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE CONT_NO = #{contNo}
+		   AND BENEF_SEQ = #{benefSeq}
+
+	</update>
+
+	<delete id="deleteNbBeneficiary" parameterType="kr.co.nurilife.nbs.nb.service.NbBeneficiaryVO">
+
+			DELETE FROM TB_NB_BENEFICIARY
+			WHERE CONT_NO = #{contNo}
+		   AND BENEF_SEQ = #{benefSeq}
+
+	</delete>
+
+	<select id="selectNbBeneficiary" parameterType="kr.co.nurilife.nbs.nb.service.NbBeneficiaryVO" resultMap="nbBeneficiary">
+
+			SELECT
+				CONT_NO
+				, BENEF_SEQ
+				, BENEF_TYPE_CD
+				, CUST_NO
+				, BENEF_NM
+				, REL_CD
+				, SHARE_RATE
+				, LEGAL_HEIR_YN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_NB_BENEFICIARY
+			WHERE CONT_NO = #{contNo}
+		   AND BENEF_SEQ = #{benefSeq}
+
+	</select>
+
+	<select id="selectNbBeneficiaryList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.CONT_NO,
+						  A.BENEF_SEQ,
+						  A.BENEF_TYPE_CD,
+						  A.CUST_NO,
+						  A.BENEF_NM,
+						  A.REL_CD,
+						  A.SHARE_RATE,
+						  A.LEGAL_HEIR_YN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_NB_BENEFICIARY A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CUST_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY CONT_NO, BENEF_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectNbBeneficiaryListTotCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_NB_BENEFICIARY A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CUST_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

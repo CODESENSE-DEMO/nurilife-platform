@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	피보험자 (TB_NB_INSURED) SQL Mapper
+	작성자 : 한승우
+-->
+<mapper namespace="nbInsuredDAO">
+
+	<resultMap id="nbInsured" type="kr.co.nurilife.nbs.nb.service.NbInsuredVO">
+		<result property="contNo" column="CONT_NO"/>
+		<result property="insuredSeq" column="INSURED_SEQ"/>
+		<result property="custNo" column="CUST_NO"/>
+		<result property="relCd" column="REL_CD"/>
+		<result property="insuredTypeCd" column="INSURED_TYPE_CD"/>
+		<result property="jobCd" column="JOB_CD"/>
+		<result property="jobGrade" column="JOB_GRADE"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertNbInsured" parameterType="kr.co.nurilife.nbs.nb.service.NbInsuredVO">
+
+			INSERT INTO TB_NB_INSURED
+				( CONT_NO
+				  , INSURED_SEQ
+				  , CUST_NO
+				  , REL_CD
+				  , INSURED_TYPE_CD
+				  , JOB_CD
+				  , JOB_GRADE
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{contNo}
+				  , #{insuredSeq}
+				  , #{custNo}
+				  , #{relCd}
+				  , #{insuredTypeCd}
+				  , #{jobCd}
+				  , #{jobGrade}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateNbInsured" parameterType="kr.co.nurilife.nbs.nb.service.NbInsuredVO">
+
+			UPDATE TB_NB_INSURED
+			SET CUST_NO = #{custNo},
+			   REL_CD = #{relCd},
+			   INSURED_TYPE_CD = #{insuredTypeCd},
+			   JOB_CD = #{jobCd},
+			   JOB_GRADE = #{jobGrade}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE CONT_NO = #{contNo}
+		   AND INSURED_SEQ = #{insuredSeq}
+
+	</update>
+
+	<delete id="deleteNbInsured" parameterType="kr.co.nurilife.nbs.nb.service.NbInsuredVO">
+
+			DELETE FROM TB_NB_INSURED
+			WHERE CONT_NO = #{contNo}
+		   AND INSURED_SEQ = #{insuredSeq}
+
+	</delete>
+
+	<select id="selectNbInsured" parameterType="kr.co.nurilife.nbs.nb.service.NbInsuredVO" resultMap="nbInsured">
+
+			SELECT
+				CONT_NO
+				, INSURED_SEQ
+				, CUST_NO
+				, REL_CD
+				, INSURED_TYPE_CD
+				, JOB_CD
+				, JOB_GRADE
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_NB_INSURED
+			WHERE CONT_NO = #{contNo}
+		   AND INSURED_SEQ = #{insuredSeq}
+
+	</select>
+
+	<select id="selectNbInsuredList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.CONT_NO,
+						  A.INSURED_SEQ,
+						  A.CUST_NO,
+						  A.REL_CD,
+						  A.INSURED_TYPE_CD,
+						  A.JOB_CD,
+						  A.JOB_GRADE,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_NB_INSURED A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CUST_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY CONT_NO, INSURED_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectNbInsuredListTotCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_NB_INSURED A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CUST_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

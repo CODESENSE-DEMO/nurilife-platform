@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	청약특약 (TB_NB_RIDER) SQL Mapper
+	작성자 : 장혜린
+-->
+<mapper namespace="nbRiderDAO">
+
+	<resultMap id="nbRider" type="kr.co.nurilife.nbs.nb.service.NbRiderVO">
+		<result property="contNo" column="CONT_NO"/>
+		<result property="riderSeq" column="RIDER_SEQ"/>
+		<result property="riderCd" column="RIDER_CD"/>
+		<result property="riderNm" column="RIDER_NM"/>
+		<result property="riderTypeCd" column="RIDER_TYPE_CD"/>
+		<result property="riderSumAssured" column="RIDER_SUM_ASSURED"/>
+		<result property="riderPremium" column="RIDER_PREMIUM"/>
+		<result property="insTermYy" column="INS_TERM_YY"/>
+		<result property="payTermYy" column="PAY_TERM_YY"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertNbRider" parameterType="kr.co.nurilife.nbs.nb.service.NbRiderVO">
+
+			INSERT INTO TB_NB_RIDER
+				( CONT_NO
+				  , RIDER_SEQ
+				  , RIDER_CD
+				  , RIDER_NM
+				  , RIDER_TYPE_CD
+				  , RIDER_SUM_ASSURED
+				  , RIDER_PREMIUM
+				  , INS_TERM_YY
+				  , PAY_TERM_YY
+				  , STAT_CD
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{contNo}
+				  , #{riderSeq}
+				  , #{riderCd}
+				  , #{riderNm}
+				  , #{riderTypeCd}
+				  , #{riderSumAssured}
+				  , #{riderPremium}
+				  , #{insTermYy}
+				  , #{payTermYy}
+				  , #{statCd}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateNbRider" parameterType="kr.co.nurilife.nbs.nb.service.NbRiderVO">
+
+			UPDATE TB_NB_RIDER
+			SET RIDER_CD = #{riderCd},
+			   RIDER_NM = #{riderNm},
+			   RIDER_TYPE_CD = #{riderTypeCd},
+			   RIDER_SUM_ASSURED = #{riderSumAssured},
+			   RIDER_PREMIUM = #{riderPremium},
+			   INS_TERM_YY = #{insTermYy},
+			   PAY_TERM_YY = #{payTermYy},
+			   STAT_CD = #{statCd}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE CONT_NO = #{contNo}
+		   AND RIDER_SEQ = #{riderSeq}
+
+	</update>
+
+	<delete id="deleteNbRider" parameterType="kr.co.nurilife.nbs.nb.service.NbRiderVO">
+
+			DELETE FROM TB_NB_RIDER
+			WHERE CONT_NO = #{contNo}
+		   AND RIDER_SEQ = #{riderSeq}
+
+	</delete>
+
+	<select id="selectNbRider" parameterType="kr.co.nurilife.nbs.nb.service.NbRiderVO" resultMap="nbRider">
+
+			SELECT
+				CONT_NO
+				, RIDER_SEQ
+				, RIDER_CD
+				, RIDER_NM
+				, RIDER_TYPE_CD
+				, RIDER_SUM_ASSURED
+				, RIDER_PREMIUM
+				, INS_TERM_YY
+				, PAY_TERM_YY
+				, STAT_CD
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_NB_RIDER
+			WHERE CONT_NO = #{contNo}
+		   AND RIDER_SEQ = #{riderSeq}
+
+	</select>
+
+	<select id="selectNbRiderList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.CONT_NO,
+						  A.RIDER_SEQ,
+						  A.RIDER_CD,
+						  A.RIDER_NM,
+						  A.RIDER_TYPE_CD,
+						  A.RIDER_SUM_ASSURED,
+						  A.RIDER_PREMIUM,
+						  A.INS_TERM_YY,
+						  A.PAY_TERM_YY,
+						  A.STAT_CD,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_NB_RIDER A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				RIDER_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY CONT_NO, RIDER_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectNbRiderListTotCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_NB_RIDER A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				RIDER_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

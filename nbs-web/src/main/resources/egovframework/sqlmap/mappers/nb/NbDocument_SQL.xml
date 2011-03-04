@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	구비서류 (TB_NB_DOCUMENT) SQL Mapper
+	작성자 : 신미경
+-->
+<mapper namespace="nbDocumentDAO">
+
+	<resultMap id="nbDocument" type="kr.co.nurilife.nbs.nb.service.NbDocumentVO">
+		<result property="contNo" column="CONT_NO"/>
+		<result property="docSeq" column="DOC_SEQ"/>
+		<result property="docTypeCd" column="DOC_TYPE_CD"/>
+		<result property="submitYn" column="SUBMIT_YN"/>
+		<result property="submitDt" column="SUBMIT_DT"/>
+		<result property="atchFileId" column="ATCH_FILE_ID"/>
+		<result property="checkUserId" column="CHECK_USER_ID"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertNbDocument" parameterType="kr.co.nurilife.nbs.nb.service.NbDocumentVO">
+
+			INSERT INTO TB_NB_DOCUMENT
+				( CONT_NO
+				  , DOC_SEQ
+				  , DOC_TYPE_CD
+				  , SUBMIT_YN
+				  , SUBMIT_DT
+				  , ATCH_FILE_ID
+				  , CHECK_USER_ID
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{contNo}
+				  , #{docSeq}
+				  , #{docTypeCd}
+				  , #{submitYn}
+				  , #{submitDt}
+				  , #{atchFileId}
+				  , #{checkUserId}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateNbDocument" parameterType="kr.co.nurilife.nbs.nb.service.NbDocumentVO">
+
+			UPDATE TB_NB_DOCUMENT
+			SET DOC_TYPE_CD = #{docTypeCd},
+			   SUBMIT_YN = #{submitYn},
+			   SUBMIT_DT = #{submitDt},
+			   ATCH_FILE_ID = #{atchFileId},
+			   CHECK_USER_ID = #{checkUserId}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE CONT_NO = #{contNo}
+		   AND DOC_SEQ = #{docSeq}
+
+	</update>
+
+	<delete id="deleteNbDocument" parameterType="kr.co.nurilife.nbs.nb.service.NbDocumentVO">
+
+			DELETE FROM TB_NB_DOCUMENT
+			WHERE CONT_NO = #{contNo}
+		   AND DOC_SEQ = #{docSeq}
+
+	</delete>
+
+	<select id="selectNbDocument" parameterType="kr.co.nurilife.nbs.nb.service.NbDocumentVO" resultMap="nbDocument">
+
+			SELECT
+				CONT_NO
+				, DOC_SEQ
+				, DOC_TYPE_CD
+				, SUBMIT_YN
+				, SUBMIT_DT
+				, ATCH_FILE_ID
+				, CHECK_USER_ID
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_NB_DOCUMENT
+			WHERE CONT_NO = #{contNo}
+		   AND DOC_SEQ = #{docSeq}
+
+	</select>
+
+	<select id="selectNbDocumentList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.CONT_NO,
+						  A.DOC_SEQ,
+						  A.DOC_TYPE_CD,
+						  A.SUBMIT_YN,
+						  A.SUBMIT_DT,
+						  A.ATCH_FILE_ID,
+						  A.CHECK_USER_ID,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_NB_DOCUMENT A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				DOC_TYPE_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY CONT_NO, DOC_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectNbDocumentListTotCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_NB_DOCUMENT A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				DOC_TYPE_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>
