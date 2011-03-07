@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	고객계좌 (TB_CS_CUST_ACCOUNT) SQL Mapper
+	작성자 : 최동욱
+-->
+<mapper namespace="csCustAccountDAO">
+
+	<resultMap id="csCustAccount" type="kr.co.nurilife.nbs.cs.service.CsCustAccountVO">
+		<result property="custNo" column="CUST_NO"/>
+		<result property="acctSeq" column="ACCT_SEQ"/>
+		<result property="bankCd" column="BANK_CD"/>
+		<result property="acctNo" column="ACCT_NO"/>
+		<result property="depositorNm" column="DEPOSITOR_NM"/>
+		<result property="verifyYn" column="VERIFY_YN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertCsCustAccount" parameterType="kr.co.nurilife.nbs.cs.service.CsCustAccountVO">
+
+			INSERT INTO TB_CS_CUST_ACCOUNT
+				( CUST_NO
+				  , ACCT_SEQ
+				  , BANK_CD
+				  , ACCT_NO
+				  , DEPOSITOR_NM
+				  , VERIFY_YN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{custNo}
+				  , #{acctSeq}
+				  , #{bankCd}
+				  , #{acctNo}
+				  , #{depositorNm}
+				  , #{verifyYn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateCsCustAccount" parameterType="kr.co.nurilife.nbs.cs.service.CsCustAccountVO">
+
+			UPDATE TB_CS_CUST_ACCOUNT
+			SET BANK_CD = #{bankCd},
+			   ACCT_NO = #{acctNo},
+			   DEPOSITOR_NM = #{depositorNm},
+			   VERIFY_YN = #{verifyYn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE CUST_NO = #{custNo}
+		   AND ACCT_SEQ = #{acctSeq}
+
+	</update>
+
+	<delete id="deleteCsCustAccount" parameterType="kr.co.nurilife.nbs.cs.service.CsCustAccountVO">
+
+			DELETE FROM TB_CS_CUST_ACCOUNT
+			WHERE CUST_NO = #{custNo}
+		   AND ACCT_SEQ = #{acctSeq}
+
+	</delete>
+
+	<select id="selectCsCustAccount" parameterType="kr.co.nurilife.nbs.cs.service.CsCustAccountVO" resultMap="csCustAccount">
+
+			SELECT
+				CUST_NO
+				, ACCT_SEQ
+				, BANK_CD
+				, ACCT_NO
+				, DEPOSITOR_NM
+				, VERIFY_YN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_CS_CUST_ACCOUNT
+			WHERE CUST_NO = #{custNo}
+		   AND ACCT_SEQ = #{acctSeq}
+
+	</select>
+
+	<select id="selectCsCustAccountList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.CUST_NO,
+						  A.ACCT_SEQ,
+						  A.BANK_CD,
+						  A.ACCT_NO,
+						  A.DEPOSITOR_NM,
+						  A.VERIFY_YN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_CS_CUST_ACCOUNT A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CUST_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				BANK_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY CUST_NO, ACCT_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectCsCustAccountListTotCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_CS_CUST_ACCOUNT A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CUST_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				BANK_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

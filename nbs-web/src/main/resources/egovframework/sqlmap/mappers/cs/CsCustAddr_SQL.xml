@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	고객주소 (TB_CS_CUST_ADDR) SQL Mapper
+	작성자 : 조은비
+-->
+<mapper namespace="csCustAddrDAO">
+
+	<resultMap id="csCustAddr" type="kr.co.nurilife.nbs.cs.service.CsCustAddrVO">
+		<result property="custNo" column="CUST_NO"/>
+		<result property="addrSeq" column="ADDR_SEQ"/>
+		<result property="addrTypeCd" column="ADDR_TYPE_CD"/>
+		<result property="zip" column="ZIP"/>
+		<result property="addr1" column="ADDR1"/>
+		<result property="addr2" column="ADDR2"/>
+		<result property="mainYn" column="MAIN_YN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertCsCustAddr" parameterType="kr.co.nurilife.nbs.cs.service.CsCustAddrVO">
+
+			INSERT INTO TB_CS_CUST_ADDR
+				( CUST_NO
+				  , ADDR_SEQ
+				  , ADDR_TYPE_CD
+				  , ZIP
+				  , ADDR1
+				  , ADDR2
+				  , MAIN_YN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{custNo}
+				  , #{addrSeq}
+				  , #{addrTypeCd}
+				  , #{zip}
+				  , #{addr1}
+				  , #{addr2}
+				  , #{mainYn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateCsCustAddr" parameterType="kr.co.nurilife.nbs.cs.service.CsCustAddrVO">
+
+			UPDATE TB_CS_CUST_ADDR
+			SET ADDR_TYPE_CD = #{addrTypeCd},
+			   ZIP = #{zip},
+			   ADDR1 = #{addr1},
+			   ADDR2 = #{addr2},
+			   MAIN_YN = #{mainYn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE CUST_NO = #{custNo}
+		   AND ADDR_SEQ = #{addrSeq}
+
+	</update>
+
+	<delete id="deleteCsCustAddr" parameterType="kr.co.nurilife.nbs.cs.service.CsCustAddrVO">
+
+			DELETE FROM TB_CS_CUST_ADDR
+			WHERE CUST_NO = #{custNo}
+		   AND ADDR_SEQ = #{addrSeq}
+
+	</delete>
+
+	<select id="selectCsCustAddr" parameterType="kr.co.nurilife.nbs.cs.service.CsCustAddrVO" resultMap="csCustAddr">
+
+			SELECT
+				CUST_NO
+				, ADDR_SEQ
+				, ADDR_TYPE_CD
+				, ZIP
+				, ADDR1
+				, ADDR2
+				, MAIN_YN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_CS_CUST_ADDR
+			WHERE CUST_NO = #{custNo}
+		   AND ADDR_SEQ = #{addrSeq}
+
+	</select>
+
+	<select id="selectCsCustAddrList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.CUST_NO,
+						  A.ADDR_SEQ,
+						  A.ADDR_TYPE_CD,
+						  A.ZIP,
+						  A.ADDR1,
+						  A.ADDR2,
+						  A.MAIN_YN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_CS_CUST_ADDR A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CUST_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				ZIP LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY CUST_NO, ADDR_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectCsCustAddrListTotCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_CS_CUST_ADDR A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CUST_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				ZIP LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

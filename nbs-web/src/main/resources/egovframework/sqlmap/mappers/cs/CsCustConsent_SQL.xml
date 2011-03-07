@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	고객동의 (TB_CS_CUST_CONSENT) SQL Mapper
+	작성자 : 오지은
+-->
+<mapper namespace="csCustConsentDAO">
+
+	<resultMap id="csCustConsent" type="kr.co.nurilife.nbs.cs.service.CsCustConsentVO">
+		<result property="custNo" column="CUST_NO"/>
+		<result property="consentTypeCd" column="CONSENT_TYPE_CD"/>
+		<result property="consentYn" column="CONSENT_YN"/>
+		<result property="consentDt" column="CONSENT_DT"/>
+		<result property="expireDt" column="EXPIRE_DT"/>
+		<result property="channelCd" column="CHANNEL_CD"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertCsCustConsent" parameterType="kr.co.nurilife.nbs.cs.service.CsCustConsentVO">
+
+			INSERT INTO TB_CS_CUST_CONSENT
+				( CUST_NO
+				  , CONSENT_TYPE_CD
+				  , CONSENT_YN
+				  , CONSENT_DT
+				  , EXPIRE_DT
+				  , CHANNEL_CD
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{custNo}
+				  , #{consentTypeCd}
+				  , #{consentYn}
+				  , #{consentDt}
+				  , #{expireDt}
+				  , #{channelCd}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateCsCustConsent" parameterType="kr.co.nurilife.nbs.cs.service.CsCustConsentVO">
+
+			UPDATE TB_CS_CUST_CONSENT
+			SET CONSENT_YN = #{consentYn},
+			   CONSENT_DT = #{consentDt},
+			   EXPIRE_DT = #{expireDt},
+			   CHANNEL_CD = #{channelCd}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE CUST_NO = #{custNo}
+		   AND CONSENT_TYPE_CD = #{consentTypeCd}
+
+	</update>
+
+	<delete id="deleteCsCustConsent" parameterType="kr.co.nurilife.nbs.cs.service.CsCustConsentVO">
+
+			DELETE FROM TB_CS_CUST_CONSENT
+			WHERE CUST_NO = #{custNo}
+		   AND CONSENT_TYPE_CD = #{consentTypeCd}
+
+	</delete>
+
+	<select id="selectCsCustConsent" parameterType="kr.co.nurilife.nbs.cs.service.CsCustConsentVO" resultMap="csCustConsent">
+
+			SELECT
+				CUST_NO
+				, CONSENT_TYPE_CD
+				, CONSENT_YN
+				, CONSENT_DT
+				, EXPIRE_DT
+				, CHANNEL_CD
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_CS_CUST_CONSENT
+			WHERE CUST_NO = #{custNo}
+		   AND CONSENT_TYPE_CD = #{consentTypeCd}
+
+	</select>
+
+	<select id="selectCsCustConsentList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.CUST_NO,
+						  A.CONSENT_TYPE_CD,
+						  A.CONSENT_YN,
+						  A.CONSENT_DT,
+						  A.EXPIRE_DT,
+						  A.CHANNEL_CD,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_CS_CUST_CONSENT A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CUST_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CUST_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY CUST_NO, CONSENT_TYPE_CD DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectCsCustConsentListTotCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_CS_CUST_CONSENT A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CUST_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CUST_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>
