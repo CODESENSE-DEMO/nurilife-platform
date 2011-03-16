@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	권한 (TB_SY_AUTH) SQL Mapper
+	작성자 : 서준호
+-->
+<mapper namespace="syAuthDAO">
+
+	<resultMap id="syAuth" type="kr.co.nurilife.nbs.sy.service.SyAuthVO">
+		<result property="authCd" column="AUTH_CD"/>
+		<result property="authNm" column="AUTH_NM"/>
+		<result property="authDc" column="AUTH_DC"/>
+		<result property="useAt" column="USE_AT"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertSyAuth" parameterType="kr.co.nurilife.nbs.sy.service.SyAuthVO">
+
+			INSERT INTO TB_SY_AUTH
+				( AUTH_CD
+				  , AUTH_NM
+				  , AUTH_DC
+				  , USE_AT
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{authCd}
+				  , #{authNm}
+				  , #{authDc}
+				  , #{useAt}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateSyAuth" parameterType="kr.co.nurilife.nbs.sy.service.SyAuthVO">
+
+			UPDATE TB_SY_AUTH
+			SET AUTH_NM = #{authNm},
+			   AUTH_DC = #{authDc},
+			   USE_AT = #{useAt}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE AUTH_CD = #{authCd}
+
+	</update>
+
+	<delete id="deleteSyAuth" parameterType="kr.co.nurilife.nbs.sy.service.SyAuthVO">
+
+			DELETE FROM TB_SY_AUTH
+			WHERE AUTH_CD = #{authCd}
+
+	</delete>
+
+	<select id="selectSyAuth" parameterType="kr.co.nurilife.nbs.sy.service.SyAuthVO" resultMap="syAuth">
+
+			SELECT
+				AUTH_CD
+				, AUTH_NM
+				, AUTH_DC
+				, USE_AT
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_SY_AUTH
+			WHERE AUTH_CD = #{authCd}
+
+	</select>
+
+	<select id="selectSyAuthList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.AUTH_CD,
+						  A.AUTH_NM,
+						  A.AUTH_DC,
+						  A.USE_AT,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_SY_AUTH A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				AUTH_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				AUTH_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY AUTH_CD DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectSyAuthListTotCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_SY_AUTH A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				AUTH_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				AUTH_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	공지사항 (TB_SY_NOTICE) SQL Mapper
+	작성자 : 권혁진
+-->
+<mapper namespace="syNoticeDAO">
+
+	<resultMap id="syNotice" type="kr.co.nurilife.nbs.sy.service.SyNoticeVO">
+		<result property="nttId" column="NTT_ID"/>
+		<result property="nttSj" column="NTT_SJ"/>
+		<result property="nttCn" column="NTT_CN"/>
+		<result property="ntcrId" column="NTCR_ID"/>
+		<result property="ntceBgnde" column="NTCE_BGNDE"/>
+		<result property="ntceEndde" column="NTCE_ENDDE"/>
+		<result property="inqireCo" column="INQIRE_CO"/>
+		<result property="atchFileId" column="ATCH_FILE_ID"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertSyNotice" parameterType="kr.co.nurilife.nbs.sy.service.SyNoticeVO">
+
+			INSERT INTO TB_SY_NOTICE
+				( NTT_ID
+				  , NTT_SJ
+				  , NTT_CN
+				  , NTCR_ID
+				  , NTCE_BGNDE
+				  , NTCE_ENDDE
+				  , INQIRE_CO
+				  , ATCH_FILE_ID
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{nttId}
+				  , #{nttSj}
+				  , #{nttCn}
+				  , #{ntcrId}
+				  , #{ntceBgnde}
+				  , #{ntceEndde}
+				  , #{inqireCo}
+				  , #{atchFileId}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateSyNotice" parameterType="kr.co.nurilife.nbs.sy.service.SyNoticeVO">
+
+			UPDATE TB_SY_NOTICE
+			SET NTT_SJ = #{nttSj},
+			   NTT_CN = #{nttCn},
+			   NTCR_ID = #{ntcrId},
+			   NTCE_BGNDE = #{ntceBgnde},
+			   NTCE_ENDDE = #{ntceEndde},
+			   INQIRE_CO = #{inqireCo},
+			   ATCH_FILE_ID = #{atchFileId}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE NTT_ID = #{nttId}
+
+	</update>
+
+	<delete id="deleteSyNotice" parameterType="kr.co.nurilife.nbs.sy.service.SyNoticeVO">
+
+			DELETE FROM TB_SY_NOTICE
+			WHERE NTT_ID = #{nttId}
+
+	</delete>
+
+	<select id="selectSyNotice" parameterType="kr.co.nurilife.nbs.sy.service.SyNoticeVO" resultMap="syNotice">
+
+			SELECT
+				NTT_ID
+				, NTT_SJ
+				, NTT_CN
+				, NTCR_ID
+				, NTCE_BGNDE
+				, NTCE_ENDDE
+				, INQIRE_CO
+				, ATCH_FILE_ID
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_SY_NOTICE
+			WHERE NTT_ID = #{nttId}
+
+	</select>
+
+	<select id="selectSyNoticeList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.NTT_ID,
+						  A.NTT_SJ,
+						  A.NTT_CN,
+						  A.NTCR_ID,
+						  A.NTCE_BGNDE,
+						  A.NTCE_ENDDE,
+						  A.INQIRE_CO,
+						  A.ATCH_FILE_ID,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_SY_NOTICE A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				NTT_ID LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				NTT_SJ LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY NTT_ID DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectSyNoticeListTotCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_SY_NOTICE A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				NTT_ID LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				NTT_SJ LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	접속이력 (TB_SY_LOGIN_HIST) SQL Mapper
+	작성자 : 강민호
+-->
+<mapper namespace="syLoginHistDAO">
+
+	<resultMap id="syLoginHist" type="kr.co.nurilife.nbs.sy.service.SyLoginHistVO">
+		<result property="loginSn" column="LOGIN_SN"/>
+		<result property="userId" column="USER_ID"/>
+		<result property="loginIp" column="LOGIN_IP"/>
+		<result property="loginDt" column="LOGIN_DT"/>
+		<result property="loginSuccesAt" column="LOGIN_SUCCES_AT"/>
+		<result property="logoutDt" column="LOGOUT_DT"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertSyLoginHist" parameterType="kr.co.nurilife.nbs.sy.service.SyLoginHistVO">
+
+			INSERT INTO TB_SY_LOGIN_HIST
+				( LOGIN_SN
+				  , USER_ID
+				  , LOGIN_IP
+				  , LOGIN_DT
+				  , LOGIN_SUCCES_AT
+				  , LOGOUT_DT
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{loginSn}
+				  , #{userId}
+				  , #{loginIp}
+				  , #{loginDt}
+				  , #{loginSuccesAt}
+				  , #{logoutDt}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateSyLoginHist" parameterType="kr.co.nurilife.nbs.sy.service.SyLoginHistVO">
+
+			UPDATE TB_SY_LOGIN_HIST
+			SET USER_ID = #{userId},
+			   LOGIN_IP = #{loginIp},
+			   LOGIN_DT = #{loginDt},
+			   LOGIN_SUCCES_AT = #{loginSuccesAt},
+			   LOGOUT_DT = #{logoutDt}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE LOGIN_SN = #{loginSn}
+
+	</update>
+
+	<delete id="deleteSyLoginHist" parameterType="kr.co.nurilife.nbs.sy.service.SyLoginHistVO">
+
+			DELETE FROM TB_SY_LOGIN_HIST
+			WHERE LOGIN_SN = #{loginSn}
+
+	</delete>
+
+	<select id="selectSyLoginHist" parameterType="kr.co.nurilife.nbs.sy.service.SyLoginHistVO" resultMap="syLoginHist">
+
+			SELECT
+				LOGIN_SN
+				, USER_ID
+				, LOGIN_IP
+				, LOGIN_DT
+				, LOGIN_SUCCES_AT
+				, LOGOUT_DT
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_SY_LOGIN_HIST
+			WHERE LOGIN_SN = #{loginSn}
+
+	</select>
+
+	<select id="selectSyLoginHistList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.LOGIN_SN,
+						  A.USER_ID,
+						  A.LOGIN_IP,
+						  A.LOGIN_DT,
+						  A.LOGIN_SUCCES_AT,
+						  A.LOGOUT_DT,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_SY_LOGIN_HIST A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				LOGIN_SN LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				USER_ID LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY LOGIN_SN DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectSyLoginHistListTotCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_SY_LOGIN_HIST A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				LOGIN_SN LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				USER_ID LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	메뉴 (TB_SY_MENU) SQL Mapper
+	작성자 : 임재현
+-->
+<mapper namespace="syMenuDAO">
+
+	<resultMap id="syMenu" type="kr.co.nurilife.nbs.sy.service.SyMenuVO">
+		<result property="menuNo" column="MENU_NO"/>
+		<result property="upperMenuNo" column="UPPER_MENU_NO"/>
+		<result property="menuNm" column="MENU_NM"/>
+		<result property="menuUrl" column="MENU_URL"/>
+		<result property="menuOrdr" column="MENU_ORDR"/>
+		<result property="authCd" column="AUTH_CD"/>
+		<result property="useAt" column="USE_AT"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertSyMenu" parameterType="kr.co.nurilife.nbs.sy.service.SyMenuVO">
+
+			INSERT INTO TB_SY_MENU
+				( MENU_NO
+				  , UPPER_MENU_NO
+				  , MENU_NM
+				  , MENU_URL
+				  , MENU_ORDR
+				  , AUTH_CD
+				  , USE_AT
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{menuNo}
+				  , #{upperMenuNo}
+				  , #{menuNm}
+				  , #{menuUrl}
+				  , #{menuOrdr}
+				  , #{authCd}
+				  , #{useAt}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateSyMenu" parameterType="kr.co.nurilife.nbs.sy.service.SyMenuVO">
+
+			UPDATE TB_SY_MENU
+			SET UPPER_MENU_NO = #{upperMenuNo},
+			   MENU_NM = #{menuNm},
+			   MENU_URL = #{menuUrl},
+			   MENU_ORDR = #{menuOrdr},
+			   AUTH_CD = #{authCd},
+			   USE_AT = #{useAt}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE MENU_NO = #{menuNo}
+
+	</update>
+
+	<delete id="deleteSyMenu" parameterType="kr.co.nurilife.nbs.sy.service.SyMenuVO">
+
+			DELETE FROM TB_SY_MENU
+			WHERE MENU_NO = #{menuNo}
+
+	</delete>
+
+	<select id="selectSyMenu" parameterType="kr.co.nurilife.nbs.sy.service.SyMenuVO" resultMap="syMenu">
+
+			SELECT
+				MENU_NO
+				, UPPER_MENU_NO
+				, MENU_NM
+				, MENU_URL
+				, MENU_ORDR
+				, AUTH_CD
+				, USE_AT
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_SY_MENU
+			WHERE MENU_NO = #{menuNo}
+
+	</select>
+
+	<select id="selectSyMenuList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.MENU_NO,
+						  A.UPPER_MENU_NO,
+						  A.MENU_NM,
+						  A.MENU_URL,
+						  A.MENU_ORDR,
+						  A.AUTH_CD,
+						  A.USE_AT,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_SY_MENU A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				MENU_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				MENU_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY MENU_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectSyMenuListTotCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_SY_MENU A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				MENU_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				MENU_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

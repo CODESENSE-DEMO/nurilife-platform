@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	사용자 (TB_SY_USER) SQL Mapper
+	작성자 : 권혁진
+-->
+<mapper namespace="syUserDAO">
+
+	<resultMap id="syUser" type="kr.co.nurilife.nbs.sy.service.SyUserVO">
+		<result property="userId" column="USER_ID"/>
+		<result property="userNm" column="USER_NM"/>
+		<result property="password" column="PASSWORD"/>
+		<result property="deptCd" column="DEPT_CD"/>
+		<result property="branchCd" column="BRANCH_CD"/>
+		<result property="authCd" column="AUTH_CD"/>
+		<result property="uwGradeCd" column="UW_GRADE_CD"/>
+		<result property="emailAdres" column="EMAIL_ADRES"/>
+		<result property="mbtlnum" column="MBTLNUM"/>
+		<result property="lockAt" column="LOCK_AT"/>
+		<result property="pwdFailCnt" column="PWD_FAIL_CNT"/>
+		<result property="lastLoginDt" column="LAST_LOGIN_DT"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertSyUser" parameterType="kr.co.nurilife.nbs.sy.service.SyUserVO">
+
+			INSERT INTO TB_SY_USER
+				( USER_ID
+				  , USER_NM
+				  , PASSWORD
+				  , DEPT_CD
+				  , BRANCH_CD
+				  , AUTH_CD
+				  , UW_GRADE_CD
+				  , EMAIL_ADRES
+				  , MBTLNUM
+				  , LOCK_AT
+				  , PWD_FAIL_CNT
+				  , LAST_LOGIN_DT
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{userId}
+				  , #{userNm}
+				  , #{password}
+				  , #{deptCd}
+				  , #{branchCd}
+				  , #{authCd}
+				  , #{uwGradeCd}
+				  , #{emailAdres}
+				  , #{mbtlnum}
+				  , #{lockAt}
+				  , #{pwdFailCnt}
+				  , #{lastLoginDt}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateSyUser" parameterType="kr.co.nurilife.nbs.sy.service.SyUserVO">
+
+			UPDATE TB_SY_USER
+			SET USER_NM = #{userNm},
+			   PASSWORD = #{password},
+			   DEPT_CD = #{deptCd},
+			   BRANCH_CD = #{branchCd},
+			   AUTH_CD = #{authCd},
+			   UW_GRADE_CD = #{uwGradeCd},
+			   EMAIL_ADRES = #{emailAdres},
+			   MBTLNUM = #{mbtlnum},
+			   LOCK_AT = #{lockAt},
+			   PWD_FAIL_CNT = #{pwdFailCnt},
+			   LAST_LOGIN_DT = #{lastLoginDt}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE USER_ID = #{userId}
+
+	</update>
+
+	<delete id="deleteSyUser" parameterType="kr.co.nurilife.nbs.sy.service.SyUserVO">
+
+			DELETE FROM TB_SY_USER
+			WHERE USER_ID = #{userId}
+
+	</delete>
+
+	<select id="selectSyUser" parameterType="kr.co.nurilife.nbs.sy.service.SyUserVO" resultMap="syUser">
+
+			SELECT
+				USER_ID
+				, USER_NM
+				, PASSWORD
+				, DEPT_CD
+				, BRANCH_CD
+				, AUTH_CD
+				, UW_GRADE_CD
+				, EMAIL_ADRES
+				, MBTLNUM
+				, LOCK_AT
+				, PWD_FAIL_CNT
+				, LAST_LOGIN_DT
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_SY_USER
+			WHERE USER_ID = #{userId}
+
+	</select>
+
+	<select id="selectSyUserList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.USER_ID,
+						  A.USER_NM,
+						  A.PASSWORD,
+						  A.DEPT_CD,
+						  A.BRANCH_CD,
+						  A.AUTH_CD,
+						  A.UW_GRADE_CD,
+						  A.EMAIL_ADRES,
+						  A.MBTLNUM,
+						  A.LOCK_AT,
+						  A.PWD_FAIL_CNT,
+						  A.LAST_LOGIN_DT,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_SY_USER A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				USER_ID LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				USER_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY USER_ID DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectSyUserListTotCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_SY_USER A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				USER_ID LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				USER_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

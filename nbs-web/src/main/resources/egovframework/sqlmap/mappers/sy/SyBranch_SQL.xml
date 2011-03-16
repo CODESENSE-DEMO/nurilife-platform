@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	지점 (TB_SY_BRANCH) SQL Mapper
+	작성자 : 윤태식
+-->
+<mapper namespace="syBranchDAO">
+
+	<resultMap id="syBranch" type="kr.co.nurilife.nbs.sy.service.SyBranchVO">
+		<result property="branchCd" column="BRANCH_CD"/>
+		<result property="branchNm" column="BRANCH_NM"/>
+		<result property="upperBranchCd" column="UPPER_BRANCH_CD"/>
+		<result property="branchTypeCd" column="BRANCH_TYPE_CD"/>
+		<result property="telNo" column="TEL_NO"/>
+		<result property="zip" column="ZIP"/>
+		<result property="addr" column="ADDR"/>
+		<result property="useAt" column="USE_AT"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertSyBranch" parameterType="kr.co.nurilife.nbs.sy.service.SyBranchVO">
+
+			INSERT INTO TB_SY_BRANCH
+				( BRANCH_CD
+				  , BRANCH_NM
+				  , UPPER_BRANCH_CD
+				  , BRANCH_TYPE_CD
+				  , TEL_NO
+				  , ZIP
+				  , ADDR
+				  , USE_AT
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{branchCd}
+				  , #{branchNm}
+				  , #{upperBranchCd}
+				  , #{branchTypeCd}
+				  , #{telNo}
+				  , #{zip}
+				  , #{addr}
+				  , #{useAt}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateSyBranch" parameterType="kr.co.nurilife.nbs.sy.service.SyBranchVO">
+
+			UPDATE TB_SY_BRANCH
+			SET BRANCH_NM = #{branchNm},
+			   UPPER_BRANCH_CD = #{upperBranchCd},
+			   BRANCH_TYPE_CD = #{branchTypeCd},
+			   TEL_NO = #{telNo},
+			   ZIP = #{zip},
+			   ADDR = #{addr},
+			   USE_AT = #{useAt}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE BRANCH_CD = #{branchCd}
+
+	</update>
+
+	<delete id="deleteSyBranch" parameterType="kr.co.nurilife.nbs.sy.service.SyBranchVO">
+
+			DELETE FROM TB_SY_BRANCH
+			WHERE BRANCH_CD = #{branchCd}
+
+	</delete>
+
+	<select id="selectSyBranch" parameterType="kr.co.nurilife.nbs.sy.service.SyBranchVO" resultMap="syBranch">
+
+			SELECT
+				BRANCH_CD
+				, BRANCH_NM
+				, UPPER_BRANCH_CD
+				, BRANCH_TYPE_CD
+				, TEL_NO
+				, ZIP
+				, ADDR
+				, USE_AT
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_SY_BRANCH
+			WHERE BRANCH_CD = #{branchCd}
+
+	</select>
+
+	<select id="selectSyBranchList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.BRANCH_CD,
+						  A.BRANCH_NM,
+						  A.UPPER_BRANCH_CD,
+						  A.BRANCH_TYPE_CD,
+						  A.TEL_NO,
+						  A.ZIP,
+						  A.ADDR,
+						  A.USE_AT,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_SY_BRANCH A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				BRANCH_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				BRANCH_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY BRANCH_CD DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectSyBranchListTotCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_SY_BRANCH A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				BRANCH_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				BRANCH_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>
