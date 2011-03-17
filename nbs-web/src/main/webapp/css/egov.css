@@ -1,0 +1,17 @@
+body { font-family: "Malgun Gothic", "맑은 고딕", Dotum, sans-serif; font-size: 12px; color: #333; }
+#menu { text-align: left; background: #f3f6f9; border-bottom: 1px solid #c2d0db; padding: 6px 10px; }
+#menu dl { display: inline-block; vertical-align: top; margin: 0 12px 4px 0; }
+#menu dt { font-weight: bold; color: #1d4f7a; }
+#menu dd { margin: 0; }
+#menu a { color: #333; text-decoration: none; }
+#content_pop { width: 980px; margin: 10px auto; text-align: left; }
+#title li { list-style: none; font-size: 15px; font-weight: bold; color: #1d4f7a; margin: 8px 0; }
+#search ul li, #sysbtn ul li { display: inline-block; list-style: none; margin-right: 4px; }
+table { border-collapse: collapse; }
+table.list, #table table { width: 100%; }
+table.list th, table.list td, #table th, #table td, table.detail th, table.detail td { border: 1px solid #d3e2ec; padding: 4px 6px; }
+table.list th, #table th, table.detail th { background: #eef3f7; }
+.num { text-align: right; }
+.msg { color: #c0392b; margin: 6px 0; }
+.btn, .btn_blue_l a { display: inline-block; padding: 3px 10px; border: 1px solid #1d4f7a; color: #1d4f7a; text-decoration: none; margin: 4px 2px; }
+.tbtd_caption { background: #eef3f7; font-weight: bold; }
