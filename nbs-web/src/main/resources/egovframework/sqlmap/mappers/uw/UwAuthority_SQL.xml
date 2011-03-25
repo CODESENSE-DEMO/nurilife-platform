@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	심사권한 (TB_UW_AUTHORITY) SQL Mapper
+	작성자 : 이정민
+-->
+<mapper namespace="uwAuthorityDAO">
+
+	<resultMap id="uwAuthority" type="kr.co.nurilife.nbs.uw.service.UwAuthorityVO">
+		<result property="uwGradeCd" column="UW_GRADE_CD"/>
+		<result property="gradeNm" column="GRADE_NM"/>
+		<result property="maxSumAssured" column="MAX_SUM_ASSURED"/>
+		<result property="rejectAuthYn" column="REJECT_AUTH_YN"/>
+		<result property="substdAuthYn" column="SUBSTD_AUTH_YN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertUwAuthority" parameterType="kr.co.nurilife.nbs.uw.service.UwAuthorityVO">
+
+			INSERT INTO TB_UW_AUTHORITY
+				( UW_GRADE_CD
+				  , GRADE_NM
+				  , MAX_SUM_ASSURED
+				  , REJECT_AUTH_YN
+				  , SUBSTD_AUTH_YN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{uwGradeCd}
+				  , #{gradeNm}
+				  , #{maxSumAssured}
+				  , #{rejectAuthYn}
+				  , #{substdAuthYn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateUwAuthority" parameterType="kr.co.nurilife.nbs.uw.service.UwAuthorityVO">
+
+			UPDATE TB_UW_AUTHORITY
+			SET GRADE_NM = #{gradeNm},
+			   MAX_SUM_ASSURED = #{maxSumAssured},
+			   REJECT_AUTH_YN = #{rejectAuthYn},
+			   SUBSTD_AUTH_YN = #{substdAuthYn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE UW_GRADE_CD = #{uwGradeCd}
+
+	</update>
+
+	<delete id="deleteUwAuthority" parameterType="kr.co.nurilife.nbs.uw.service.UwAuthorityVO">
+
+			DELETE FROM TB_UW_AUTHORITY
+			WHERE UW_GRADE_CD = #{uwGradeCd}
+
+	</delete>
+
+	<select id="selectUwAuthority" parameterType="kr.co.nurilife.nbs.uw.service.UwAuthorityVO" resultMap="uwAuthority">
+
+			SELECT
+				UW_GRADE_CD
+				, GRADE_NM
+				, MAX_SUM_ASSURED
+				, REJECT_AUTH_YN
+				, SUBSTD_AUTH_YN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_UW_AUTHORITY
+			WHERE UW_GRADE_CD = #{uwGradeCd}
+
+	</select>
+
+	<select id="selectUwAuthorityList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.UW_GRADE_CD,
+						  A.GRADE_NM,
+						  A.MAX_SUM_ASSURED,
+						  A.REJECT_AUTH_YN,
+						  A.SUBSTD_AUTH_YN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_UW_AUTHORITY A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				UW_GRADE_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				GRADE_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY UW_GRADE_CD DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectUwAuthorityListTotCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_UW_AUTHORITY A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				UW_GRADE_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				GRADE_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

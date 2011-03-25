@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	심사이력 (TB_UW_JUDGE_HIST) SQL Mapper
+	작성자 : 윤태식
+-->
+<mapper namespace="uwJudgeHistDAO">
+
+	<resultMap id="uwJudgeHist" type="kr.co.nurilife.nbs.uw.service.UwJudgeHistVO">
+		<result property="contNo" column="CONT_NO"/>
+		<result property="judgeSeq" column="JUDGE_SEQ"/>
+		<result property="resultCd" column="RESULT_CD"/>
+		<result property="gradeCd" column="GRADE_CD"/>
+		<result property="extraRate" column="EXTRA_RATE"/>
+		<result property="reasonCn" column="REASON_CN"/>
+		<result property="autoJudgeYn" column="AUTO_JUDGE_YN"/>
+		<result property="judgeUserId" column="JUDGE_USER_ID"/>
+		<result property="judgeDt" column="JUDGE_DT"/>
+		<result property="ruleVer" column="RULE_VER"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertUwJudgeHist" parameterType="kr.co.nurilife.nbs.uw.service.UwJudgeHistVO">
+
+			INSERT INTO TB_UW_JUDGE_HIST
+				( CONT_NO
+				  , JUDGE_SEQ
+				  , RESULT_CD
+				  , GRADE_CD
+				  , EXTRA_RATE
+				  , REASON_CN
+				  , AUTO_JUDGE_YN
+				  , JUDGE_USER_ID
+				  , JUDGE_DT
+				  , RULE_VER
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{contNo}
+				  , #{judgeSeq}
+				  , #{resultCd}
+				  , #{gradeCd}
+				  , #{extraRate}
+				  , #{reasonCn}
+				  , #{autoJudgeYn}
+				  , #{judgeUserId}
+				  , #{judgeDt}
+				  , #{ruleVer}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateUwJudgeHist" parameterType="kr.co.nurilife.nbs.uw.service.UwJudgeHistVO">
+
+			UPDATE TB_UW_JUDGE_HIST
+			SET RESULT_CD = #{resultCd},
+			   GRADE_CD = #{gradeCd},
+			   EXTRA_RATE = #{extraRate},
+			   REASON_CN = #{reasonCn},
+			   AUTO_JUDGE_YN = #{autoJudgeYn},
+			   JUDGE_USER_ID = #{judgeUserId},
+			   JUDGE_DT = #{judgeDt},
+			   RULE_VER = #{ruleVer}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE CONT_NO = #{contNo}
+		   AND JUDGE_SEQ = #{judgeSeq}
+
+	</update>
+
+	<delete id="deleteUwJudgeHist" parameterType="kr.co.nurilife.nbs.uw.service.UwJudgeHistVO">
+
+			DELETE FROM TB_UW_JUDGE_HIST
+			WHERE CONT_NO = #{contNo}
+		   AND JUDGE_SEQ = #{judgeSeq}
+
+	</delete>
+
+	<select id="selectUwJudgeHist" parameterType="kr.co.nurilife.nbs.uw.service.UwJudgeHistVO" resultMap="uwJudgeHist">
+
+			SELECT
+				CONT_NO
+				, JUDGE_SEQ
+				, RESULT_CD
+				, GRADE_CD
+				, EXTRA_RATE
+				, REASON_CN
+				, AUTO_JUDGE_YN
+				, JUDGE_USER_ID
+				, JUDGE_DT
+				, RULE_VER
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_UW_JUDGE_HIST
+			WHERE CONT_NO = #{contNo}
+		   AND JUDGE_SEQ = #{judgeSeq}
+
+	</select>
+
+	<select id="selectUwJudgeHistList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.CONT_NO,
+						  A.JUDGE_SEQ,
+						  A.RESULT_CD,
+						  A.GRADE_CD,
+						  A.EXTRA_RATE,
+						  A.REASON_CN,
+						  A.AUTO_JUDGE_YN,
+						  A.JUDGE_USER_ID,
+						  A.JUDGE_DT,
+						  A.RULE_VER,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_UW_JUDGE_HIST A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				REASON_CN LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY CONT_NO, JUDGE_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectUwJudgeHistListTotCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_UW_JUDGE_HIST A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				REASON_CN LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

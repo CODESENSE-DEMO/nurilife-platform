@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	심사 판정/저장 SQL
+	작성자 : 박지영
+-->
+<mapper namespace="uwJudgeDAO">
+
+	<select id="selectContract" parameterType="string" resultType="kr.co.nurilife.nbs.nb.service.NbContractVO">
+		SELECT A.*, B.PROD_NM, B.PROD_CAT_CD
+		FROM TB_NB_CONTRACT A
+			 LEFT OUTER JOIN TB_PD_PRODUCT B ON B.PROD_CD = A.PROD_CD
+		WHERE A.CONT_NO = #{contNo}
+	</select>
+
+	<select id="selectRiderList" parameterType="string" resultType="kr.co.nurilife.nbs.nb.service.NbRiderVO">
+		SELECT *
+		FROM TB_NB_RIDER
+		WHERE CONT_NO = #{contNo}
+		  AND NVL(STAT_CD, '01') != '99'
+		ORDER BY RIDER_SEQ
+	</select>
+
+	<select id="selectDisclosureList" parameterType="string" resultType="kr.co.nurilife.nbs.nb.service.NbDisclosureVO">
+		SELECT *
+		FROM TB_NB_DISCLOSURE
+		WHERE CONT_NO = #{contNo}
+		ORDER BY DISC_SEQ
+	</select>
+
+	<select id="selectProduct" parameterType="string" resultType="kr.co.nurilife.nbs.pd.service.PdProductVO">
+		SELECT * FROM TB_PD_PRODUCT WHERE PROD_CD = #{prodCd}
+	</select>
+
+	<select id="selectUwAuthority" parameterType="string" resultType="kr.co.nurilife.nbs.uw.service.UwAuthorityVO">
+		SELECT * FROM TB_UW_AUTHORITY WHERE UW_GRADE_CD = #{uwGradeCd}
+	</select>
+
+	<!-- 누적 사망보험금 : 심사완료/성립 계약의 주계약(종신/정기) + 사망특약 -->
+	<select id="selectAccumDeathAmtList" parameterType="string" resultType="egovMap">
+		SELECT A.CONT_NO,
+			   TO_CHAR(DECODE(B.PROD_CAT_CD, 'WL', A.SUM_ASSURED, 'TL', A.SUM_ASSURED, 0)
+					   + NVL((SELECT SUM(R.RIDER_SUM_ASSURED) FROM TB_NB_RIDER R
+							  WHERE R.CONT_NO = A.CONT_NO AND R.RIDER_TYPE_CD = '01'), 0)) AS DEATH_AMT
+		FROM TB_NB_CONTRACT A
+			 INNER JOIN TB_PD_PRODUCT B ON B.PROD_CD = A.PROD_CD
+		WHERE A.JUMIN_NO = #{juminNo}
+		  AND A.STAT_CD IN ('30', '40')
+	</select>
+
+	<select id="selectMrContCnt" parameterType="string" resultType="int">
+		SELECT COUNT(*)
+		FROM TB_NB_CONTRACT A
+			 INNER JOIN TB_PD_PRODUCT B ON B.PROD_CD = A.PROD_CD
+		WHERE A.JUMIN_NO = #{juminNo}
+		  AND B.PROD_CAT_CD = 'MR'
+		  AND A.STAT_CD = '40'
+	</select>
+
+	<select id="selectLastMedical" parameterType="string" resultType="kr.co.nurilife.nbs.uw.service.UwMedicalVO">
+		SELECT * FROM (
+			SELECT * FROM TB_UW_MEDICAL WHERE CONT_NO = #{contNo} ORDER BY MED_SEQ DESC
+		) WHERE ROWNUM = 1
+	</select>
+
+	<insert id="insertJudgeHist" parameterType="kr.co.nurilife.nbs.uw.service.UwJudgeHistVO">
+		INSERT INTO TB_UW_JUDGE_HIST
+			( CONT_NO, JUDGE_SEQ, RESULT_CD, GRADE_CD, EXTRA_RATE, REASON_CN, AUTO_JUDGE_YN, JUDGE_USER_ID, JUDGE_DT, RULE_VER,
+			  REG_ID, REG_DT, UPD_ID, UPD_DT )
+		VALUES ( #{contNo},
+				 (SELECT NVL(MAX(JUDGE_SEQ), 0) + 1 FROM TB_UW_JUDGE_HIST WHERE CONT_NO = #{contNo}),
+				 #{resultCd}, #{gradeCd}, #{extraRate}, #{reasonCn}, #{autoJudgeYn}, #{judgeUserId},
+				 TO_CHAR(SYSDATE, 'YYYYMMDDHH24MISS'), #{ruleVer},
+				 #{judgeUserId}, SYSDATE, #{judgeUserId}, SYSDATE )
+	</insert>
+
+	<delete id="deleteExclusion" parameterType="string">
+		DELETE FROM TB_UW_EXCLUSION WHERE CONT_NO = #{contNo}
+	</delete>
+
+	<insert id="insertExclusion" parameterType="map">
+		INSERT INTO TB_UW_EXCLUSION
+			( CONT_NO, EXCL_SEQ, EXCL_PART_CD, EXCL_PART_NM, EXCL_PERIOD_YY, EXCL_START_DT, EXCL_END_DT, RIDER_CD,
+			  REG_ID, REG_DT, UPD_ID, UPD_DT )
+		VALUES ( #{contNo}, #{exclSeq}, #{exclPartCd}, #{exclPartNm}, #{exclPeriodYy}, #{exclStartDt},
+				 TO_CHAR(ADD_MONTHS(TO_DATE(#{exclStartDt}, 'YYYYMMDD'), #{exclPeriodYy} * 12) - 1, 'YYYYMMDD'),
+				 #{riderCd}, #{userId}, SYSDATE, #{userId}, SYSDATE )
+	</insert>
+
+	<delete id="deleteExtraPrem" parameterType="string">
+		DELETE FROM TB_UW_EXTRA_PREM WHERE CONT_NO = #{contNo}
+	</delete>
+
+	<insert id="insertExtraPrem" parameterType="map">
+		INSERT INTO TB_UW_EXTRA_PREM
+			( CONT_NO, EXTRA_SEQ, EXTRA_TYPE_CD, EXTRA_RATE, EXTRA_AMT, REASON_CD, REG_ID, REG_DT, UPD_ID, UPD_DT )
+		VALUES ( #{contNo}, #{extraSeq}, #{extraTypeCd}, #{extraRate}, 0, 'AUTO', #{userId}, SYSDATE, #{userId}, SYSDATE )
+	</insert>
+
+	<insert id="insertHold" parameterType="map">
+		INSERT INTO TB_UW_HOLD
+			( CONT_NO, HOLD_SEQ, HOLD_REASON_CD, HOLD_REASON_CN, REQ_DOC_CD, HOLD_DT, HOLD_USER_ID, REG_ID, REG_DT, UPD_ID, UPD_DT )
+		VALUES ( #{contNo},
+				 (SELECT NVL(MAX(HOLD_SEQ), 0) + 1 FROM TB_UW_HOLD WHERE CONT_NO = #{contNo}),
+				 #{reqDocCd}, #{holdReasonCn}, #{reqDocCd}, TO_CHAR(SYSDATE, 'YYYYMMDD'), #{userId},
+				 #{userId}, SYSDATE, #{userId}, SYSDATE )
+	</insert>
+
+	<update id="updateContractUwResult" parameterType="map">
+		UPDATE TB_NB_CONTRACT
+		SET STAT_CD = #{statCd}
+		  , UW_RESULT_CD = #{uwResultCd}
+		  , UW_GRADE_CD = #{uwGradeCd}
+		  , EXTRA_RATE = #{extraRate}
+		  , UPD_ID = #{updId}
+		  , UPD_DT = SYSDATE
+		WHERE CONT_NO = #{contNo}
+	</update>
+
+	<insert id="insertStatusHist" parameterType="map">
+		INSERT INTO TB_NB_STATUS_HIST
+			( CONT_NO, HIST_SEQ, BEF_STAT_CD, AFT_STAT_CD, CHG_REASON_CN, CHG_USER_ID, CHG_DT, REG_ID, REG_DT, UPD_ID, UPD_DT )
+		VALUES ( #{contNo},
+				 (SELECT NVL(MAX(HIST_SEQ), 0) + 1 FROM TB_NB_STATUS_HIST WHERE CONT_NO = #{contNo}),
+				 #{befStatCd}, #{aftStatCd}, #{chgReasonCn}, #{userId}, TO_CHAR(SYSDATE, 'YYYYMMDDHH24MISS'),
+				 #{userId}, SYSDATE, #{userId}, SYSDATE )
+	</insert>
+
+	<!-- 심사대기 : 접수(10)/심사중(20) -->
+	<select id="selectJudgeWaitList" parameterType="map" resultType="egovMap">
+		SELECT A.CONT_NO, A.PROD_CD, B.PROD_NM, A.INSURED_NM, A.SUM_ASSURED, A.CONT_DT, A.STAT_CD, A.UW_RESULT_CD,
+			   A.AGENT_CD, A.BRANCH_CD
+		FROM TB_NB_CONTRACT A
+			 LEFT OUTER JOIN TB_PD_PRODUCT B ON B.PROD_CD = A.PROD_CD
+		WHERE A.STAT_CD IN ('10', '20')
+		<if test="branchCd != null and branchCd != ''">
+		  AND A.BRANCH_CD = #{branchCd}
+		</if>
+		<if test="prodCd != null and prodCd != ''">
+		  AND A.PROD_CD = #{prodCd}
+		</if>
+		ORDER BY A.CONT_DT, A.CONT_NO
+	</select>
+
+</mapper>

@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	부담보 (TB_UW_EXCLUSION) SQL Mapper
+	작성자 : 윤태식
+-->
+<mapper namespace="uwExclusionDAO">
+
+	<resultMap id="uwExclusion" type="kr.co.nurilife.nbs.uw.service.UwExclusionVO">
+		<result property="contNo" column="CONT_NO"/>
+		<result property="exclSeq" column="EXCL_SEQ"/>
+		<result property="exclPartCd" column="EXCL_PART_CD"/>
+		<result property="exclPartNm" column="EXCL_PART_NM"/>
+		<result property="exclPeriodYy" column="EXCL_PERIOD_YY"/>
+		<result property="exclStartDt" column="EXCL_START_DT"/>
+		<result property="exclEndDt" column="EXCL_END_DT"/>
+		<result property="riderCd" column="RIDER_CD"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertUwExclusion" parameterType="kr.co.nurilife.nbs.uw.service.UwExclusionVO">
+
+			INSERT INTO TB_UW_EXCLUSION
+				( CONT_NO
+				  , EXCL_SEQ
+				  , EXCL_PART_CD
+				  , EXCL_PART_NM
+				  , EXCL_PERIOD_YY
+				  , EXCL_START_DT
+				  , EXCL_END_DT
+				  , RIDER_CD
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{contNo}
+				  , #{exclSeq}
+				  , #{exclPartCd}
+				  , #{exclPartNm}
+				  , #{exclPeriodYy}
+				  , #{exclStartDt}
+				  , #{exclEndDt}
+				  , #{riderCd}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateUwExclusion" parameterType="kr.co.nurilife.nbs.uw.service.UwExclusionVO">
+
+			UPDATE TB_UW_EXCLUSION
+			SET EXCL_PART_CD = #{exclPartCd},
+			   EXCL_PART_NM = #{exclPartNm},
+			   EXCL_PERIOD_YY = #{exclPeriodYy},
+			   EXCL_START_DT = #{exclStartDt},
+			   EXCL_END_DT = #{exclEndDt},
+			   RIDER_CD = #{riderCd}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE CONT_NO = #{contNo}
+		   AND EXCL_SEQ = #{exclSeq}
+
+	</update>
+
+	<delete id="deleteUwExclusion" parameterType="kr.co.nurilife.nbs.uw.service.UwExclusionVO">
+
+			DELETE FROM TB_UW_EXCLUSION
+			WHERE CONT_NO = #{contNo}
+		   AND EXCL_SEQ = #{exclSeq}
+
+	</delete>
+
+	<select id="selectUwExclusion" parameterType="kr.co.nurilife.nbs.uw.service.UwExclusionVO" resultMap="uwExclusion">
+
+			SELECT
+				CONT_NO
+				, EXCL_SEQ
+				, EXCL_PART_CD
+				, EXCL_PART_NM
+				, EXCL_PERIOD_YY
+				, EXCL_START_DT
+				, EXCL_END_DT
+				, RIDER_CD
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_UW_EXCLUSION
+			WHERE CONT_NO = #{contNo}
+		   AND EXCL_SEQ = #{exclSeq}
+
+	</select>
+
+	<select id="selectUwExclusionList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.CONT_NO,
+						  A.EXCL_SEQ,
+						  A.EXCL_PART_CD,
+						  A.EXCL_PART_NM,
+						  A.EXCL_PERIOD_YY,
+						  A.EXCL_START_DT,
+						  A.EXCL_END_DT,
+						  A.RIDER_CD,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_UW_EXCLUSION A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				EXCL_PART_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY CONT_NO, EXCL_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectUwExclusionListTotCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_UW_EXCLUSION A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				EXCL_PART_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

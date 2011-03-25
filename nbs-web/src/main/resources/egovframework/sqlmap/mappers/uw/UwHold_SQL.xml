@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	심사보류 (TB_UW_HOLD) SQL Mapper
+	작성자 : 김성훈
+-->
+<mapper namespace="uwHoldDAO">
+
+	<resultMap id="uwHold" type="kr.co.nurilife.nbs.uw.service.UwHoldVO">
+		<result property="contNo" column="CONT_NO"/>
+		<result property="holdSeq" column="HOLD_SEQ"/>
+		<result property="holdReasonCd" column="HOLD_REASON_CD"/>
+		<result property="holdReasonCn" column="HOLD_REASON_CN"/>
+		<result property="reqDocCd" column="REQ_DOC_CD"/>
+		<result property="holdDt" column="HOLD_DT"/>
+		<result property="releaseDt" column="RELEASE_DT"/>
+		<result property="holdUserId" column="HOLD_USER_ID"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertUwHold" parameterType="kr.co.nurilife.nbs.uw.service.UwHoldVO">
+
+			INSERT INTO TB_UW_HOLD
+				( CONT_NO
+				  , HOLD_SEQ
+				  , HOLD_REASON_CD
+				  , HOLD_REASON_CN
+				  , REQ_DOC_CD
+				  , HOLD_DT
+				  , RELEASE_DT
+				  , HOLD_USER_ID
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{contNo}
+				  , #{holdSeq}
+				  , #{holdReasonCd}
+				  , #{holdReasonCn}
+				  , #{reqDocCd}
+				  , #{holdDt}
+				  , #{releaseDt}
+				  , #{holdUserId}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateUwHold" parameterType="kr.co.nurilife.nbs.uw.service.UwHoldVO">
+
+			UPDATE TB_UW_HOLD
+			SET HOLD_REASON_CD = #{holdReasonCd},
+			   HOLD_REASON_CN = #{holdReasonCn},
+			   REQ_DOC_CD = #{reqDocCd},
+			   HOLD_DT = #{holdDt},
+			   RELEASE_DT = #{releaseDt},
+			   HOLD_USER_ID = #{holdUserId}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE CONT_NO = #{contNo}
+		   AND HOLD_SEQ = #{holdSeq}
+
+	</update>
+
+	<delete id="deleteUwHold" parameterType="kr.co.nurilife.nbs.uw.service.UwHoldVO">
+
+			DELETE FROM TB_UW_HOLD
+			WHERE CONT_NO = #{contNo}
+		   AND HOLD_SEQ = #{holdSeq}
+
+	</delete>
+
+	<select id="selectUwHold" parameterType="kr.co.nurilife.nbs.uw.service.UwHoldVO" resultMap="uwHold">
+
+			SELECT
+				CONT_NO
+				, HOLD_SEQ
+				, HOLD_REASON_CD
+				, HOLD_REASON_CN
+				, REQ_DOC_CD
+				, HOLD_DT
+				, RELEASE_DT
+				, HOLD_USER_ID
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_UW_HOLD
+			WHERE CONT_NO = #{contNo}
+		   AND HOLD_SEQ = #{holdSeq}
+
+	</select>
+
+	<select id="selectUwHoldList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.CONT_NO,
+						  A.HOLD_SEQ,
+						  A.HOLD_REASON_CD,
+						  A.HOLD_REASON_CN,
+						  A.REQ_DOC_CD,
+						  A.HOLD_DT,
+						  A.RELEASE_DT,
+						  A.HOLD_USER_ID,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_UW_HOLD A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				HOLD_REASON_CN LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY CONT_NO, HOLD_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectUwHoldListTotCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_UW_HOLD A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				HOLD_REASON_CN LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

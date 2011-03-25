@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	심사메모 (TB_UW_MEMO) SQL Mapper
+	작성자 : 임재현
+-->
+<mapper namespace="uwMemoDAO">
+
+	<resultMap id="uwMemo" type="kr.co.nurilife.nbs.uw.service.UwMemoVO">
+		<result property="contNo" column="CONT_NO"/>
+		<result property="memoSeq" column="MEMO_SEQ"/>
+		<result property="memoCn" column="MEMO_CN"/>
+		<result property="secretYn" column="SECRET_YN"/>
+		<result property="writeUserId" column="WRITE_USER_ID"/>
+		<result property="writeDt" column="WRITE_DT"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertUwMemo" parameterType="kr.co.nurilife.nbs.uw.service.UwMemoVO">
+
+			INSERT INTO TB_UW_MEMO
+				( CONT_NO
+				  , MEMO_SEQ
+				  , MEMO_CN
+				  , SECRET_YN
+				  , WRITE_USER_ID
+				  , WRITE_DT
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{contNo}
+				  , #{memoSeq}
+				  , #{memoCn}
+				  , #{secretYn}
+				  , #{writeUserId}
+				  , #{writeDt}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateUwMemo" parameterType="kr.co.nurilife.nbs.uw.service.UwMemoVO">
+
+			UPDATE TB_UW_MEMO
+			SET MEMO_CN = #{memoCn},
+			   SECRET_YN = #{secretYn},
+			   WRITE_USER_ID = #{writeUserId},
+			   WRITE_DT = #{writeDt}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE CONT_NO = #{contNo}
+		   AND MEMO_SEQ = #{memoSeq}
+
+	</update>
+
+	<delete id="deleteUwMemo" parameterType="kr.co.nurilife.nbs.uw.service.UwMemoVO">
+
+			DELETE FROM TB_UW_MEMO
+			WHERE CONT_NO = #{contNo}
+		   AND MEMO_SEQ = #{memoSeq}
+
+	</delete>
+
+	<select id="selectUwMemo" parameterType="kr.co.nurilife.nbs.uw.service.UwMemoVO" resultMap="uwMemo">
+
+			SELECT
+				CONT_NO
+				, MEMO_SEQ
+				, MEMO_CN
+				, SECRET_YN
+				, WRITE_USER_ID
+				, WRITE_DT
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_UW_MEMO
+			WHERE CONT_NO = #{contNo}
+		   AND MEMO_SEQ = #{memoSeq}
+
+	</select>
+
+	<select id="selectUwMemoList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.CONT_NO,
+						  A.MEMO_SEQ,
+						  A.MEMO_CN,
+						  A.SECRET_YN,
+						  A.WRITE_USER_ID,
+						  A.WRITE_DT,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_UW_MEMO A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				MEMO_CN LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY CONT_NO, MEMO_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectUwMemoListTotCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_UW_MEMO A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				MEMO_CN LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

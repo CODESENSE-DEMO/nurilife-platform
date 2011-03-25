@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	심사룰마스터 (TB_UW_RULE_MST) SQL Mapper
+	작성자 : 황보람
+-->
+<mapper namespace="uwRuleMstDAO">
+
+	<resultMap id="uwRuleMst" type="kr.co.nurilife.nbs.uw.service.UwRuleMstVO">
+		<result property="ruleVer" column="RULE_VER"/>
+		<result property="ruleId" column="RULE_ID"/>
+		<result property="ruleNm" column="RULE_NM"/>
+		<result property="prodCatCd" column="PROD_CAT_CD"/>
+		<result property="ruleTypeCd" column="RULE_TYPE_CD"/>
+		<result property="paramVal1" column="PARAM_VAL1"/>
+		<result property="paramVal2" column="PARAM_VAL2"/>
+		<result property="useAt" column="USE_AT"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertUwRuleMst" parameterType="kr.co.nurilife.nbs.uw.service.UwRuleMstVO">
+
+			INSERT INTO TB_UW_RULE_MST
+				( RULE_VER
+				  , RULE_ID
+				  , RULE_NM
+				  , PROD_CAT_CD
+				  , RULE_TYPE_CD
+				  , PARAM_VAL1
+				  , PARAM_VAL2
+				  , USE_AT
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{ruleVer}
+				  , #{ruleId}
+				  , #{ruleNm}
+				  , #{prodCatCd}
+				  , #{ruleTypeCd}
+				  , #{paramVal1}
+				  , #{paramVal2}
+				  , #{useAt}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateUwRuleMst" parameterType="kr.co.nurilife.nbs.uw.service.UwRuleMstVO">
+
+			UPDATE TB_UW_RULE_MST
+			SET RULE_NM = #{ruleNm},
+			   PROD_CAT_CD = #{prodCatCd},
+			   RULE_TYPE_CD = #{ruleTypeCd},
+			   PARAM_VAL1 = #{paramVal1},
+			   PARAM_VAL2 = #{paramVal2},
+			   USE_AT = #{useAt}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE RULE_VER = #{ruleVer}
+		   AND RULE_ID = #{ruleId}
+
+	</update>
+
+	<delete id="deleteUwRuleMst" parameterType="kr.co.nurilife.nbs.uw.service.UwRuleMstVO">
+
+			DELETE FROM TB_UW_RULE_MST
+			WHERE RULE_VER = #{ruleVer}
+		   AND RULE_ID = #{ruleId}
+
+	</delete>
+
+	<select id="selectUwRuleMst" parameterType="kr.co.nurilife.nbs.uw.service.UwRuleMstVO" resultMap="uwRuleMst">
+
+			SELECT
+				RULE_VER
+				, RULE_ID
+				, RULE_NM
+				, PROD_CAT_CD
+				, RULE_TYPE_CD
+				, PARAM_VAL1
+				, PARAM_VAL2
+				, USE_AT
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_UW_RULE_MST
+			WHERE RULE_VER = #{ruleVer}
+		   AND RULE_ID = #{ruleId}
+
+	</select>
+
+	<select id="selectUwRuleMstList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.RULE_VER,
+						  A.RULE_ID,
+						  A.RULE_NM,
+						  A.PROD_CAT_CD,
+						  A.RULE_TYPE_CD,
+						  A.PARAM_VAL1,
+						  A.PARAM_VAL2,
+						  A.USE_AT,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_UW_RULE_MST A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				RULE_VER LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				RULE_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY RULE_VER, RULE_ID DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectUwRuleMstListTotCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_UW_RULE_MST A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				RULE_VER LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				RULE_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>
