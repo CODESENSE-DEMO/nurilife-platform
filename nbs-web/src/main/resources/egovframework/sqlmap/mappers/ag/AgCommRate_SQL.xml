@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	수수료율 (TB_AG_COMM_RATE) SQL Mapper
+	작성자 : 이정민
+-->
+<mapper namespace="kr.co.nurilife.nbs.ag.service.impl.AgCommRateMapper">
+
+	<resultMap id="agCommRate" type="kr.co.nurilife.nbs.ag.service.AgCommRateVO">
+		<result property="prodCatCd" column="PROD_CAT_CD"/>
+		<result property="channelCd" column="CHANNEL_CD"/>
+		<result property="commTypeCd" column="COMM_TYPE_CD"/>
+		<result property="yearSeq" column="YEAR_SEQ"/>
+		<result property="commRate" column="COMM_RATE"/>
+		<result property="applyStartDt" column="APPLY_START_DT"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registAgCommRate" parameterType="kr.co.nurilife.nbs.ag.service.AgCommRateVO">
+
+			INSERT INTO TB_AG_COMM_RATE
+				( PROD_CAT_CD
+				  , CHANNEL_CD
+				  , COMM_TYPE_CD
+				  , YEAR_SEQ
+				  , COMM_RATE
+				  , APPLY_START_DT
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{prodCatCd}
+				  , #{channelCd}
+				  , #{commTypeCd}
+				  , #{yearSeq}
+				  , #{commRate}
+				  , #{applyStartDt}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyAgCommRate" parameterType="kr.co.nurilife.nbs.ag.service.AgCommRateVO">
+
+			UPDATE TB_AG_COMM_RATE
+			SET YEAR_SEQ = #{yearSeq},
+			   COMM_RATE = #{commRate},
+			   APPLY_START_DT = #{applyStartDt}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE PROD_CAT_CD = #{prodCatCd}
+		   AND CHANNEL_CD = #{channelCd}
+		   AND COMM_TYPE_CD = #{commTypeCd}
+
+	</update>
+
+	<delete id="removeAgCommRate" parameterType="kr.co.nurilife.nbs.ag.service.AgCommRateVO">
+
+			DELETE FROM TB_AG_COMM_RATE
+			WHERE PROD_CAT_CD = #{prodCatCd}
+		   AND CHANNEL_CD = #{channelCd}
+		   AND COMM_TYPE_CD = #{commTypeCd}
+
+	</delete>
+
+	<select id="retrieveAgCommRate" parameterType="kr.co.nurilife.nbs.ag.service.AgCommRateVO" resultMap="agCommRate">
+
+			SELECT
+				PROD_CAT_CD
+				, CHANNEL_CD
+				, COMM_TYPE_CD
+				, YEAR_SEQ
+				, COMM_RATE
+				, APPLY_START_DT
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_AG_COMM_RATE
+			WHERE PROD_CAT_CD = #{prodCatCd}
+		   AND CHANNEL_CD = #{channelCd}
+		   AND COMM_TYPE_CD = #{commTypeCd}
+
+	</select>
+
+	<select id="retrieveAgCommRateList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.PROD_CAT_CD,
+						  A.CHANNEL_CD,
+						  A.COMM_TYPE_CD,
+						  A.YEAR_SEQ,
+						  A.COMM_RATE,
+						  A.APPLY_START_DT,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_AG_COMM_RATE A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				PROD_CAT_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				PROD_CAT_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY PROD_CAT_CD, CHANNEL_CD, COMM_TYPE_CD DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveAgCommRateListCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_AG_COMM_RATE A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				PROD_CAT_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				PROD_CAT_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

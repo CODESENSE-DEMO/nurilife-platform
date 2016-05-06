@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	설계사 (TB_AG_AGENT) SQL Mapper
+	작성자 : 최동욱
+-->
+<mapper namespace="kr.co.nurilife.nbs.ag.service.impl.AgAgentMapper">
+
+	<resultMap id="agAgent" type="kr.co.nurilife.nbs.ag.service.AgAgentVO">
+		<result property="agentCd" column="AGENT_CD"/>
+		<result property="agentNm" column="AGENT_NM"/>
+		<result property="orgCd" column="ORG_CD"/>
+		<result property="agentTypeCd" column="AGENT_TYPE_CD"/>
+		<result property="licenseNo" column="LICENSE_NO"/>
+		<result property="entryDt" column="ENTRY_DT"/>
+		<result property="retireDt" column="RETIRE_DT"/>
+		<result property="gradeCd" column="GRADE_CD"/>
+		<result property="mobileNo" column="MOBILE_NO"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registAgAgent" parameterType="kr.co.nurilife.nbs.ag.service.AgAgentVO">
+
+			INSERT INTO TB_AG_AGENT
+				( AGENT_CD
+				  , AGENT_NM
+				  , ORG_CD
+				  , AGENT_TYPE_CD
+				  , LICENSE_NO
+				  , ENTRY_DT
+				  , RETIRE_DT
+				  , GRADE_CD
+				  , MOBILE_NO
+				  , STAT_CD
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{agentCd}
+				  , #{agentNm}
+				  , #{orgCd}
+				  , #{agentTypeCd}
+				  , #{licenseNo}
+				  , #{entryDt}
+				  , #{retireDt}
+				  , #{gradeCd}
+				  , #{mobileNo}
+				  , #{statCd}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyAgAgent" parameterType="kr.co.nurilife.nbs.ag.service.AgAgentVO">
+
+			UPDATE TB_AG_AGENT
+			SET AGENT_NM = #{agentNm},
+			   ORG_CD = #{orgCd},
+			   AGENT_TYPE_CD = #{agentTypeCd},
+			   LICENSE_NO = #{licenseNo},
+			   ENTRY_DT = #{entryDt},
+			   RETIRE_DT = #{retireDt},
+			   GRADE_CD = #{gradeCd},
+			   MOBILE_NO = #{mobileNo},
+			   STAT_CD = #{statCd}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE AGENT_CD = #{agentCd}
+
+	</update>
+
+	<delete id="removeAgAgent" parameterType="kr.co.nurilife.nbs.ag.service.AgAgentVO">
+
+			DELETE FROM TB_AG_AGENT
+			WHERE AGENT_CD = #{agentCd}
+
+	</delete>
+
+	<select id="retrieveAgAgent" parameterType="kr.co.nurilife.nbs.ag.service.AgAgentVO" resultMap="agAgent">
+
+			SELECT
+				AGENT_CD
+				, AGENT_NM
+				, ORG_CD
+				, AGENT_TYPE_CD
+				, LICENSE_NO
+				, ENTRY_DT
+				, RETIRE_DT
+				, GRADE_CD
+				, MOBILE_NO
+				, STAT_CD
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_AG_AGENT
+			WHERE AGENT_CD = #{agentCd}
+
+	</select>
+
+	<select id="retrieveAgAgentList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.AGENT_CD,
+						  A.AGENT_NM,
+						  A.ORG_CD,
+						  A.AGENT_TYPE_CD,
+						  A.LICENSE_NO,
+						  A.ENTRY_DT,
+						  A.RETIRE_DT,
+						  A.GRADE_CD,
+						  A.MOBILE_NO,
+						  A.STAT_CD,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_AG_AGENT A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				AGENT_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				AGENT_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					<choose>
+						<when test="sortColumn != null and sortColumn != ''">ORDER BY ${sortColumn} ${sortOrder}</when>
+						<otherwise>ORDER BY AGENT_CD DESC</otherwise>
+					</choose>
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveAgAgentListCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_AG_AGENT A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				AGENT_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				AGENT_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

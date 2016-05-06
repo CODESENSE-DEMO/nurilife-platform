@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	수수료 (TB_AG_COMMISSION) SQL Mapper
+	작성자 : 최동욱
+-->
+<mapper namespace="kr.co.nurilife.nbs.ag.service.impl.AgCommissionMapper">
+
+	<resultMap id="agCommission" type="kr.co.nurilife.nbs.ag.service.AgCommissionVO">
+		<result property="agentCd" column="AGENT_CD"/>
+		<result property="commYm" column="COMM_YM"/>
+		<result property="contNo" column="CONT_NO"/>
+		<result property="commTypeCd" column="COMM_TYPE_CD"/>
+		<result property="basePremium" column="BASE_PREMIUM"/>
+		<result property="commRate" column="COMM_RATE"/>
+		<result property="commAmt" column="COMM_AMT"/>
+		<result property="payYn" column="PAY_YN"/>
+		<result property="payDt" column="PAY_DT"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registAgCommission" parameterType="kr.co.nurilife.nbs.ag.service.AgCommissionVO">
+
+			INSERT INTO TB_AG_COMMISSION
+				( AGENT_CD
+				  , COMM_YM
+				  , CONT_NO
+				  , COMM_TYPE_CD
+				  , BASE_PREMIUM
+				  , COMM_RATE
+				  , COMM_AMT
+				  , PAY_YN
+				  , PAY_DT
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{agentCd}
+				  , #{commYm}
+				  , #{contNo}
+				  , #{commTypeCd}
+				  , #{basePremium}
+				  , #{commRate}
+				  , #{commAmt}
+				  , #{payYn}
+				  , #{payDt}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyAgCommission" parameterType="kr.co.nurilife.nbs.ag.service.AgCommissionVO">
+
+			UPDATE TB_AG_COMMISSION
+			SET CONT_NO = #{contNo},
+			   COMM_TYPE_CD = #{commTypeCd},
+			   BASE_PREMIUM = #{basePremium},
+			   COMM_RATE = #{commRate},
+			   COMM_AMT = #{commAmt},
+			   PAY_YN = #{payYn},
+			   PAY_DT = #{payDt}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE AGENT_CD = #{agentCd}
+		   AND COMM_YM = #{commYm}
+
+	</update>
+
+	<delete id="removeAgCommission" parameterType="kr.co.nurilife.nbs.ag.service.AgCommissionVO">
+
+			DELETE FROM TB_AG_COMMISSION
+			WHERE AGENT_CD = #{agentCd}
+		   AND COMM_YM = #{commYm}
+
+	</delete>
+
+	<select id="retrieveAgCommission" parameterType="kr.co.nurilife.nbs.ag.service.AgCommissionVO" resultMap="agCommission">
+
+			SELECT
+				AGENT_CD
+				, COMM_YM
+				, CONT_NO
+				, COMM_TYPE_CD
+				, BASE_PREMIUM
+				, COMM_RATE
+				, COMM_AMT
+				, PAY_YN
+				, PAY_DT
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_AG_COMMISSION
+			WHERE AGENT_CD = #{agentCd}
+		   AND COMM_YM = #{commYm}
+
+	</select>
+
+	<select id="retrieveAgCommissionList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.AGENT_CD,
+						  A.COMM_YM,
+						  A.CONT_NO,
+						  A.COMM_TYPE_CD,
+						  A.BASE_PREMIUM,
+						  A.COMM_RATE,
+						  A.COMM_AMT,
+						  A.PAY_YN,
+						  A.PAY_DT,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_AG_COMMISSION A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				AGENT_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY AGENT_CD, COMM_YM DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveAgCommissionListCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_AG_COMMISSION A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				AGENT_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>
