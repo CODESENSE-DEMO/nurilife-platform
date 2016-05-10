@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.co.nurilife.nbs.pm.service.impl.PmCalcMapper">
+
+	<select id="selectContractForCalc" parameterType="string" resultType="kr.co.nurilife.nbs.nb.service.NbContractVO">
+		SELECT A.*, B.PROD_CAT_CD
+		FROM TB_NB_CONTRACT A
+			 INNER JOIN TB_PD_PRODUCT B ON B.PROD_CD = A.PROD_CD
+		WHERE A.CONT_NO = #{contNo}
+	</select>
+
+	<!-- uwJudgeDAO.selectRiderList 와 동일 (2016 보험료 엔진 분리 시 복사) -->
+	<select id="selectRiderList" parameterType="string" resultType="kr.co.nurilife.nbs.nb.service.NbRiderVO">
+		SELECT *
+		FROM TB_NB_RIDER
+		WHERE CONT_NO = #{contNo}
+		ORDER BY RIDER_SEQ
+	</select>
+
+	<insert id="insertCalcHist" parameterType="map">
+		INSERT INTO TB_PM_CALC_HIST
+			( CALC_SEQ, CONT_NO, PROD_CD, INS_AGE, SEX_CD, SUM_ASSURED, BASE_PREMIUM, DISC_AMT, EXTRA_AMT, FINAL_PREMIUM,
+			  CALC_DT, CALC_USER_ID, REG_ID, REG_DT, UPD_ID, UPD_DT )
+		VALUES ( (SELECT NVL(MAX(CALC_SEQ), 0) + 1 FROM TB_PM_CALC_HIST), #{contNo}, #{prodCd}, #{insAge}, #{sexCd},
+				 #{sumAssured}, #{basePremium}, #{discAmt}, #{extraAmt}, #{finalPremium},
+				 TO_CHAR(SYSDATE, 'YYYYMMDDHH24MISS'), #{userId}, #{userId}, SYSDATE, #{userId}, SYSDATE )
+	</insert>
+
+	<update id="updateContractPremium" parameterType="map">
+		UPDATE TB_NB_CONTRACT
+		SET PREMIUM = #{finalPremium}, UPD_ID = #{userId}, UPD_DT = SYSDATE
+		WHERE CONT_NO = #{contNo}
+	</update>
+
+	<update id="updateRiderPremium" parameterType="map">
+		UPDATE TB_NB_RIDER
+		SET RIDER_PREMIUM = #{riderPremium}, UPD_ID = #{userId}, UPD_DT = SYSDATE
+		WHERE CONT_NO = #{contNo} AND RIDER_SEQ = #{riderSeq}
+	</update>
+
+</mapper>

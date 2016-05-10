@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	할인 (TB_PM_DISCOUNT) SQL Mapper
+	작성자 : 강민호
+-->
+<mapper namespace="kr.co.nurilife.nbs.pm.service.impl.PmDiscountMapper">
+
+	<resultMap id="pmDiscount" type="kr.co.nurilife.nbs.pm.service.PmDiscountVO">
+		<result property="prodCd" column="PROD_CD"/>
+		<result property="discCd" column="DISC_CD"/>
+		<result property="discNm" column="DISC_NM"/>
+		<result property="discTypeCd" column="DISC_TYPE_CD"/>
+		<result property="discRate" column="DISC_RATE"/>
+		<result property="condMinAmt" column="COND_MIN_AMT"/>
+		<result property="applyStartDt" column="APPLY_START_DT"/>
+		<result property="applyEndDt" column="APPLY_END_DT"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registPmDiscount" parameterType="kr.co.nurilife.nbs.pm.service.PmDiscountVO">
+
+			INSERT INTO TB_PM_DISCOUNT
+				( PROD_CD
+				  , DISC_CD
+				  , DISC_NM
+				  , DISC_TYPE_CD
+				  , DISC_RATE
+				  , COND_MIN_AMT
+				  , APPLY_START_DT
+				  , APPLY_END_DT
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{prodCd}
+				  , #{discCd}
+				  , #{discNm}
+				  , #{discTypeCd}
+				  , #{discRate}
+				  , #{condMinAmt}
+				  , #{applyStartDt}
+				  , #{applyEndDt}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyPmDiscount" parameterType="kr.co.nurilife.nbs.pm.service.PmDiscountVO">
+
+			UPDATE TB_PM_DISCOUNT
+			SET DISC_NM = #{discNm},
+			   DISC_TYPE_CD = #{discTypeCd},
+			   DISC_RATE = #{discRate},
+			   COND_MIN_AMT = #{condMinAmt},
+			   APPLY_START_DT = #{applyStartDt},
+			   APPLY_END_DT = #{applyEndDt}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE PROD_CD = #{prodCd}
+		   AND DISC_CD = #{discCd}
+
+	</update>
+
+	<delete id="removePmDiscount" parameterType="kr.co.nurilife.nbs.pm.service.PmDiscountVO">
+
+			DELETE FROM TB_PM_DISCOUNT
+			WHERE PROD_CD = #{prodCd}
+		   AND DISC_CD = #{discCd}
+
+	</delete>
+
+	<select id="retrievePmDiscount" parameterType="kr.co.nurilife.nbs.pm.service.PmDiscountVO" resultMap="pmDiscount">
+
+			SELECT
+				PROD_CD
+				, DISC_CD
+				, DISC_NM
+				, DISC_TYPE_CD
+				, DISC_RATE
+				, COND_MIN_AMT
+				, APPLY_START_DT
+				, APPLY_END_DT
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_PM_DISCOUNT
+			WHERE PROD_CD = #{prodCd}
+		   AND DISC_CD = #{discCd}
+
+	</select>
+
+	<select id="retrievePmDiscountList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.PROD_CD,
+						  A.DISC_CD,
+						  A.DISC_NM,
+						  A.DISC_TYPE_CD,
+						  A.DISC_RATE,
+						  A.COND_MIN_AMT,
+						  A.APPLY_START_DT,
+						  A.APPLY_END_DT,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_PM_DISCOUNT A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				PROD_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				DISC_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY PROD_CD, DISC_CD DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrievePmDiscountListCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_PM_DISCOUNT A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				PROD_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				DISC_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

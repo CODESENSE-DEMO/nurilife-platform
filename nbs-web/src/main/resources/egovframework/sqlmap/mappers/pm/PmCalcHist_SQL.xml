@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	보험료계산이력 (TB_PM_CALC_HIST) SQL Mapper
+	작성자 : 김성훈
+-->
+<mapper namespace="kr.co.nurilife.nbs.pm.service.impl.PmCalcHistMapper">
+
+	<resultMap id="pmCalcHist" type="kr.co.nurilife.nbs.pm.service.PmCalcHistVO">
+		<result property="calcSeq" column="CALC_SEQ"/>
+		<result property="contNo" column="CONT_NO"/>
+		<result property="prodCd" column="PROD_CD"/>
+		<result property="insAge" column="INS_AGE"/>
+		<result property="sexCd" column="SEX_CD"/>
+		<result property="sumAssured" column="SUM_ASSURED"/>
+		<result property="basePremium" column="BASE_PREMIUM"/>
+		<result property="discAmt" column="DISC_AMT"/>
+		<result property="extraAmt" column="EXTRA_AMT"/>
+		<result property="finalPremium" column="FINAL_PREMIUM"/>
+		<result property="calcDt" column="CALC_DT"/>
+		<result property="calcUserId" column="CALC_USER_ID"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registPmCalcHist" parameterType="kr.co.nurilife.nbs.pm.service.PmCalcHistVO">
+
+			INSERT INTO TB_PM_CALC_HIST
+				( CALC_SEQ
+				  , CONT_NO
+				  , PROD_CD
+				  , INS_AGE
+				  , SEX_CD
+				  , SUM_ASSURED
+				  , BASE_PREMIUM
+				  , DISC_AMT
+				  , EXTRA_AMT
+				  , FINAL_PREMIUM
+				  , CALC_DT
+				  , CALC_USER_ID
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{calcSeq}
+				  , #{contNo}
+				  , #{prodCd}
+				  , #{insAge}
+				  , #{sexCd}
+				  , #{sumAssured}
+				  , #{basePremium}
+				  , #{discAmt}
+				  , #{extraAmt}
+				  , #{finalPremium}
+				  , #{calcDt}
+				  , #{calcUserId}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyPmCalcHist" parameterType="kr.co.nurilife.nbs.pm.service.PmCalcHistVO">
+
+			UPDATE TB_PM_CALC_HIST
+			SET CONT_NO = #{contNo},
+			   PROD_CD = #{prodCd},
+			   INS_AGE = #{insAge},
+			   SEX_CD = #{sexCd},
+			   SUM_ASSURED = #{sumAssured},
+			   BASE_PREMIUM = #{basePremium},
+			   DISC_AMT = #{discAmt},
+			   EXTRA_AMT = #{extraAmt},
+			   FINAL_PREMIUM = #{finalPremium},
+			   CALC_DT = #{calcDt},
+			   CALC_USER_ID = #{calcUserId}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE CALC_SEQ = #{calcSeq}
+
+	</update>
+
+	<delete id="removePmCalcHist" parameterType="kr.co.nurilife.nbs.pm.service.PmCalcHistVO">
+
+			DELETE FROM TB_PM_CALC_HIST
+			WHERE CALC_SEQ = #{calcSeq}
+
+	</delete>
+
+	<select id="retrievePmCalcHist" parameterType="kr.co.nurilife.nbs.pm.service.PmCalcHistVO" resultMap="pmCalcHist">
+
+			SELECT
+				CALC_SEQ
+				, CONT_NO
+				, PROD_CD
+				, INS_AGE
+				, SEX_CD
+				, SUM_ASSURED
+				, BASE_PREMIUM
+				, DISC_AMT
+				, EXTRA_AMT
+				, FINAL_PREMIUM
+				, CALC_DT
+				, CALC_USER_ID
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_PM_CALC_HIST
+			WHERE CALC_SEQ = #{calcSeq}
+
+	</select>
+
+	<select id="retrievePmCalcHistList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.CALC_SEQ,
+						  A.CONT_NO,
+						  A.PROD_CD,
+						  A.INS_AGE,
+						  A.SEX_CD,
+						  A.SUM_ASSURED,
+						  A.BASE_PREMIUM,
+						  A.DISC_AMT,
+						  A.EXTRA_AMT,
+						  A.FINAL_PREMIUM,
+						  A.CALC_DT,
+						  A.CALC_USER_ID,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_PM_CALC_HIST A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CALC_SEQ LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY CALC_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrievePmCalcHistListCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_PM_CALC_HIST A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CALC_SEQ LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>
