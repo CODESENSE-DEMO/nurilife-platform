@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	배치작업 (TB_BT_JOB_MST) SQL Mapper
+	작성자 : 황보람
+-->
+<mapper namespace="kr.co.nurilife.nbs.bt.service.impl.BtJobMstMapper">
+
+	<resultMap id="btJobMst" type="kr.co.nurilife.nbs.bt.service.BtJobMstVO">
+		<result property="jobId" column="JOB_ID"/>
+		<result property="jobNm" column="JOB_NM"/>
+		<result property="cronExpr" column="CRON_EXPR"/>
+		<result property="beanNm" column="BEAN_NM"/>
+		<result property="useAt" column="USE_AT"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registBtJobMst" parameterType="kr.co.nurilife.nbs.bt.service.BtJobMstVO">
+
+			INSERT INTO TB_BT_JOB_MST
+				( JOB_ID
+				  , JOB_NM
+				  , CRON_EXPR
+				  , BEAN_NM
+				  , USE_AT
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{jobId}
+				  , #{jobNm}
+				  , #{cronExpr}
+				  , #{beanNm}
+				  , #{useAt}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyBtJobMst" parameterType="kr.co.nurilife.nbs.bt.service.BtJobMstVO">
+
+			UPDATE TB_BT_JOB_MST
+			SET JOB_NM = #{jobNm},
+			   CRON_EXPR = #{cronExpr},
+			   BEAN_NM = #{beanNm},
+			   USE_AT = #{useAt}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE JOB_ID = #{jobId}
+
+	</update>
+
+	<delete id="removeBtJobMst" parameterType="kr.co.nurilife.nbs.bt.service.BtJobMstVO">
+
+			DELETE FROM TB_BT_JOB_MST
+			WHERE JOB_ID = #{jobId}
+
+	</delete>
+
+	<select id="retrieveBtJobMst" parameterType="kr.co.nurilife.nbs.bt.service.BtJobMstVO" resultMap="btJobMst">
+
+			SELECT
+				JOB_ID
+				, JOB_NM
+				, CRON_EXPR
+				, BEAN_NM
+				, USE_AT
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_BT_JOB_MST
+			WHERE JOB_ID = #{jobId}
+
+	</select>
+
+	<select id="retrieveBtJobMstList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.JOB_ID,
+						  A.JOB_NM,
+						  A.CRON_EXPR,
+						  A.BEAN_NM,
+						  A.USE_AT,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_BT_JOB_MST A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				JOB_ID LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				JOB_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY JOB_ID DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveBtJobMstListCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_BT_JOB_MST A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				JOB_ID LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				JOB_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

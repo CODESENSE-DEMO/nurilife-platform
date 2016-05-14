@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	배치이력 (TB_BT_JOB_HIST) SQL Mapper
+	작성자 : 최동욱
+-->
+<mapper namespace="kr.co.nurilife.nbs.bt.service.impl.BtJobHistMapper">
+
+	<resultMap id="btJobHist" type="kr.co.nurilife.nbs.bt.service.BtJobHistVO">
+		<result property="jobId" column="JOB_ID"/>
+		<result property="execSeq" column="EXEC_SEQ"/>
+		<result property="startDt" column="START_DT"/>
+		<result property="endDt" column="END_DT"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procCnt" column="PROC_CNT"/>
+		<result property="errCnt" column="ERR_CNT"/>
+		<result property="errMsg" column="ERR_MSG"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registBtJobHist" parameterType="kr.co.nurilife.nbs.bt.service.BtJobHistVO">
+
+			INSERT INTO TB_BT_JOB_HIST
+				( JOB_ID
+				  , EXEC_SEQ
+				  , START_DT
+				  , END_DT
+				  , STAT_CD
+				  , PROC_CNT
+				  , ERR_CNT
+				  , ERR_MSG
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{jobId}
+				  , #{execSeq}
+				  , #{startDt}
+				  , #{endDt}
+				  , #{statCd}
+				  , #{procCnt}
+				  , #{errCnt}
+				  , #{errMsg}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyBtJobHist" parameterType="kr.co.nurilife.nbs.bt.service.BtJobHistVO">
+
+			UPDATE TB_BT_JOB_HIST
+			SET START_DT = #{startDt},
+			   END_DT = #{endDt},
+			   STAT_CD = #{statCd},
+			   PROC_CNT = #{procCnt},
+			   ERR_CNT = #{errCnt},
+			   ERR_MSG = #{errMsg}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE JOB_ID = #{jobId}
+		   AND EXEC_SEQ = #{execSeq}
+
+	</update>
+
+	<delete id="removeBtJobHist" parameterType="kr.co.nurilife.nbs.bt.service.BtJobHistVO">
+
+			DELETE FROM TB_BT_JOB_HIST
+			WHERE JOB_ID = #{jobId}
+		   AND EXEC_SEQ = #{execSeq}
+
+	</delete>
+
+	<select id="retrieveBtJobHist" parameterType="kr.co.nurilife.nbs.bt.service.BtJobHistVO" resultMap="btJobHist">
+
+			SELECT
+				JOB_ID
+				, EXEC_SEQ
+				, START_DT
+				, END_DT
+				, STAT_CD
+				, PROC_CNT
+				, ERR_CNT
+				, ERR_MSG
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_BT_JOB_HIST
+			WHERE JOB_ID = #{jobId}
+		   AND EXEC_SEQ = #{execSeq}
+
+	</select>
+
+	<select id="retrieveBtJobHistList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.JOB_ID,
+						  A.EXEC_SEQ,
+						  A.START_DT,
+						  A.END_DT,
+						  A.STAT_CD,
+						  A.PROC_CNT,
+						  A.ERR_CNT,
+						  A.ERR_MSG,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_BT_JOB_HIST A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				JOB_ID LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				START_DT LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY JOB_ID, EXEC_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveBtJobHistListCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_BT_JOB_HIST A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				JOB_ID LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				START_DT LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

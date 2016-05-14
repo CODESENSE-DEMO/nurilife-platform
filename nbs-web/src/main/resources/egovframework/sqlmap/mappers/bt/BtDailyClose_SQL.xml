@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.co.nurilife.nbs.bt.service.impl.BtDailyCloseMapper">
+
+	<select id="insertJobStart" parameterType="string" resultType="long">
+		SELECT NVL(MAX(EXEC_SEQ), 0) + 1 FROM TB_BT_JOB_HIST WHERE JOB_ID = #{jobId}
+	</select>
+
+	<update id="updateJobEnd" parameterType="map">
+		MERGE INTO TB_BT_JOB_HIST T
+		USING (SELECT #{jobId} AS JOB_ID, #{execSeq} AS EXEC_SEQ FROM DUAL) S
+		ON (T.JOB_ID = S.JOB_ID AND T.EXEC_SEQ = S.EXEC_SEQ)
+		WHEN MATCHED THEN UPDATE SET T.END_DT = TO_CHAR(SYSDATE, 'YYYYMMDDHH24MISS'), T.STAT_CD = #{statCd},
+			T.PROC_CNT = #{procCnt}, T.ERR_CNT = #{errCnt}, T.ERR_MSG = #{errMsg}
+		WHEN NOT MATCHED THEN INSERT (JOB_ID, EXEC_SEQ, START_DT, END_DT, STAT_CD, PROC_CNT, ERR_CNT, ERR_MSG, REG_ID, REG_DT)
+			VALUES (#{jobId}, #{execSeq}, TO_CHAR(SYSDATE, 'YYYYMMDDHH24MISS'), TO_CHAR(SYSDATE, 'YYYYMMDDHH24MISS'), #{statCd},
+				#{procCnt}, #{errCnt}, #{errMsg}, 'BATCH', SYSDATE)
+	</update>
+
+	<select id="selectAutoJudgeTarget" parameterType="string" resultType="egovMap">
+		SELECT CONT_NO FROM TB_NB_CONTRACT WHERE STAT_CD = '20' AND CONT_DT &lt;= #{baseDt}
+	</select>
+
+	<update id="updateHoldExpired" parameterType="string">
+		UPDATE TB_NB_CONTRACT A SET STAT_CD = '50', UPD_ID = 'BATCH', UPD_DT = SYSDATE
+		WHERE A.STAT_CD = '20' AND A.UW_RESULT_CD = '03'
+		  AND EXISTS (SELECT 1 FROM TB_UW_HOLD H WHERE H.CONT_NO = A.CONT_NO AND H.RELEASE_DT IS NULL AND H.HOLD_DT &lt;= #{baseDt})
+	</update>
+
+	<select id="selectDailyContCnt" parameterType="string" resultType="int">
+		SELECT COUNT(*) FROM TB_NB_CONTRACT WHERE CONT_DT = #{baseDt}
+	</select>
+
+	<select id="selectDailyIssuedCnt" parameterType="string" resultType="int">
+		SELECT COUNT(*) FROM TB_NB_STATUS_HIST WHERE AFT_STAT_CD = '40' AND SUBSTR(CHG_DT, 1, 8) = #{baseDt}
+	</select>
+
+</mapper>
