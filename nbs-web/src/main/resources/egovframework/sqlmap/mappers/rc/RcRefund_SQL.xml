@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	환급 (TB_RC_REFUND) SQL Mapper
+	작성자 : 최동욱
+-->
+<mapper namespace="kr.co.nurilife.nbs.rc.service.impl.RcRefundMapper">
+
+	<resultMap id="rcRefund" type="kr.co.nurilife.nbs.rc.service.RcRefundVO">
+		<result property="contNo" column="CONT_NO"/>
+		<result property="refundSeq" column="REFUND_SEQ"/>
+		<result property="refundTypeCd" column="REFUND_TYPE_CD"/>
+		<result property="refundAmt" column="REFUND_AMT"/>
+		<result property="bankCd" column="BANK_CD"/>
+		<result property="acctNo" column="ACCT_NO"/>
+		<result property="refundDt" column="REFUND_DT"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registRcRefund" parameterType="kr.co.nurilife.nbs.rc.service.RcRefundVO">
+
+			INSERT INTO TB_RC_REFUND
+				( CONT_NO
+				  , REFUND_SEQ
+				  , REFUND_TYPE_CD
+				  , REFUND_AMT
+				  , BANK_CD
+				  , ACCT_NO
+				  , REFUND_DT
+				  , STAT_CD
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{contNo}
+				  , #{refundSeq}
+				  , #{refundTypeCd}
+				  , #{refundAmt}
+				  , #{bankCd}
+				  , #{acctNo}
+				  , #{refundDt}
+				  , #{statCd}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyRcRefund" parameterType="kr.co.nurilife.nbs.rc.service.RcRefundVO">
+
+			UPDATE TB_RC_REFUND
+			SET REFUND_TYPE_CD = #{refundTypeCd},
+			   REFUND_AMT = #{refundAmt},
+			   BANK_CD = #{bankCd},
+			   ACCT_NO = #{acctNo},
+			   REFUND_DT = #{refundDt},
+			   STAT_CD = #{statCd}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE CONT_NO = #{contNo}
+		   AND REFUND_SEQ = #{refundSeq}
+
+	</update>
+
+	<delete id="removeRcRefund" parameterType="kr.co.nurilife.nbs.rc.service.RcRefundVO">
+
+			DELETE FROM TB_RC_REFUND
+			WHERE CONT_NO = #{contNo}
+		   AND REFUND_SEQ = #{refundSeq}
+
+	</delete>
+
+	<select id="retrieveRcRefund" parameterType="kr.co.nurilife.nbs.rc.service.RcRefundVO" resultMap="rcRefund">
+
+			SELECT
+				CONT_NO
+				, REFUND_SEQ
+				, REFUND_TYPE_CD
+				, REFUND_AMT
+				, BANK_CD
+				, ACCT_NO
+				, REFUND_DT
+				, STAT_CD
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_RC_REFUND
+			WHERE CONT_NO = #{contNo}
+		   AND REFUND_SEQ = #{refundSeq}
+
+	</select>
+
+	<select id="retrieveRcRefundList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.CONT_NO,
+						  A.REFUND_SEQ,
+						  A.REFUND_TYPE_CD,
+						  A.REFUND_AMT,
+						  A.BANK_CD,
+						  A.ACCT_NO,
+						  A.REFUND_DT,
+						  A.STAT_CD,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_RC_REFUND A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				BANK_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY CONT_NO, REFUND_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveRcRefundListCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_RC_REFUND A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				BANK_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>
