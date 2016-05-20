@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	보험금조사 (TB_CL_INVESTIGATION) SQL Mapper
+	작성자 : 오지은
+-->
+<mapper namespace="kr.co.nurilife.nbs.cl.service.impl.ClInvestigationMapper">
+
+	<resultMap id="clInvestigation" type="kr.co.nurilife.nbs.cl.service.ClInvestigationVO">
+		<result property="claimNo" column="CLAIM_NO"/>
+		<result property="investSeq" column="INVEST_SEQ"/>
+		<result property="investTypeCd" column="INVEST_TYPE_CD"/>
+		<result property="investorNm" column="INVESTOR_NM"/>
+		<result property="requestDt" column="REQUEST_DT"/>
+		<result property="completeDt" column="COMPLETE_DT"/>
+		<result property="resultCd" column="RESULT_CD"/>
+		<result property="resultCn" column="RESULT_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registClInvestigation" parameterType="kr.co.nurilife.nbs.cl.service.ClInvestigationVO">
+
+			INSERT INTO TB_CL_INVESTIGATION
+				( CLAIM_NO
+				  , INVEST_SEQ
+				  , INVEST_TYPE_CD
+				  , INVESTOR_NM
+				  , REQUEST_DT
+				  , COMPLETE_DT
+				  , RESULT_CD
+				  , RESULT_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{claimNo}
+				  , #{investSeq}
+				  , #{investTypeCd}
+				  , #{investorNm}
+				  , #{requestDt}
+				  , #{completeDt}
+				  , #{resultCd}
+				  , #{resultCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyClInvestigation" parameterType="kr.co.nurilife.nbs.cl.service.ClInvestigationVO">
+
+			UPDATE TB_CL_INVESTIGATION
+			SET INVEST_TYPE_CD = #{investTypeCd},
+			   INVESTOR_NM = #{investorNm},
+			   REQUEST_DT = #{requestDt},
+			   COMPLETE_DT = #{completeDt},
+			   RESULT_CD = #{resultCd},
+			   RESULT_CN = #{resultCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE CLAIM_NO = #{claimNo}
+		   AND INVEST_SEQ = #{investSeq}
+
+	</update>
+
+	<delete id="removeClInvestigation" parameterType="kr.co.nurilife.nbs.cl.service.ClInvestigationVO">
+
+			DELETE FROM TB_CL_INVESTIGATION
+			WHERE CLAIM_NO = #{claimNo}
+		   AND INVEST_SEQ = #{investSeq}
+
+	</delete>
+
+	<select id="retrieveClInvestigation" parameterType="kr.co.nurilife.nbs.cl.service.ClInvestigationVO" resultMap="clInvestigation">
+
+			SELECT
+				CLAIM_NO
+				, INVEST_SEQ
+				, INVEST_TYPE_CD
+				, INVESTOR_NM
+				, REQUEST_DT
+				, COMPLETE_DT
+				, RESULT_CD
+				, RESULT_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_CL_INVESTIGATION
+			WHERE CLAIM_NO = #{claimNo}
+		   AND INVEST_SEQ = #{investSeq}
+
+	</select>
+
+	<select id="retrieveClInvestigationList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.CLAIM_NO,
+						  A.INVEST_SEQ,
+						  A.INVEST_TYPE_CD,
+						  A.INVESTOR_NM,
+						  A.REQUEST_DT,
+						  A.COMPLETE_DT,
+						  A.RESULT_CD,
+						  A.RESULT_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_CL_INVESTIGATION A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CLAIM_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				INVESTOR_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY CLAIM_NO, INVEST_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveClInvestigationListCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_CL_INVESTIGATION A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CLAIM_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				INVESTOR_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	보험금청구 (TB_CL_CLAIM) SQL Mapper
+	작성자 : 한승우
+-->
+<mapper namespace="kr.co.nurilife.nbs.cl.service.impl.ClClaimMapper">
+
+	<resultMap id="clClaim" type="kr.co.nurilife.nbs.cl.service.ClClaimVO">
+		<result property="claimNo" column="CLAIM_NO"/>
+		<result property="contNo" column="CONT_NO"/>
+		<result property="claimTypeCd" column="CLAIM_TYPE_CD"/>
+		<result property="accidentDt" column="ACCIDENT_DT"/>
+		<result property="diagCd" column="DIAG_CD"/>
+		<result property="diagNm" column="DIAG_NM"/>
+		<result property="hospitalNm" column="HOSPITAL_NM"/>
+		<result property="hospitalDays" column="HOSPITAL_DAYS"/>
+		<result property="surgeryCd" column="SURGERY_CD"/>
+		<result property="coveredAmt" column="COVERED_AMT"/>
+		<result property="nonCoveredAmt" column="NON_COVERED_AMT"/>
+		<result property="claimAmt" column="CLAIM_AMT"/>
+		<result property="claimDt" column="CLAIM_DT"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="investYn" column="INVEST_YN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registClClaim" parameterType="kr.co.nurilife.nbs.cl.service.ClClaimVO">
+
+			INSERT INTO TB_CL_CLAIM
+				( CLAIM_NO
+				  , CONT_NO
+				  , CLAIM_TYPE_CD
+				  , ACCIDENT_DT
+				  , DIAG_CD
+				  , DIAG_NM
+				  , HOSPITAL_NM
+				  , HOSPITAL_DAYS
+				  , SURGERY_CD
+				  , COVERED_AMT
+				  , NON_COVERED_AMT
+				  , CLAIM_AMT
+				  , CLAIM_DT
+				  , STAT_CD
+				  , INVEST_YN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{claimNo}
+				  , #{contNo}
+				  , #{claimTypeCd}
+				  , #{accidentDt}
+				  , #{diagCd}
+				  , #{diagNm}
+				  , #{hospitalNm}
+				  , #{hospitalDays}
+				  , #{surgeryCd}
+				  , #{coveredAmt}
+				  , #{nonCoveredAmt}
+				  , #{claimAmt}
+				  , #{claimDt}
+				  , #{statCd}
+				  , #{investYn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyClClaim" parameterType="kr.co.nurilife.nbs.cl.service.ClClaimVO">
+
+			UPDATE TB_CL_CLAIM
+			SET CONT_NO = #{contNo},
+			   CLAIM_TYPE_CD = #{claimTypeCd},
+			   ACCIDENT_DT = #{accidentDt},
+			   DIAG_CD = #{diagCd},
+			   DIAG_NM = #{diagNm},
+			   HOSPITAL_NM = #{hospitalNm},
+			   HOSPITAL_DAYS = #{hospitalDays},
+			   SURGERY_CD = #{surgeryCd},
+			   COVERED_AMT = #{coveredAmt},
+			   NON_COVERED_AMT = #{nonCoveredAmt},
+			   CLAIM_AMT = #{claimAmt},
+			   CLAIM_DT = #{claimDt},
+			   STAT_CD = #{statCd},
+			   INVEST_YN = #{investYn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE CLAIM_NO = #{claimNo}
+
+	</update>
+
+	<delete id="removeClClaim" parameterType="kr.co.nurilife.nbs.cl.service.ClClaimVO">
+
+			DELETE FROM TB_CL_CLAIM
+			WHERE CLAIM_NO = #{claimNo}
+
+	</delete>
+
+	<select id="retrieveClClaim" parameterType="kr.co.nurilife.nbs.cl.service.ClClaimVO" resultMap="clClaim">
+
+			SELECT
+				CLAIM_NO
+				, CONT_NO
+				, CLAIM_TYPE_CD
+				, ACCIDENT_DT
+				, DIAG_CD
+				, DIAG_NM
+				, HOSPITAL_NM
+				, HOSPITAL_DAYS
+				, SURGERY_CD
+				, COVERED_AMT
+				, NON_COVERED_AMT
+				, CLAIM_AMT
+				, CLAIM_DT
+				, STAT_CD
+				, INVEST_YN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_CL_CLAIM
+			WHERE CLAIM_NO = #{claimNo}
+
+	</select>
+
+	<select id="retrieveClClaimList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.CLAIM_NO,
+						  A.CONT_NO,
+						  A.CLAIM_TYPE_CD,
+						  A.ACCIDENT_DT,
+						  A.DIAG_CD,
+						  A.DIAG_NM,
+						  A.HOSPITAL_NM,
+						  A.HOSPITAL_DAYS,
+						  A.SURGERY_CD,
+						  A.COVERED_AMT,
+						  A.NON_COVERED_AMT,
+						  A.CLAIM_AMT,
+						  A.CLAIM_DT,
+						  A.STAT_CD,
+						  A.INVEST_YN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_CL_CLAIM A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CLAIM_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY CLAIM_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveClClaimListCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_CL_CLAIM A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CLAIM_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

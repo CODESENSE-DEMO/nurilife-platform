@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.co.nurilife.nbs.cl.service.impl.ClaimPayMapper">
+
+	<select id="selectClaim" parameterType="string" resultType="kr.co.nurilife.nbs.cl.service.ClClaimVO">
+		SELECT * FROM TB_CL_CLAIM WHERE CLAIM_NO = #{claimNo}
+	</select>
+
+	<select id="selectContract" parameterType="string" resultType="kr.co.nurilife.nbs.nb.service.NbContractVO">
+		SELECT A.*, B.PROD_NM, B.PROD_CAT_CD
+		FROM TB_NB_CONTRACT A LEFT OUTER JOIN TB_PD_PRODUCT B ON B.PROD_CD = A.PROD_CD
+		WHERE A.CONT_NO = #{contNo}
+	</select>
+
+	<select id="selectProduct" parameterType="string" resultType="kr.co.nurilife.nbs.pd.service.PdProductVO">
+		SELECT * FROM TB_PD_PRODUCT WHERE PROD_CD = #{prodCd}
+	</select>
+
+	<select id="selectRiderList" parameterType="string" resultType="kr.co.nurilife.nbs.nb.service.NbRiderVO">
+		SELECT * FROM TB_NB_RIDER WHERE CONT_NO = #{contNo} ORDER BY RIDER_SEQ
+	</select>
+
+	<select id="selectPaidList" resultType="egovMap">
+		SELECT P.CLAIM_NO, P.PAY_SEQ, P.RIDER_CD, P.PAY_AMT, P.PAY_DT
+		FROM TB_CL_PAYMENT P
+			 INNER JOIN TB_CL_CLAIM C ON C.CLAIM_NO = P.CLAIM_NO
+		WHERE C.CONT_NO = #{contNo}
+		  AND P.RIDER_CD = #{riderCd}
+		  AND P.STAT_CD = '02'
+		ORDER BY P.PAY_DT
+	</select>
+
+	<select id="selectUsedHospitalDays" resultType="java.lang.Integer">
+		SELECT NVL(SUM(C.HOSPITAL_DAYS), 0)
+		FROM TB_CL_CLAIM C
+			 INNER JOIN TB_CL_PAYMENT P ON P.CLAIM_NO = C.CLAIM_NO
+		WHERE C.CONT_NO = #{contNo}
+		  AND P.RIDER_CD = #{riderCd}
+		  AND P.STAT_CD = '02'
+	</select>
+
+	<select id="selectExclusionList" parameterType="string" resultType="egovMap">
+		SELECT EXCL_PART_CD, EXCL_PART_NM, EXCL_START_DT, EXCL_END_DT, RIDER_CD
+		FROM TB_UW_EXCLUSION
+		WHERE CONT_NO = #{contNo}
+	</select>
+
+	<insert id="insertPayment" parameterType="map">
+		INSERT INTO TB_CL_PAYMENT
+			( CLAIM_NO, PAY_SEQ, RIDER_CD, PAY_TYPE_CD, PAY_AMT, DEDUCT_AMT, PAY_DT, BANK_CD, ACCT_NO, STAT_CD,
+			  REG_ID, REG_DT, UPD_ID, UPD_DT )
+		VALUES ( #{claimNo}, #{paySeq}, #{riderCd}, #{payTypeCd}, #{payAmt}, #{deductAmt}, TO_CHAR(SYSDATE, 'YYYYMMDD'),
+				 #{bankCd}, #{acctNo}, '02', #{userId}, SYSDATE, #{userId}, SYSDATE )
+	</insert>
+
+	<update id="updateClaimStat" parameterType="map">
+		UPDATE TB_CL_CLAIM SET STAT_CD = #{statCd}, UPD_ID = #{userId}, UPD_DT = SYSDATE WHERE CLAIM_NO = #{claimNo}
+	</update>
+
+	<select id="selectAutoPayList" resultType="egovMap">
+		SELECT CLAIM_NO, CONT_NO, CLAIM_TYPE_CD, CLAIM_AMT
+		FROM TB_CL_CLAIM
+		WHERE STAT_CD = '10'
+		  AND CLAIM_TYPE_CD IN ('03', '05')
+		  AND CLAIM_AMT &lt;= 1000000
+		  AND NVL(INVEST_YN, 'N') = 'N'
+		ORDER BY CLAIM_DT
+	</select>
+
+</mapper>
