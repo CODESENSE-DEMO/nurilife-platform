@@ -179,7 +179,7 @@ public class NbContractController {
 		LoginVO loginVO = (LoginVO) request.getSession().getAttribute("loginVO");
 		LOGGER.debug("contract.do cmd=" + cmd + ", user=" + loginVO.getUserId());
 
-		if ("list".equals(cmd)) {
+		if (cmd.equals("list")) {
 			return list(request, model, loginVO);
 		} else if ("search".equals(cmd)) {
 			return search(request, model, loginVO);
