@@ -234,7 +234,7 @@ public class UwJudgeServiceImpl extends EgovAbstractServiceImpl implements UwJud
 	 * 사망보장 상품(종신/정기) 또는 사망 특약이 있으면 거절한다.
 	 */
 	private void checkMinorDeathCover(NbContractVO vo, PdProductVO product, UwResultVO result) throws Exception {
-		int age = CmmUtil.getManAge(vo.getBirthDt(), vo.getContDt());
+		int age = getInsAge(vo.getBirthDt(), vo.getContDt());
 		if (age >= UwConst.MIN_DEATH_COVER_AGE) {
 			return;
 		}
