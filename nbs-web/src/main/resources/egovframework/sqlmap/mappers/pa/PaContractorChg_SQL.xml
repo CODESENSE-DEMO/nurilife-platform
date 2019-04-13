@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	계약자변경 (TB_PA_CONTRACTOR_CHG) SQL Mapper
+	작성자 : 오지은
+-->
+<mapper namespace="kr.co.nurilife.nbs.pa.service.impl.PaContractorChgMapper">
+
+	<resultMap id="paContractorChg" type="kr.co.nurilife.nbs.pa.service.PaContractorChgVO">
+		<result property="contNo" column="CONT_NO"/>
+		<result property="chgSeq" column="CHG_SEQ"/>
+		<result property="befCustNo" column="BEF_CUST_NO"/>
+		<result property="aftCustNo" column="AFT_CUST_NO"/>
+		<result property="chgReasonCd" column="CHG_REASON_CD"/>
+		<result property="consentYn" column="CONSENT_YN"/>
+		<result property="applyDt" column="APPLY_DT"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registPaContractorChg" parameterType="kr.co.nurilife.nbs.pa.service.PaContractorChgVO">
+
+			INSERT INTO TB_PA_CONTRACTOR_CHG
+				( CONT_NO
+				  , CHG_SEQ
+				  , BEF_CUST_NO
+				  , AFT_CUST_NO
+				  , CHG_REASON_CD
+				  , CONSENT_YN
+				  , APPLY_DT
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{contNo}
+				  , #{chgSeq}
+				  , #{befCustNo}
+				  , #{aftCustNo}
+				  , #{chgReasonCd}
+				  , #{consentYn}
+				  , #{applyDt}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyPaContractorChg" parameterType="kr.co.nurilife.nbs.pa.service.PaContractorChgVO">
+
+			UPDATE TB_PA_CONTRACTOR_CHG
+			SET BEF_CUST_NO = #{befCustNo},
+			   AFT_CUST_NO = #{aftCustNo},
+			   CHG_REASON_CD = #{chgReasonCd},
+			   CONSENT_YN = #{consentYn},
+			   APPLY_DT = #{applyDt}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE CONT_NO = #{contNo}
+		   AND CHG_SEQ = #{chgSeq}
+
+	</update>
+
+	<delete id="removePaContractorChg" parameterType="kr.co.nurilife.nbs.pa.service.PaContractorChgVO">
+
+			DELETE FROM TB_PA_CONTRACTOR_CHG
+			WHERE CONT_NO = #{contNo}
+		   AND CHG_SEQ = #{chgSeq}
+
+	</delete>
+
+	<select id="retrievePaContractorChg" parameterType="kr.co.nurilife.nbs.pa.service.PaContractorChgVO" resultMap="paContractorChg">
+
+			SELECT
+				CONT_NO
+				, CHG_SEQ
+				, BEF_CUST_NO
+				, AFT_CUST_NO
+				, CHG_REASON_CD
+				, CONSENT_YN
+				, APPLY_DT
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_PA_CONTRACTOR_CHG
+			WHERE CONT_NO = #{contNo}
+		   AND CHG_SEQ = #{chgSeq}
+
+	</select>
+
+	<select id="retrievePaContractorChgList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.CONT_NO,
+						  A.CHG_SEQ,
+						  A.BEF_CUST_NO,
+						  A.AFT_CUST_NO,
+						  A.CHG_REASON_CD,
+						  A.CONSENT_YN,
+						  A.APPLY_DT,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_PA_CONTRACTOR_CHG A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				BEF_CUST_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY CONT_NO, CHG_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrievePaContractorChgListCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_PA_CONTRACTOR_CHG A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				BEF_CUST_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

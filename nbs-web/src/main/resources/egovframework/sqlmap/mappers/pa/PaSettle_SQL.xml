@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 계약유지 정산 : 계산 로직은 DB 패키지 PKG_PA_SETTLE (nbs-db/package) 에 있다 -->
+<mapper namespace="paSettleDAO">
+
+	<select id="callSurrenderCalc" statementType="CALLABLE" parameterType="map">
+		{call PKG_PA_SETTLE.PRC_SURRENDER_CALC(
+			#{contNo, mode=IN, jdbcType=VARCHAR},
+			#{baseDt, mode=IN, jdbcType=VARCHAR},
+			#{surrAmt, mode=OUT, jdbcType=NUMERIC},
+			#{resultCd, mode=OUT, jdbcType=VARCHAR}
+		)}
+	</select>
+
+	<select id="callMaturityCalc" statementType="CALLABLE" parameterType="map">
+		{call PKG_PA_SETTLE.PRC_MATURITY_CALC(
+			#{contNo, mode=IN, jdbcType=VARCHAR},
+			#{matuAmt, mode=OUT, jdbcType=NUMERIC},
+			#{taxAmt, mode=OUT, jdbcType=NUMERIC},
+			#{resultCd, mode=OUT, jdbcType=VARCHAR}
+		)}
+	</select>
+
+	<select id="callRevivalCalc" statementType="CALLABLE" parameterType="map">
+		{call PKG_PA_SETTLE.PRC_REVIVAL_CALC(
+			#{contNo, mode=IN, jdbcType=VARCHAR},
+			#{fromDt, mode=IN, jdbcType=VARCHAR},
+			#{unpaidCnt, mode=OUT, jdbcType=NUMERIC},
+			#{revivalAmt, mode=OUT, jdbcType=NUMERIC}
+		)}
+	</select>
+
+</mapper>

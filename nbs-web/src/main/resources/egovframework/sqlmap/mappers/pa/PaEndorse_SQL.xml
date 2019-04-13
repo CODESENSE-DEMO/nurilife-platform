@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	배서 (TB_PA_ENDORSE) SQL Mapper
+	작성자 : 조은비
+-->
+<mapper namespace="kr.co.nurilife.nbs.pa.service.impl.PaEndorseMapper">
+
+	<resultMap id="paEndorse" type="kr.co.nurilife.nbs.pa.service.PaEndorseVO">
+		<result property="contNo" column="CONT_NO"/>
+		<result property="endorseSeq" column="ENDORSE_SEQ"/>
+		<result property="endorseTypeCd" column="ENDORSE_TYPE_CD"/>
+		<result property="befVal" column="BEF_VAL"/>
+		<result property="aftVal" column="AFT_VAL"/>
+		<result property="applyDt" column="APPLY_DT"/>
+		<result property="reqDt" column="REQ_DT"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registPaEndorse" parameterType="kr.co.nurilife.nbs.pa.service.PaEndorseVO">
+
+			INSERT INTO TB_PA_ENDORSE
+				( CONT_NO
+				  , ENDORSE_SEQ
+				  , ENDORSE_TYPE_CD
+				  , BEF_VAL
+				  , AFT_VAL
+				  , APPLY_DT
+				  , REQ_DT
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{contNo}
+				  , #{endorseSeq}
+				  , #{endorseTypeCd}
+				  , #{befVal}
+				  , #{aftVal}
+				  , #{applyDt}
+				  , #{reqDt}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyPaEndorse" parameterType="kr.co.nurilife.nbs.pa.service.PaEndorseVO">
+
+			UPDATE TB_PA_ENDORSE
+			SET ENDORSE_TYPE_CD = #{endorseTypeCd},
+			   BEF_VAL = #{befVal},
+			   AFT_VAL = #{aftVal},
+			   APPLY_DT = #{applyDt},
+			   REQ_DT = #{reqDt},
+			   STAT_CD = #{statCd},
+			   PROC_USER_ID = #{procUserId}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE CONT_NO = #{contNo}
+		   AND ENDORSE_SEQ = #{endorseSeq}
+
+	</update>
+
+	<delete id="removePaEndorse" parameterType="kr.co.nurilife.nbs.pa.service.PaEndorseVO">
+
+			DELETE FROM TB_PA_ENDORSE
+			WHERE CONT_NO = #{contNo}
+		   AND ENDORSE_SEQ = #{endorseSeq}
+
+	</delete>
+
+	<select id="retrievePaEndorse" parameterType="kr.co.nurilife.nbs.pa.service.PaEndorseVO" resultMap="paEndorse">
+
+			SELECT
+				CONT_NO
+				, ENDORSE_SEQ
+				, ENDORSE_TYPE_CD
+				, BEF_VAL
+				, AFT_VAL
+				, APPLY_DT
+				, REQ_DT
+				, STAT_CD
+				, PROC_USER_ID
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_PA_ENDORSE
+			WHERE CONT_NO = #{contNo}
+		   AND ENDORSE_SEQ = #{endorseSeq}
+
+	</select>
+
+	<select id="retrievePaEndorseList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.CONT_NO,
+						  A.ENDORSE_SEQ,
+						  A.ENDORSE_TYPE_CD,
+						  A.BEF_VAL,
+						  A.AFT_VAL,
+						  A.APPLY_DT,
+						  A.REQ_DT,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_PA_ENDORSE A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				BEF_VAL LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY CONT_NO, ENDORSE_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrievePaEndorseListCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_PA_ENDORSE A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				BEF_VAL LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

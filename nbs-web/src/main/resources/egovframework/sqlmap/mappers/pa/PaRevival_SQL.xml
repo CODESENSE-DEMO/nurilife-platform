@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	부활 (TB_PA_REVIVAL) SQL Mapper
+	작성자 : 장혜린
+-->
+<mapper namespace="kr.co.nurilife.nbs.pa.service.impl.PaRevivalMapper">
+
+	<resultMap id="paRevival" type="kr.co.nurilife.nbs.pa.service.PaRevivalVO">
+		<result property="contNo" column="CONT_NO"/>
+		<result property="lapseDt" column="LAPSE_DT"/>
+		<result property="reqDt" column="REQ_DT"/>
+		<result property="unpaidCnt" column="UNPAID_CNT"/>
+		<result property="unpaidPremium" column="UNPAID_PREMIUM"/>
+		<result property="interestAmt" column="INTEREST_AMT"/>
+		<result property="uwResultCd" column="UW_RESULT_CD"/>
+		<result property="revivalDt" column="REVIVAL_DT"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registPaRevival" parameterType="kr.co.nurilife.nbs.pa.service.PaRevivalVO">
+
+			INSERT INTO TB_PA_REVIVAL
+				( CONT_NO
+				  , LAPSE_DT
+				  , REQ_DT
+				  , UNPAID_CNT
+				  , UNPAID_PREMIUM
+				  , INTEREST_AMT
+				  , UW_RESULT_CD
+				  , REVIVAL_DT
+				  , STAT_CD
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{contNo}
+				  , #{lapseDt}
+				  , #{reqDt}
+				  , #{unpaidCnt}
+				  , #{unpaidPremium}
+				  , #{interestAmt}
+				  , #{uwResultCd}
+				  , #{revivalDt}
+				  , #{statCd}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyPaRevival" parameterType="kr.co.nurilife.nbs.pa.service.PaRevivalVO">
+
+			UPDATE TB_PA_REVIVAL
+			SET LAPSE_DT = #{lapseDt},
+			   REQ_DT = #{reqDt},
+			   UNPAID_CNT = #{unpaidCnt},
+			   UNPAID_PREMIUM = #{unpaidPremium},
+			   INTEREST_AMT = #{interestAmt},
+			   UW_RESULT_CD = #{uwResultCd},
+			   REVIVAL_DT = #{revivalDt},
+			   STAT_CD = #{statCd}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE CONT_NO = #{contNo}
+
+	</update>
+
+	<delete id="removePaRevival" parameterType="kr.co.nurilife.nbs.pa.service.PaRevivalVO">
+
+			DELETE FROM TB_PA_REVIVAL
+			WHERE CONT_NO = #{contNo}
+
+	</delete>
+
+	<select id="retrievePaRevival" parameterType="kr.co.nurilife.nbs.pa.service.PaRevivalVO" resultMap="paRevival">
+
+			SELECT
+				CONT_NO
+				, LAPSE_DT
+				, REQ_DT
+				, UNPAID_CNT
+				, UNPAID_PREMIUM
+				, INTEREST_AMT
+				, UW_RESULT_CD
+				, REVIVAL_DT
+				, STAT_CD
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_PA_REVIVAL
+			WHERE CONT_NO = #{contNo}
+
+	</select>
+
+	<select id="retrievePaRevivalList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.CONT_NO,
+						  A.LAPSE_DT,
+						  A.REQ_DT,
+						  A.UNPAID_CNT,
+						  A.UNPAID_PREMIUM,
+						  A.INTEREST_AMT,
+						  A.UW_RESULT_CD,
+						  A.REVIVAL_DT,
+						  A.STAT_CD,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_PA_REVIVAL A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY CONT_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrievePaRevivalListCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_PA_REVIVAL A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

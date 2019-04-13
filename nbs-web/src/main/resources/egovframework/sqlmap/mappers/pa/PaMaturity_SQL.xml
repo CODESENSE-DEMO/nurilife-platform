@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	만기 (TB_PA_MATURITY) SQL Mapper
+	작성자 : 한승우
+-->
+<mapper namespace="kr.co.nurilife.nbs.pa.service.impl.PaMaturityMapper">
+
+	<resultMap id="paMaturity" type="kr.co.nurilife.nbs.pa.service.PaMaturityVO">
+		<result property="contNo" column="CONT_NO"/>
+		<result property="maturityDt" column="MATURITY_DT"/>
+		<result property="maturityAmt" column="MATURITY_AMT"/>
+		<result property="dividendAmt" column="DIVIDEND_AMT"/>
+		<result property="taxAmt" column="TAX_AMT"/>
+		<result property="payAmt" column="PAY_AMT"/>
+		<result property="noticeDt" column="NOTICE_DT"/>
+		<result property="payDt" column="PAY_DT"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registPaMaturity" parameterType="kr.co.nurilife.nbs.pa.service.PaMaturityVO">
+
+			INSERT INTO TB_PA_MATURITY
+				( CONT_NO
+				  , MATURITY_DT
+				  , MATURITY_AMT
+				  , DIVIDEND_AMT
+				  , TAX_AMT
+				  , PAY_AMT
+				  , NOTICE_DT
+				  , PAY_DT
+				  , STAT_CD
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{contNo}
+				  , #{maturityDt}
+				  , #{maturityAmt}
+				  , #{dividendAmt}
+				  , #{taxAmt}
+				  , #{payAmt}
+				  , #{noticeDt}
+				  , #{payDt}
+				  , #{statCd}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyPaMaturity" parameterType="kr.co.nurilife.nbs.pa.service.PaMaturityVO">
+
+			UPDATE TB_PA_MATURITY
+			SET MATURITY_DT = #{maturityDt},
+			   MATURITY_AMT = #{maturityAmt},
+			   DIVIDEND_AMT = #{dividendAmt},
+			   TAX_AMT = #{taxAmt},
+			   PAY_AMT = #{payAmt},
+			   NOTICE_DT = #{noticeDt},
+			   PAY_DT = #{payDt},
+			   STAT_CD = #{statCd}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE CONT_NO = #{contNo}
+
+	</update>
+
+	<delete id="removePaMaturity" parameterType="kr.co.nurilife.nbs.pa.service.PaMaturityVO">
+
+			DELETE FROM TB_PA_MATURITY
+			WHERE CONT_NO = #{contNo}
+
+	</delete>
+
+	<select id="retrievePaMaturity" parameterType="kr.co.nurilife.nbs.pa.service.PaMaturityVO" resultMap="paMaturity">
+
+			SELECT
+				CONT_NO
+				, MATURITY_DT
+				, MATURITY_AMT
+				, DIVIDEND_AMT
+				, TAX_AMT
+				, PAY_AMT
+				, NOTICE_DT
+				, PAY_DT
+				, STAT_CD
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_PA_MATURITY
+			WHERE CONT_NO = #{contNo}
+
+	</select>
+
+	<select id="retrievePaMaturityList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.CONT_NO,
+						  A.MATURITY_DT,
+						  A.MATURITY_AMT,
+						  A.DIVIDEND_AMT,
+						  A.TAX_AMT,
+						  A.PAY_AMT,
+						  A.NOTICE_DT,
+						  A.PAY_DT,
+						  A.STAT_CD,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_PA_MATURITY A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY CONT_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrievePaMaturityListCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_PA_MATURITY A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

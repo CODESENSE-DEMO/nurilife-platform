@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	감액 (TB_PA_SA_REDUCE) SQL Mapper
+	작성자 : 서준호
+-->
+<mapper namespace="kr.co.nurilife.nbs.pa.service.impl.PaSaReduceMapper">
+
+	<resultMap id="paSaReduce" type="kr.co.nurilife.nbs.pa.service.PaSaReduceVO">
+		<result property="contNo" column="CONT_NO"/>
+		<result property="reduceSeq" column="REDUCE_SEQ"/>
+		<result property="befSa" column="BEF_SA"/>
+		<result property="aftSa" column="AFT_SA"/>
+		<result property="refundAmt" column="REFUND_AMT"/>
+		<result property="applyDt" column="APPLY_DT"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registPaSaReduce" parameterType="kr.co.nurilife.nbs.pa.service.PaSaReduceVO">
+
+			INSERT INTO TB_PA_SA_REDUCE
+				( CONT_NO
+				  , REDUCE_SEQ
+				  , BEF_SA
+				  , AFT_SA
+				  , REFUND_AMT
+				  , APPLY_DT
+				  , STAT_CD
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{contNo}
+				  , #{reduceSeq}
+				  , #{befSa}
+				  , #{aftSa}
+				  , #{refundAmt}
+				  , #{applyDt}
+				  , #{statCd}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyPaSaReduce" parameterType="kr.co.nurilife.nbs.pa.service.PaSaReduceVO">
+
+			UPDATE TB_PA_SA_REDUCE
+			SET BEF_SA = #{befSa},
+			   AFT_SA = #{aftSa},
+			   REFUND_AMT = #{refundAmt},
+			   APPLY_DT = #{applyDt},
+			   STAT_CD = #{statCd}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE CONT_NO = #{contNo}
+		   AND REDUCE_SEQ = #{reduceSeq}
+
+	</update>
+
+	<delete id="removePaSaReduce" parameterType="kr.co.nurilife.nbs.pa.service.PaSaReduceVO">
+
+			DELETE FROM TB_PA_SA_REDUCE
+			WHERE CONT_NO = #{contNo}
+		   AND REDUCE_SEQ = #{reduceSeq}
+
+	</delete>
+
+	<select id="retrievePaSaReduce" parameterType="kr.co.nurilife.nbs.pa.service.PaSaReduceVO" resultMap="paSaReduce">
+
+			SELECT
+				CONT_NO
+				, REDUCE_SEQ
+				, BEF_SA
+				, AFT_SA
+				, REFUND_AMT
+				, APPLY_DT
+				, STAT_CD
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_PA_SA_REDUCE
+			WHERE CONT_NO = #{contNo}
+		   AND REDUCE_SEQ = #{reduceSeq}
+
+	</select>
+
+	<select id="retrievePaSaReduceList" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.CONT_NO,
+						  A.REDUCE_SEQ,
+						  A.BEF_SA,
+						  A.AFT_SA,
+						  A.REFUND_AMT,
+						  A.APPLY_DT,
+						  A.STAT_CD,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_PA_SA_REDUCE A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY CONT_NO, REDUCE_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrievePaSaReduceListCnt" parameterType="kr.co.nurilife.nbs.cmm.service.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_PA_SA_REDUCE A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>
