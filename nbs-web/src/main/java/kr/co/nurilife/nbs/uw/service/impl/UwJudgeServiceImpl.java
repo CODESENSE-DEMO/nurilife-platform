@@ -375,16 +375,16 @@ public class UwJudgeServiceImpl extends EgovAbstractServiceImpl implements UwJud
 	private void checkAccumLimit(NbContractVO vo, PdProductVO product, UwResultVO result) throws Exception {
 		List<Map<String, Object>> list = uwJudgeDAO.selectAccumDeathAmtList(vo.getJuminNo());
 
-		long accumAmt = 0L;
+		int accumAmt = 0;
 		for (Map<String, Object> m : list) {
-			accumAmt += CmmUtil.toLong(m.get("deathAmt"));
+			accumAmt += CmmUtil.toInt(m.get("deathAmt"));
 		}
 		if (product != null && ("WL".equals(product.getProdCatCd()) || "TL".equals(product.getProdCatCd()))) {
-			accumAmt += CmmUtil.toLong(vo.getSumAssured());
+			accumAmt += CmmUtil.toInt(vo.getSumAssured());
 		}
 		for (NbRiderVO rider : vo.getRiderList()) {
 			if (UwConst.RIDER_DEATH.equals(rider.getRiderTypeCd())) {
-				accumAmt += CmmUtil.toLong(rider.getRiderSumAssured());
+				accumAmt += CmmUtil.toInt(rider.getRiderSumAssured());
 			}
 		}
 
