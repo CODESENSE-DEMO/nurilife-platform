@@ -830,7 +830,7 @@ public class NbsUnifiedBatch {
 	 * 실효 대상 여부. 표준약관 : 보험료 미납 2회 이상이면 납입최고 후 실효
 	 */
 	private boolean isLapseTarget(int unpaidCnt) {
-		return unpaidCnt >= 2;
+		return unpaidCnt > 2;
 	}
 
 	/**
