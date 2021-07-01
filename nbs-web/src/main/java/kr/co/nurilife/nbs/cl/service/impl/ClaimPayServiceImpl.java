@@ -402,7 +402,7 @@ public class ClaimPayServiceImpl extends EgovAbstractServiceImpl implements Clai
 		long covered = CmmUtil.toLong(claim.getCoveredAmt());
 		long nonCovered = CmmUtil.toLong(claim.getNonCoveredAmt());
 		boolean inpatient = CmmUtil.toInt(claim.getHospitalDays()) > 0;
-		String gen = getMrGeneration(cont.getContDt());
+		String gen = getMrGeneration(claim.getClaimDt());
 
 		long pay;
 		if ("1".equals(gen)) {
