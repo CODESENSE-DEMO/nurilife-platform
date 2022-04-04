@@ -503,7 +503,7 @@ public class UwJudgeServiceImpl extends EgovAbstractServiceImpl implements UwJud
 			judgeH0303(vo, result);
 		} else if ("H0304".equals(prodCd)) {
 			judgeH0304(vo, result);
-		} else if ("H0305".equals(prodCd)) {
+		} else if (prodCd == "H0305") {
 			judgeH0305(vo, result);
 		} else if ("H0306".equals(prodCd)) {
 			judgeH0306(vo, result);
