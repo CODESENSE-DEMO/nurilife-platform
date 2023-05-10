@@ -1,0 +1,10 @@
+target/
+.classpath
+.project
+.settings/
+!nbs-web/.settings/
+.idea/
+.vscode/
+*.iml
+/graft/
+.coa/
