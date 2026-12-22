@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 가입설계 처리 (TB_AC_PROPOSAL) SQL Mapper -->
+<mapper namespace="kr.co.nurilife.sfa.ac.service.impl.AcProposalProcMapper">
+
+	<select id="selectForUpdate" parameterType="string" resultMap="kr.co.nurilife.sfa.ac.service.impl.AcProposalMapper.acProposal">
+		SELECT * FROM TB_AC_PROPOSAL WHERE PROPOSAL_NO = #{proposalNo} FOR UPDATE
+	</select>
+
+	<update id="updateStatus" parameterType="map">
+		UPDATE TB_AC_PROPOSAL
+		SET STAT_CD = #{aftStatCd}
+		  , PROC_USER_ID = #{userId}
+		  , UPD_ID = #{userId}
+		  , UPD_DT = SYSDATE
+		WHERE PROPOSAL_NO = #{proposalNo}
+		  AND STAT_CD = #{befStatCd}
+	</update>
+
+	<select id="selectStatusSummary" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+		SELECT STAT_CD, COUNT(*) AS CNT, NVL(SUM(SUM_ASSURED_AMT), 0) AS AMT, MIN(PROPOSAL_DT) AS MIN_DT, MAX(PROPOSAL_DT) AS MAX_DT
+		FROM TB_AC_PROPOSAL
+		WHERE 1=1
+		<if test="searchStartDt != null and searchStartDt != ''">
+		  AND PROPOSAL_DT &gt;= #{searchStartDt}
+		</if>
+		<if test="searchEndDt != null and searchEndDt != ''">
+		  AND PROPOSAL_DT &lt;= #{searchEndDt}
+		</if>
+		GROUP BY STAT_CD
+		ORDER BY STAT_CD
+	</select>
+
+	<select id="selectOverdue" parameterType="map" resultMap="kr.co.nurilife.sfa.ac.service.impl.AcProposalMapper.acProposal">
+		SELECT * FROM TB_AC_PROPOSAL
+		WHERE PROPOSAL_DT &lt; #{limitDt}
+		  AND STAT_CD IN
+		<foreach collection="openStates" item="state" open="(" separator="," close=")">#{state}</foreach>
+		ORDER BY PROPOSAL_DT, PROPOSAL_NO
+	</select>
+
+	<select id="selectForExport" parameterType="string" resultMap="kr.co.nurilife.sfa.ac.service.impl.AcProposalMapper.acProposal">
+		SELECT * FROM TB_AC_PROPOSAL
+		WHERE PROPOSAL_DT = #{stdDt}
+		  AND STAT_CD NOT IN ('99')
+		ORDER BY PROPOSAL_NO
+	</select>
+
+	<select id="selectNextHistSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(HIST_SEQ), 0) + 1 FROM TB_AC_PROPOSAL_HIST WHERE PROPOSAL_NO = #{proposalNo}
+	</select>
+
+	<select id="selectHistory" parameterType="string" resultType="egovMap">
+		SELECT HIST_SEQ, CHG_TYPE_CD, BEF_VALUE_CN, AFT_VALUE_CN, CHG_REASON_CN, CHG_USER_ID, CHG_DT
+		FROM TB_AC_PROPOSAL_HIST
+		WHERE PROPOSAL_NO = #{proposalNo}
+		ORDER BY HIST_SEQ DESC
+	</select>
+
+	<select id="selectNextAprvSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(APRV_SEQ), 0) + 1 FROM TB_AC_PROPOSAL_APRV WHERE PROPOSAL_NO = #{proposalNo}
+	</select>
+
+	<update id="updateApproval" parameterType="map">
+		UPDATE TB_AC_PROPOSAL_APRV
+		SET APRV_STAT_CD = #{aprvStatCd}
+		  , APRV_USER_ID = #{userId}
+		  , APRV_USER_NM = #{userNm}
+		  , APRV_DT = #{aprvDt}
+		  , APRV_OPINION_CN = #{opinionCn}
+		  , UPD_ID = #{userId}
+		  , UPD_DT = SYSDATE
+		WHERE PROPOSAL_NO = #{proposalNo}
+		  AND APRV_STAT_CD = '01'
+	</update>
+
+	<select id="selectPendingAprvCnt" parameterType="string" resultType="int">
+		SELECT COUNT(*) FROM TB_AC_PROPOSAL_APRV WHERE PROPOSAL_NO = #{proposalNo} AND APRV_STAT_CD = '01'
+	</select>
+
+	<select id="selectAprvRequester" parameterType="string" resultType="string">
+		SELECT MAX(REQ_USER_ID) FROM TB_AC_PROPOSAL_APRV WHERE PROPOSAL_NO = #{proposalNo} AND APRV_STAT_CD = '01'
+	</select>
+
+	<select id="selectDetailSum" parameterType="string" resultType="java.math.BigDecimal">
+		SELECT SUM(DTL_AMT) FROM TB_AC_PROPOSAL_DTL WHERE PROPOSAL_NO = #{proposalNo}
+	</select>
+
+	<select id="selectAtchCnt" parameterType="string" resultType="int">
+		SELECT COUNT(*) FROM TB_AC_PROPOSAL_ATCH WHERE PROPOSAL_NO = #{proposalNo} AND NVL(DEL_YN, 'N') = 'N'
+	</select>
+
+</mapper>

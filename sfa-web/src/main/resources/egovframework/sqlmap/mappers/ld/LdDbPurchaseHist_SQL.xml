@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	DB구매 변경이력 (TB_LD_DB_PURCHASE_HIST) SQL Mapper
+	작성자 : 장혜린
+-->
+<mapper namespace="kr.co.nurilife.sfa.ld.service.impl.LdDbPurchaseHistMapper">
+
+	<resultMap id="ldDbPurchaseHist" type="kr.co.nurilife.sfa.ld.service.LdDbPurchaseHistVO">
+		<result property="purchaseNo" column="PURCHASE_NO"/>
+		<result property="histSeq" column="HIST_SEQ"/>
+		<result property="supplierNm" column="SUPPLIER_NM"/>
+		<result property="purchaseAmt" column="PURCHASE_AMT"/>
+		<result property="chgTypeCd" column="CHG_TYPE_CD"/>
+		<result property="befStatCd" column="BEF_STAT_CD"/>
+		<result property="aftStatCd" column="AFT_STAT_CD"/>
+		<result property="befValueCn" column="BEF_VALUE_CN"/>
+		<result property="aftValueCn" column="AFT_VALUE_CN"/>
+		<result property="chgReasonCn" column="CHG_REASON_CN"/>
+		<result property="chgUserId" column="CHG_USER_ID"/>
+		<result property="chgDt" column="CHG_DT"/>
+		<result property="chgIp" column="CHG_IP"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registLdDbPurchaseHist" parameterType="kr.co.nurilife.sfa.ld.service.LdDbPurchaseHistVO">
+
+			INSERT INTO TB_LD_DB_PURCHASE_HIST
+				( PURCHASE_NO
+				  , HIST_SEQ
+				  , SUPPLIER_NM
+				  , PURCHASE_AMT
+				  , CHG_TYPE_CD
+				  , BEF_STAT_CD
+				  , AFT_STAT_CD
+				  , BEF_VALUE_CN
+				  , AFT_VALUE_CN
+				  , CHG_REASON_CN
+				  , CHG_USER_ID
+				  , CHG_DT
+				  , CHG_IP
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{purchaseNo}
+				  , #{histSeq}
+				  , #{supplierNm}
+				  , #{purchaseAmt}
+				  , #{chgTypeCd}
+				  , #{befStatCd}
+				  , #{aftStatCd}
+				  , #{befValueCn}
+				  , #{aftValueCn}
+				  , #{chgReasonCn}
+				  , #{chgUserId}
+				  , #{chgDt}
+				  , #{chgIp}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyLdDbPurchaseHist" parameterType="kr.co.nurilife.sfa.ld.service.LdDbPurchaseHistVO">
+
+			UPDATE TB_LD_DB_PURCHASE_HIST
+			SET SUPPLIER_NM = #{supplierNm},
+			   PURCHASE_AMT = #{purchaseAmt},
+			   CHG_TYPE_CD = #{chgTypeCd},
+			   BEF_STAT_CD = #{befStatCd},
+			   AFT_STAT_CD = #{aftStatCd},
+			   BEF_VALUE_CN = #{befValueCn},
+			   AFT_VALUE_CN = #{aftValueCn},
+			   CHG_REASON_CN = #{chgReasonCn},
+			   CHG_USER_ID = #{chgUserId},
+			   CHG_DT = #{chgDt},
+			   CHG_IP = #{chgIp}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE PURCHASE_NO = #{purchaseNo}
+		   AND HIST_SEQ = #{histSeq}
+
+	</update>
+
+	<delete id="removeLdDbPurchaseHist" parameterType="kr.co.nurilife.sfa.ld.service.LdDbPurchaseHistVO">
+
+			DELETE FROM TB_LD_DB_PURCHASE_HIST
+			WHERE PURCHASE_NO = #{purchaseNo}
+		   AND HIST_SEQ = #{histSeq}
+
+	</delete>
+
+	<select id="retrieveLdDbPurchaseHist" parameterType="kr.co.nurilife.sfa.ld.service.LdDbPurchaseHistVO" resultMap="ldDbPurchaseHist">
+
+			SELECT
+				PURCHASE_NO
+				, HIST_SEQ
+				, SUPPLIER_NM
+				, PURCHASE_AMT
+				, CHG_TYPE_CD
+				, BEF_STAT_CD
+				, AFT_STAT_CD
+				, BEF_VALUE_CN
+				, AFT_VALUE_CN
+				, CHG_REASON_CN
+				, CHG_USER_ID
+				, CHG_DT
+				, CHG_IP
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_LD_DB_PURCHASE_HIST
+			WHERE PURCHASE_NO = #{purchaseNo}
+		   AND HIST_SEQ = #{histSeq}
+
+	</select>
+
+	<select id="retrieveLdDbPurchaseHistList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.PURCHASE_NO,
+						  A.HIST_SEQ,
+						  A.SUPPLIER_NM,
+						  A.PURCHASE_AMT,
+						  A.CHG_TYPE_CD,
+						  A.BEF_STAT_CD,
+						  A.AFT_STAT_CD,
+						  A.BEF_VALUE_CN,
+						  A.AFT_VALUE_CN,
+						  A.CHG_REASON_CN,
+						  A.CHG_USER_ID,
+						  A.CHG_DT,
+						  A.CHG_IP,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_LD_DB_PURCHASE_HIST A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				PURCHASE_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				SUPPLIER_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY PURCHASE_NO, HIST_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveLdDbPurchaseHistListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_LD_DB_PURCHASE_HIST A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				PURCHASE_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				SUPPLIER_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

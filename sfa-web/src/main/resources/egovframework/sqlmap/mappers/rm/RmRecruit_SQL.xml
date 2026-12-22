@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	위촉 (TB_RM_RECRUIT) SQL Mapper
+	작성자 : 오지은
+-->
+<mapper namespace="kr.co.nurilife.sfa.rm.service.impl.RmRecruitMapper">
+
+	<resultMap id="rmRecruit" type="kr.co.nurilife.sfa.rm.service.RmRecruitVO">
+		<result property="recruitNo" column="RECRUIT_NO"/>
+		<result property="agentNm" column="AGENT_NM"/>
+		<result property="mobileNo" column="MOBILE_NO"/>
+		<result property="orgCd" column="ORG_CD"/>
+		<result property="recruiterCd" column="RECRUITER_CD"/>
+		<result property="applyDt" column="APPLY_DT"/>
+		<result property="recruitDt" column="RECRUIT_DT"/>
+		<result property="careerTypeCd" column="CAREER_TYPE_CD"/>
+		<result property="settleAmt" column="SETTLE_AMT"/>
+		<result property="guaranteeAmt" column="GUARANTEE_AMT"/>
+		<result property="crossSellYn" column="CROSS_SELL_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registRmRecruit" parameterType="kr.co.nurilife.sfa.rm.service.RmRecruitVO">
+
+			INSERT INTO TB_RM_RECRUIT
+				( RECRUIT_NO
+				  , AGENT_NM
+				  , MOBILE_NO
+				  , ORG_CD
+				  , RECRUITER_CD
+				  , APPLY_DT
+				  , RECRUIT_DT
+				  , CAREER_TYPE_CD
+				  , SETTLE_AMT
+				  , GUARANTEE_AMT
+				  , CROSS_SELL_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{recruitNo}
+				  , #{agentNm}
+				  , #{mobileNo}
+				  , #{orgCd}
+				  , #{recruiterCd}
+				  , #{applyDt}
+				  , #{recruitDt}
+				  , #{careerTypeCd}
+				  , #{settleAmt}
+				  , #{guaranteeAmt}
+				  , #{crossSellYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyRmRecruit" parameterType="kr.co.nurilife.sfa.rm.service.RmRecruitVO">
+
+			UPDATE TB_RM_RECRUIT
+			SET AGENT_NM = #{agentNm},
+			   MOBILE_NO = #{mobileNo},
+			   ORG_CD = #{orgCd},
+			   RECRUITER_CD = #{recruiterCd},
+			   APPLY_DT = #{applyDt},
+			   RECRUIT_DT = #{recruitDt},
+			   CAREER_TYPE_CD = #{careerTypeCd},
+			   SETTLE_AMT = #{settleAmt},
+			   GUARANTEE_AMT = #{guaranteeAmt},
+			   CROSS_SELL_YN = #{crossSellYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE RECRUIT_NO = #{recruitNo}
+
+	</update>
+
+	<delete id="removeRmRecruit" parameterType="kr.co.nurilife.sfa.rm.service.RmRecruitVO">
+
+			DELETE FROM TB_RM_RECRUIT
+			WHERE RECRUIT_NO = #{recruitNo}
+
+	</delete>
+
+	<select id="retrieveRmRecruit" parameterType="kr.co.nurilife.sfa.rm.service.RmRecruitVO" resultMap="rmRecruit">
+
+			SELECT
+				RECRUIT_NO
+				, AGENT_NM
+				, MOBILE_NO
+				, ORG_CD
+				, RECRUITER_CD
+				, APPLY_DT
+				, RECRUIT_DT
+				, CAREER_TYPE_CD
+				, SETTLE_AMT
+				, GUARANTEE_AMT
+				, CROSS_SELL_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_RM_RECRUIT
+			WHERE RECRUIT_NO = #{recruitNo}
+
+	</select>
+
+	<select id="retrieveRmRecruitList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.RECRUIT_NO,
+						  A.AGENT_NM,
+						  A.MOBILE_NO,
+						  A.ORG_CD,
+						  A.RECRUITER_CD,
+						  A.APPLY_DT,
+						  A.RECRUIT_DT,
+						  A.CAREER_TYPE_CD,
+						  A.SETTLE_AMT,
+						  A.GUARANTEE_AMT,
+						  A.CROSS_SELL_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_RM_RECRUIT A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				RECRUIT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				AGENT_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY RECRUIT_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveRmRecruitListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_RM_RECRUIT A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				RECRUIT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				AGENT_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

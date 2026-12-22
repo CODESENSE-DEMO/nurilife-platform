@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	영업목표 결재 (TB_PF_TARGET_APRV) SQL Mapper
+	작성자 : 정수진
+-->
+<mapper namespace="kr.co.nurilife.sfa.pf.service.impl.PfTargetAprvMapper">
+
+	<resultMap id="pfTargetAprv" type="kr.co.nurilife.sfa.pf.service.PfTargetAprvVO">
+		<result property="targetNo" column="TARGET_NO"/>
+		<result property="aprvSeq" column="APRV_SEQ"/>
+		<result property="orgNm" column="ORG_NM"/>
+		<result property="targetAmt" column="TARGET_AMT"/>
+		<result property="aprvStepCd" column="APRV_STEP_CD"/>
+		<result property="aprvUserId" column="APRV_USER_ID"/>
+		<result property="aprvUserNm" column="APRV_USER_NM"/>
+		<result property="reqUserId" column="REQ_USER_ID"/>
+		<result property="reqDt" column="REQ_DT"/>
+		<result property="aprvDt" column="APRV_DT"/>
+		<result property="aprvStatCd" column="APRV_STAT_CD"/>
+		<result property="aprvOpinionCn" column="APRV_OPINION_CN"/>
+		<result property="deputyYn" column="DEPUTY_YN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registPfTargetAprv" parameterType="kr.co.nurilife.sfa.pf.service.PfTargetAprvVO">
+
+			INSERT INTO TB_PF_TARGET_APRV
+				( TARGET_NO
+				  , APRV_SEQ
+				  , ORG_NM
+				  , TARGET_AMT
+				  , APRV_STEP_CD
+				  , APRV_USER_ID
+				  , APRV_USER_NM
+				  , REQ_USER_ID
+				  , REQ_DT
+				  , APRV_DT
+				  , APRV_STAT_CD
+				  , APRV_OPINION_CN
+				  , DEPUTY_YN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{targetNo}
+				  , #{aprvSeq}
+				  , #{orgNm}
+				  , #{targetAmt}
+				  , #{aprvStepCd}
+				  , #{aprvUserId}
+				  , #{aprvUserNm}
+				  , #{reqUserId}
+				  , #{reqDt}
+				  , #{aprvDt}
+				  , #{aprvStatCd}
+				  , #{aprvOpinionCn}
+				  , #{deputyYn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyPfTargetAprv" parameterType="kr.co.nurilife.sfa.pf.service.PfTargetAprvVO">
+
+			UPDATE TB_PF_TARGET_APRV
+			SET ORG_NM = #{orgNm},
+			   TARGET_AMT = #{targetAmt},
+			   APRV_STEP_CD = #{aprvStepCd},
+			   APRV_USER_ID = #{aprvUserId},
+			   APRV_USER_NM = #{aprvUserNm},
+			   REQ_USER_ID = #{reqUserId},
+			   REQ_DT = #{reqDt},
+			   APRV_DT = #{aprvDt},
+			   APRV_STAT_CD = #{aprvStatCd},
+			   APRV_OPINION_CN = #{aprvOpinionCn},
+			   DEPUTY_YN = #{deputyYn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE TARGET_NO = #{targetNo}
+		   AND APRV_SEQ = #{aprvSeq}
+
+	</update>
+
+	<delete id="removePfTargetAprv" parameterType="kr.co.nurilife.sfa.pf.service.PfTargetAprvVO">
+
+			DELETE FROM TB_PF_TARGET_APRV
+			WHERE TARGET_NO = #{targetNo}
+		   AND APRV_SEQ = #{aprvSeq}
+
+	</delete>
+
+	<select id="retrievePfTargetAprv" parameterType="kr.co.nurilife.sfa.pf.service.PfTargetAprvVO" resultMap="pfTargetAprv">
+
+			SELECT
+				TARGET_NO
+				, APRV_SEQ
+				, ORG_NM
+				, TARGET_AMT
+				, APRV_STEP_CD
+				, APRV_USER_ID
+				, APRV_USER_NM
+				, REQ_USER_ID
+				, REQ_DT
+				, APRV_DT
+				, APRV_STAT_CD
+				, APRV_OPINION_CN
+				, DEPUTY_YN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_PF_TARGET_APRV
+			WHERE TARGET_NO = #{targetNo}
+		   AND APRV_SEQ = #{aprvSeq}
+
+	</select>
+
+	<select id="retrievePfTargetAprvList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.TARGET_NO,
+						  A.APRV_SEQ,
+						  A.ORG_NM,
+						  A.TARGET_AMT,
+						  A.APRV_STEP_CD,
+						  A.APRV_USER_ID,
+						  A.APRV_USER_NM,
+						  A.REQ_USER_ID,
+						  A.REQ_DT,
+						  A.APRV_DT,
+						  A.APRV_STAT_CD,
+						  A.APRV_OPINION_CN,
+						  A.DEPUTY_YN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_PF_TARGET_APRV A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				TARGET_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				ORG_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY TARGET_NO, APRV_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrievePfTargetAprvListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_PF_TARGET_APRV A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				TARGET_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				ORG_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

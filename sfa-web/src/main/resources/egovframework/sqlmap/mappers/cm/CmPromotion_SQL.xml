@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	시책 (TB_CM_PROMOTION) SQL Mapper
+	작성자 : 이정민
+-->
+<mapper namespace="kr.co.nurilife.sfa.cm.service.impl.CmPromotionMapper">
+
+	<resultMap id="cmPromotion" type="kr.co.nurilife.sfa.cm.service.CmPromotionVO">
+		<result property="promoNo" column="PROMO_NO"/>
+		<result property="promoNm" column="PROMO_NM"/>
+		<result property="applyStartDt" column="APPLY_START_DT"/>
+		<result property="applyEndDt" column="APPLY_END_DT"/>
+		<result property="prodCatCd" column="PROD_CAT_CD"/>
+		<result property="minContCnt" column="MIN_CONT_CNT"/>
+		<result property="minPremAmt" column="MIN_PREM_AMT"/>
+		<result property="rewardAmt" column="REWARD_AMT"/>
+		<result property="rewardLimitAmt" column="REWARD_LIMIT_AMT"/>
+		<result property="dupYn" column="DUP_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registCmPromotion" parameterType="kr.co.nurilife.sfa.cm.service.CmPromotionVO">
+
+			INSERT INTO TB_CM_PROMOTION
+				( PROMO_NO
+				  , PROMO_NM
+				  , APPLY_START_DT
+				  , APPLY_END_DT
+				  , PROD_CAT_CD
+				  , MIN_CONT_CNT
+				  , MIN_PREM_AMT
+				  , REWARD_AMT
+				  , REWARD_LIMIT_AMT
+				  , DUP_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{promoNo}
+				  , #{promoNm}
+				  , #{applyStartDt}
+				  , #{applyEndDt}
+				  , #{prodCatCd}
+				  , #{minContCnt}
+				  , #{minPremAmt}
+				  , #{rewardAmt}
+				  , #{rewardLimitAmt}
+				  , #{dupYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyCmPromotion" parameterType="kr.co.nurilife.sfa.cm.service.CmPromotionVO">
+
+			UPDATE TB_CM_PROMOTION
+			SET PROMO_NM = #{promoNm},
+			   APPLY_START_DT = #{applyStartDt},
+			   APPLY_END_DT = #{applyEndDt},
+			   PROD_CAT_CD = #{prodCatCd},
+			   MIN_CONT_CNT = #{minContCnt},
+			   MIN_PREM_AMT = #{minPremAmt},
+			   REWARD_AMT = #{rewardAmt},
+			   REWARD_LIMIT_AMT = #{rewardLimitAmt},
+			   DUP_YN = #{dupYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE PROMO_NO = #{promoNo}
+
+	</update>
+
+	<delete id="removeCmPromotion" parameterType="kr.co.nurilife.sfa.cm.service.CmPromotionVO">
+
+			DELETE FROM TB_CM_PROMOTION
+			WHERE PROMO_NO = #{promoNo}
+
+	</delete>
+
+	<select id="retrieveCmPromotion" parameterType="kr.co.nurilife.sfa.cm.service.CmPromotionVO" resultMap="cmPromotion">
+
+			SELECT
+				PROMO_NO
+				, PROMO_NM
+				, APPLY_START_DT
+				, APPLY_END_DT
+				, PROD_CAT_CD
+				, MIN_CONT_CNT
+				, MIN_PREM_AMT
+				, REWARD_AMT
+				, REWARD_LIMIT_AMT
+				, DUP_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_CM_PROMOTION
+			WHERE PROMO_NO = #{promoNo}
+
+	</select>
+
+	<select id="retrieveCmPromotionList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.PROMO_NO,
+						  A.PROMO_NM,
+						  A.APPLY_START_DT,
+						  A.APPLY_END_DT,
+						  A.PROD_CAT_CD,
+						  A.MIN_CONT_CNT,
+						  A.MIN_PREM_AMT,
+						  A.REWARD_AMT,
+						  A.REWARD_LIMIT_AMT,
+						  A.DUP_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_CM_PROMOTION A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				PROMO_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				PROMO_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY PROMO_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveCmPromotionListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_CM_PROMOTION A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				PROMO_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				PROMO_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

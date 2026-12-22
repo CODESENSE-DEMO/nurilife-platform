@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	모집수수료 (TB_PF_COMMISSION) SQL Mapper
+	작성자 : 정수진
+-->
+<mapper namespace="kr.co.nurilife.sfa.pf.service.impl.PfCommissionMapper">
+
+	<resultMap id="pfCommission" type="kr.co.nurilife.sfa.pf.service.PfCommissionVO">
+		<result property="commNo" column="COMM_NO"/>
+		<result property="commYm" column="COMM_YM"/>
+		<result property="agentCd" column="AGENT_CD"/>
+		<result property="agentNm" column="AGENT_NM"/>
+		<result property="contNo" column="CONT_NO"/>
+		<result property="commTypeCd" column="COMM_TYPE_CD"/>
+		<result property="basePremAmt" column="BASE_PREM_AMT"/>
+		<result property="commRate" column="COMM_RATE"/>
+		<result property="commAmt" column="COMM_AMT"/>
+		<result property="payDt" column="PAY_DT"/>
+		<result property="clawbackYn" column="CLAWBACK_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registPfCommission" parameterType="kr.co.nurilife.sfa.pf.service.PfCommissionVO">
+
+			INSERT INTO TB_PF_COMMISSION
+				( COMM_NO
+				  , COMM_YM
+				  , AGENT_CD
+				  , AGENT_NM
+				  , CONT_NO
+				  , COMM_TYPE_CD
+				  , BASE_PREM_AMT
+				  , COMM_RATE
+				  , COMM_AMT
+				  , PAY_DT
+				  , CLAWBACK_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{commNo}
+				  , #{commYm}
+				  , #{agentCd}
+				  , #{agentNm}
+				  , #{contNo}
+				  , #{commTypeCd}
+				  , #{basePremAmt}
+				  , #{commRate}
+				  , #{commAmt}
+				  , #{payDt}
+				  , #{clawbackYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyPfCommission" parameterType="kr.co.nurilife.sfa.pf.service.PfCommissionVO">
+
+			UPDATE TB_PF_COMMISSION
+			SET COMM_YM = #{commYm},
+			   AGENT_CD = #{agentCd},
+			   AGENT_NM = #{agentNm},
+			   CONT_NO = #{contNo},
+			   COMM_TYPE_CD = #{commTypeCd},
+			   BASE_PREM_AMT = #{basePremAmt},
+			   COMM_RATE = #{commRate},
+			   COMM_AMT = #{commAmt},
+			   PAY_DT = #{payDt},
+			   CLAWBACK_YN = #{clawbackYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE COMM_NO = #{commNo}
+
+	</update>
+
+	<delete id="removePfCommission" parameterType="kr.co.nurilife.sfa.pf.service.PfCommissionVO">
+
+			DELETE FROM TB_PF_COMMISSION
+			WHERE COMM_NO = #{commNo}
+
+	</delete>
+
+	<select id="retrievePfCommission" parameterType="kr.co.nurilife.sfa.pf.service.PfCommissionVO" resultMap="pfCommission">
+
+			SELECT
+				COMM_NO
+				, COMM_YM
+				, AGENT_CD
+				, AGENT_NM
+				, CONT_NO
+				, COMM_TYPE_CD
+				, BASE_PREM_AMT
+				, COMM_RATE
+				, COMM_AMT
+				, PAY_DT
+				, CLAWBACK_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_PF_COMMISSION
+			WHERE COMM_NO = #{commNo}
+
+	</select>
+
+	<select id="retrievePfCommissionList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.COMM_NO,
+						  A.COMM_YM,
+						  A.AGENT_CD,
+						  A.AGENT_NM,
+						  A.CONT_NO,
+						  A.COMM_TYPE_CD,
+						  A.BASE_PREM_AMT,
+						  A.COMM_RATE,
+						  A.COMM_AMT,
+						  A.PAY_DT,
+						  A.CLAWBACK_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_PF_COMMISSION A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				COMM_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				COMM_YM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY COMM_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrievePfCommissionListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_PF_COMMISSION A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				COMM_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				COMM_YM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

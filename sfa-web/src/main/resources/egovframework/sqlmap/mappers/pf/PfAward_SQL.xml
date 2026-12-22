@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	시상 (TB_PF_AWARD) SQL Mapper
+	작성자 : 조은비
+-->
+<mapper namespace="kr.co.nurilife.sfa.pf.service.impl.PfAwardMapper">
+
+	<resultMap id="pfAward" type="kr.co.nurilife.sfa.pf.service.PfAwardVO">
+		<result property="awardNo" column="AWARD_NO"/>
+		<result property="awardNm" column="AWARD_NM"/>
+		<result property="agentCd" column="AGENT_CD"/>
+		<result property="agentNm" column="AGENT_NM"/>
+		<result property="promoNo" column="PROMO_NO"/>
+		<result property="awardDt" column="AWARD_DT"/>
+		<result property="awardTypeCd" column="AWARD_TYPE_CD"/>
+		<result property="awardAmt" column="AWARD_AMT"/>
+		<result property="taxAmt" column="TAX_AMT"/>
+		<result property="receiveYn" column="RECEIVE_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registPfAward" parameterType="kr.co.nurilife.sfa.pf.service.PfAwardVO">
+
+			INSERT INTO TB_PF_AWARD
+				( AWARD_NO
+				  , AWARD_NM
+				  , AGENT_CD
+				  , AGENT_NM
+				  , PROMO_NO
+				  , AWARD_DT
+				  , AWARD_TYPE_CD
+				  , AWARD_AMT
+				  , TAX_AMT
+				  , RECEIVE_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{awardNo}
+				  , #{awardNm}
+				  , #{agentCd}
+				  , #{agentNm}
+				  , #{promoNo}
+				  , #{awardDt}
+				  , #{awardTypeCd}
+				  , #{awardAmt}
+				  , #{taxAmt}
+				  , #{receiveYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyPfAward" parameterType="kr.co.nurilife.sfa.pf.service.PfAwardVO">
+
+			UPDATE TB_PF_AWARD
+			SET AWARD_NM = #{awardNm},
+			   AGENT_CD = #{agentCd},
+			   AGENT_NM = #{agentNm},
+			   PROMO_NO = #{promoNo},
+			   AWARD_DT = #{awardDt},
+			   AWARD_TYPE_CD = #{awardTypeCd},
+			   AWARD_AMT = #{awardAmt},
+			   TAX_AMT = #{taxAmt},
+			   RECEIVE_YN = #{receiveYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE AWARD_NO = #{awardNo}
+
+	</update>
+
+	<delete id="removePfAward" parameterType="kr.co.nurilife.sfa.pf.service.PfAwardVO">
+
+			DELETE FROM TB_PF_AWARD
+			WHERE AWARD_NO = #{awardNo}
+
+	</delete>
+
+	<select id="retrievePfAward" parameterType="kr.co.nurilife.sfa.pf.service.PfAwardVO" resultMap="pfAward">
+
+			SELECT
+				AWARD_NO
+				, AWARD_NM
+				, AGENT_CD
+				, AGENT_NM
+				, PROMO_NO
+				, AWARD_DT
+				, AWARD_TYPE_CD
+				, AWARD_AMT
+				, TAX_AMT
+				, RECEIVE_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_PF_AWARD
+			WHERE AWARD_NO = #{awardNo}
+
+	</select>
+
+	<select id="retrievePfAwardList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.AWARD_NO,
+						  A.AWARD_NM,
+						  A.AGENT_CD,
+						  A.AGENT_NM,
+						  A.PROMO_NO,
+						  A.AWARD_DT,
+						  A.AWARD_TYPE_CD,
+						  A.AWARD_AMT,
+						  A.TAX_AMT,
+						  A.RECEIVE_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_PF_AWARD A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				AWARD_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				AWARD_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY AWARD_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrievePfAwardListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_PF_AWARD A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				AWARD_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				AWARD_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

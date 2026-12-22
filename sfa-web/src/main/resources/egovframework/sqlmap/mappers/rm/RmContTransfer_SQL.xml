@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	계약이관 (TB_RM_CONT_TRANSFER) SQL Mapper
+	작성자 : 장혜린
+-->
+<mapper namespace="kr.co.nurilife.sfa.rm.service.impl.RmContTransferMapper">
+
+	<resultMap id="rmContTransfer" type="kr.co.nurilife.sfa.rm.service.RmContTransferVO">
+		<result property="contTransferNo" column="CONT_TRANSFER_NO"/>
+		<result property="fromAgentCd" column="FROM_AGENT_CD"/>
+		<result property="toAgentCd" column="TO_AGENT_CD"/>
+		<result property="transferDt" column="TRANSFER_DT"/>
+		<result property="reasonCd" column="REASON_CD"/>
+		<result property="contCnt" column="CONT_CNT"/>
+		<result property="premAmt" column="PREM_AMT"/>
+		<result property="custAgreeYn" column="CUST_AGREE_YN"/>
+		<result property="noticeDt" column="NOTICE_DT"/>
+		<result property="transferNm" column="TRANSFER_NM"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registRmContTransfer" parameterType="kr.co.nurilife.sfa.rm.service.RmContTransferVO">
+
+			INSERT INTO TB_RM_CONT_TRANSFER
+				( CONT_TRANSFER_NO
+				  , FROM_AGENT_CD
+				  , TO_AGENT_CD
+				  , TRANSFER_DT
+				  , REASON_CD
+				  , CONT_CNT
+				  , PREM_AMT
+				  , CUST_AGREE_YN
+				  , NOTICE_DT
+				  , TRANSFER_NM
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{contTransferNo}
+				  , #{fromAgentCd}
+				  , #{toAgentCd}
+				  , #{transferDt}
+				  , #{reasonCd}
+				  , #{contCnt}
+				  , #{premAmt}
+				  , #{custAgreeYn}
+				  , #{noticeDt}
+				  , #{transferNm}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyRmContTransfer" parameterType="kr.co.nurilife.sfa.rm.service.RmContTransferVO">
+
+			UPDATE TB_RM_CONT_TRANSFER
+			SET FROM_AGENT_CD = #{fromAgentCd},
+			   TO_AGENT_CD = #{toAgentCd},
+			   TRANSFER_DT = #{transferDt},
+			   REASON_CD = #{reasonCd},
+			   CONT_CNT = #{contCnt},
+			   PREM_AMT = #{premAmt},
+			   CUST_AGREE_YN = #{custAgreeYn},
+			   NOTICE_DT = #{noticeDt},
+			   TRANSFER_NM = #{transferNm},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE CONT_TRANSFER_NO = #{contTransferNo}
+
+	</update>
+
+	<delete id="removeRmContTransfer" parameterType="kr.co.nurilife.sfa.rm.service.RmContTransferVO">
+
+			DELETE FROM TB_RM_CONT_TRANSFER
+			WHERE CONT_TRANSFER_NO = #{contTransferNo}
+
+	</delete>
+
+	<select id="retrieveRmContTransfer" parameterType="kr.co.nurilife.sfa.rm.service.RmContTransferVO" resultMap="rmContTransfer">
+
+			SELECT
+				CONT_TRANSFER_NO
+				, FROM_AGENT_CD
+				, TO_AGENT_CD
+				, TRANSFER_DT
+				, REASON_CD
+				, CONT_CNT
+				, PREM_AMT
+				, CUST_AGREE_YN
+				, NOTICE_DT
+				, TRANSFER_NM
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_RM_CONT_TRANSFER
+			WHERE CONT_TRANSFER_NO = #{contTransferNo}
+
+	</select>
+
+	<select id="retrieveRmContTransferList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.CONT_TRANSFER_NO,
+						  A.FROM_AGENT_CD,
+						  A.TO_AGENT_CD,
+						  A.TRANSFER_DT,
+						  A.REASON_CD,
+						  A.CONT_CNT,
+						  A.PREM_AMT,
+						  A.CUST_AGREE_YN,
+						  A.NOTICE_DT,
+						  A.TRANSFER_NM,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_RM_CONT_TRANSFER A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CONT_TRANSFER_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				FROM_AGENT_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY CONT_TRANSFER_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveRmContTransferListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_RM_CONT_TRANSFER A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CONT_TRANSFER_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				FROM_AGENT_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

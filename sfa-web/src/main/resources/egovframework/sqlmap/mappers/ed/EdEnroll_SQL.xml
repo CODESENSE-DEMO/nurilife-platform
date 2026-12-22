@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	수강신청 (TB_ED_ENROLL) SQL Mapper
+	작성자 : 조은비
+-->
+<mapper namespace="kr.co.nurilife.sfa.ed.service.impl.EdEnrollMapper">
+
+	<resultMap id="edEnroll" type="kr.co.nurilife.sfa.ed.service.EdEnrollVO">
+		<result property="enrollNo" column="ENROLL_NO"/>
+		<result property="courseNo" column="COURSE_NO"/>
+		<result property="agentCd" column="AGENT_CD"/>
+		<result property="agentNm" column="AGENT_NM"/>
+		<result property="applyDt" column="APPLY_DT"/>
+		<result property="attendRate" column="ATTEND_RATE"/>
+		<result property="score" column="SCORE"/>
+		<result property="passYn" column="PASS_YN"/>
+		<result property="certNo" column="CERT_NO"/>
+		<result property="finishDt" column="FINISH_DT"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registEdEnroll" parameterType="kr.co.nurilife.sfa.ed.service.EdEnrollVO">
+
+			INSERT INTO TB_ED_ENROLL
+				( ENROLL_NO
+				  , COURSE_NO
+				  , AGENT_CD
+				  , AGENT_NM
+				  , APPLY_DT
+				  , ATTEND_RATE
+				  , SCORE
+				  , PASS_YN
+				  , CERT_NO
+				  , FINISH_DT
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{enrollNo}
+				  , #{courseNo}
+				  , #{agentCd}
+				  , #{agentNm}
+				  , #{applyDt}
+				  , #{attendRate}
+				  , #{score}
+				  , #{passYn}
+				  , #{certNo}
+				  , #{finishDt}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyEdEnroll" parameterType="kr.co.nurilife.sfa.ed.service.EdEnrollVO">
+
+			UPDATE TB_ED_ENROLL
+			SET COURSE_NO = #{courseNo},
+			   AGENT_CD = #{agentCd},
+			   AGENT_NM = #{agentNm},
+			   APPLY_DT = #{applyDt},
+			   ATTEND_RATE = #{attendRate},
+			   SCORE = #{score},
+			   PASS_YN = #{passYn},
+			   CERT_NO = #{certNo},
+			   FINISH_DT = #{finishDt},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE ENROLL_NO = #{enrollNo}
+
+	</update>
+
+	<delete id="removeEdEnroll" parameterType="kr.co.nurilife.sfa.ed.service.EdEnrollVO">
+
+			DELETE FROM TB_ED_ENROLL
+			WHERE ENROLL_NO = #{enrollNo}
+
+	</delete>
+
+	<select id="retrieveEdEnroll" parameterType="kr.co.nurilife.sfa.ed.service.EdEnrollVO" resultMap="edEnroll">
+
+			SELECT
+				ENROLL_NO
+				, COURSE_NO
+				, AGENT_CD
+				, AGENT_NM
+				, APPLY_DT
+				, ATTEND_RATE
+				, SCORE
+				, PASS_YN
+				, CERT_NO
+				, FINISH_DT
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_ED_ENROLL
+			WHERE ENROLL_NO = #{enrollNo}
+
+	</select>
+
+	<select id="retrieveEdEnrollList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.ENROLL_NO,
+						  A.COURSE_NO,
+						  A.AGENT_CD,
+						  A.AGENT_NM,
+						  A.APPLY_DT,
+						  A.ATTEND_RATE,
+						  A.SCORE,
+						  A.PASS_YN,
+						  A.CERT_NO,
+						  A.FINISH_DT,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_ED_ENROLL A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				ENROLL_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				COURSE_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY ENROLL_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveEdEnrollListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_ED_ENROLL A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				ENROLL_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				COURSE_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

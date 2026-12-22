@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	고객이벤트 첨부 (TB_CM_EVENT_ATCH) SQL Mapper
+	작성자 : 이정민
+-->
+<mapper namespace="kr.co.nurilife.sfa.cm.service.impl.CmEventAtchMapper">
+
+	<resultMap id="cmEventAtch" type="kr.co.nurilife.sfa.cm.service.CmEventAtchVO">
+		<result property="eventNo" column="EVENT_NO"/>
+		<result property="atchSeq" column="ATCH_SEQ"/>
+		<result property="eventNm" column="EVENT_NM"/>
+		<result property="giftAmt" column="GIFT_AMT"/>
+		<result property="atchTypeCd" column="ATCH_TYPE_CD"/>
+		<result property="atchFileId" column="ATCH_FILE_ID"/>
+		<result property="orignlFileNm" column="ORIGNL_FILE_NM"/>
+		<result property="fileExtsn" column="FILE_EXTSN"/>
+		<result property="fileSize" column="FILE_SIZE"/>
+		<result property="uploadUserId" column="UPLOAD_USER_ID"/>
+		<result property="uploadDt" column="UPLOAD_DT"/>
+		<result property="delYn" column="DEL_YN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registCmEventAtch" parameterType="kr.co.nurilife.sfa.cm.service.CmEventAtchVO">
+
+			INSERT INTO TB_CM_EVENT_ATCH
+				( EVENT_NO
+				  , ATCH_SEQ
+				  , EVENT_NM
+				  , GIFT_AMT
+				  , ATCH_TYPE_CD
+				  , ATCH_FILE_ID
+				  , ORIGNL_FILE_NM
+				  , FILE_EXTSN
+				  , FILE_SIZE
+				  , UPLOAD_USER_ID
+				  , UPLOAD_DT
+				  , DEL_YN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{eventNo}
+				  , #{atchSeq}
+				  , #{eventNm}
+				  , #{giftAmt}
+				  , #{atchTypeCd}
+				  , #{atchFileId}
+				  , #{orignlFileNm}
+				  , #{fileExtsn}
+				  , #{fileSize}
+				  , #{uploadUserId}
+				  , #{uploadDt}
+				  , #{delYn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyCmEventAtch" parameterType="kr.co.nurilife.sfa.cm.service.CmEventAtchVO">
+
+			UPDATE TB_CM_EVENT_ATCH
+			SET EVENT_NM = #{eventNm},
+			   GIFT_AMT = #{giftAmt},
+			   ATCH_TYPE_CD = #{atchTypeCd},
+			   ATCH_FILE_ID = #{atchFileId},
+			   ORIGNL_FILE_NM = #{orignlFileNm},
+			   FILE_EXTSN = #{fileExtsn},
+			   FILE_SIZE = #{fileSize},
+			   UPLOAD_USER_ID = #{uploadUserId},
+			   UPLOAD_DT = #{uploadDt},
+			   DEL_YN = #{delYn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE EVENT_NO = #{eventNo}
+		   AND ATCH_SEQ = #{atchSeq}
+
+	</update>
+
+	<delete id="removeCmEventAtch" parameterType="kr.co.nurilife.sfa.cm.service.CmEventAtchVO">
+
+			DELETE FROM TB_CM_EVENT_ATCH
+			WHERE EVENT_NO = #{eventNo}
+		   AND ATCH_SEQ = #{atchSeq}
+
+	</delete>
+
+	<select id="retrieveCmEventAtch" parameterType="kr.co.nurilife.sfa.cm.service.CmEventAtchVO" resultMap="cmEventAtch">
+
+			SELECT
+				EVENT_NO
+				, ATCH_SEQ
+				, EVENT_NM
+				, GIFT_AMT
+				, ATCH_TYPE_CD
+				, ATCH_FILE_ID
+				, ORIGNL_FILE_NM
+				, FILE_EXTSN
+				, FILE_SIZE
+				, UPLOAD_USER_ID
+				, UPLOAD_DT
+				, DEL_YN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_CM_EVENT_ATCH
+			WHERE EVENT_NO = #{eventNo}
+		   AND ATCH_SEQ = #{atchSeq}
+
+	</select>
+
+	<select id="retrieveCmEventAtchList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.EVENT_NO,
+						  A.ATCH_SEQ,
+						  A.EVENT_NM,
+						  A.GIFT_AMT,
+						  A.ATCH_TYPE_CD,
+						  A.ATCH_FILE_ID,
+						  A.ORIGNL_FILE_NM,
+						  A.FILE_EXTSN,
+						  A.FILE_SIZE,
+						  A.UPLOAD_USER_ID,
+						  A.UPLOAD_DT,
+						  A.DEL_YN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_CM_EVENT_ATCH A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				EVENT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				EVENT_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY EVENT_NO, ATCH_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveCmEventAtchListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_CM_EVENT_ATCH A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				EVENT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				EVENT_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

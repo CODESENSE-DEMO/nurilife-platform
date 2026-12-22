@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	판매자격 (TB_ED_LICENSE) SQL Mapper
+	작성자 : 한승우
+-->
+<mapper namespace="kr.co.nurilife.sfa.ed.service.impl.EdLicenseMapper">
+
+	<resultMap id="edLicense" type="kr.co.nurilife.sfa.ed.service.EdLicenseVO">
+		<result property="licenseNo" column="LICENSE_NO"/>
+		<result property="agentCd" column="AGENT_CD"/>
+		<result property="agentNm" column="AGENT_NM"/>
+		<result property="licenseTypeCd" column="LICENSE_TYPE_CD"/>
+		<result property="acquireDt" column="ACQUIRE_DT"/>
+		<result property="expireDt" column="EXPIRE_DT"/>
+		<result property="issueOrgNm" column="ISSUE_ORG_NM"/>
+		<result property="renewCnt" column="RENEW_CNT"/>
+		<result property="variableYn" column="VARIABLE_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registEdLicense" parameterType="kr.co.nurilife.sfa.ed.service.EdLicenseVO">
+
+			INSERT INTO TB_ED_LICENSE
+				( LICENSE_NO
+				  , AGENT_CD
+				  , AGENT_NM
+				  , LICENSE_TYPE_CD
+				  , ACQUIRE_DT
+				  , EXPIRE_DT
+				  , ISSUE_ORG_NM
+				  , RENEW_CNT
+				  , VARIABLE_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{licenseNo}
+				  , #{agentCd}
+				  , #{agentNm}
+				  , #{licenseTypeCd}
+				  , #{acquireDt}
+				  , #{expireDt}
+				  , #{issueOrgNm}
+				  , #{renewCnt}
+				  , #{variableYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyEdLicense" parameterType="kr.co.nurilife.sfa.ed.service.EdLicenseVO">
+
+			UPDATE TB_ED_LICENSE
+			SET AGENT_CD = #{agentCd},
+			   AGENT_NM = #{agentNm},
+			   LICENSE_TYPE_CD = #{licenseTypeCd},
+			   ACQUIRE_DT = #{acquireDt},
+			   EXPIRE_DT = #{expireDt},
+			   ISSUE_ORG_NM = #{issueOrgNm},
+			   RENEW_CNT = #{renewCnt},
+			   VARIABLE_YN = #{variableYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE LICENSE_NO = #{licenseNo}
+
+	</update>
+
+	<delete id="removeEdLicense" parameterType="kr.co.nurilife.sfa.ed.service.EdLicenseVO">
+
+			DELETE FROM TB_ED_LICENSE
+			WHERE LICENSE_NO = #{licenseNo}
+
+	</delete>
+
+	<select id="retrieveEdLicense" parameterType="kr.co.nurilife.sfa.ed.service.EdLicenseVO" resultMap="edLicense">
+
+			SELECT
+				LICENSE_NO
+				, AGENT_CD
+				, AGENT_NM
+				, LICENSE_TYPE_CD
+				, ACQUIRE_DT
+				, EXPIRE_DT
+				, ISSUE_ORG_NM
+				, RENEW_CNT
+				, VARIABLE_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_ED_LICENSE
+			WHERE LICENSE_NO = #{licenseNo}
+
+	</select>
+
+	<select id="retrieveEdLicenseList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.LICENSE_NO,
+						  A.AGENT_CD,
+						  A.AGENT_NM,
+						  A.LICENSE_TYPE_CD,
+						  A.ACQUIRE_DT,
+						  A.EXPIRE_DT,
+						  A.ISSUE_ORG_NM,
+						  A.RENEW_CNT,
+						  A.VARIABLE_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_ED_LICENSE A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				LICENSE_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				AGENT_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY LICENSE_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveEdLicenseListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_ED_LICENSE A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				LICENSE_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				AGENT_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

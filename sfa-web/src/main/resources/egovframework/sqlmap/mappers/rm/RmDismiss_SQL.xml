@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	해촉 (TB_RM_DISMISS) SQL Mapper
+	작성자 : 조은비
+-->
+<mapper namespace="kr.co.nurilife.sfa.rm.service.impl.RmDismissMapper">
+
+	<resultMap id="rmDismiss" type="kr.co.nurilife.sfa.rm.service.RmDismissVO">
+		<result property="dismissNo" column="DISMISS_NO"/>
+		<result property="agentCd" column="AGENT_CD"/>
+		<result property="agentNm" column="AGENT_NM"/>
+		<result property="requestDt" column="REQUEST_DT"/>
+		<result property="dismissDt" column="DISMISS_DT"/>
+		<result property="reasonCd" column="REASON_CD"/>
+		<result property="remainContCnt" column="REMAIN_CONT_CNT"/>
+		<result property="transferAgentCd" column="TRANSFER_AGENT_CD"/>
+		<result property="unpaidCommAmt" column="UNPAID_COMM_AMT"/>
+		<result property="returnAmt" column="RETURN_AMT"/>
+		<result property="blackYn" column="BLACK_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registRmDismiss" parameterType="kr.co.nurilife.sfa.rm.service.RmDismissVO">
+
+			INSERT INTO TB_RM_DISMISS
+				( DISMISS_NO
+				  , AGENT_CD
+				  , AGENT_NM
+				  , REQUEST_DT
+				  , DISMISS_DT
+				  , REASON_CD
+				  , REMAIN_CONT_CNT
+				  , TRANSFER_AGENT_CD
+				  , UNPAID_COMM_AMT
+				  , RETURN_AMT
+				  , BLACK_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{dismissNo}
+				  , #{agentCd}
+				  , #{agentNm}
+				  , #{requestDt}
+				  , #{dismissDt}
+				  , #{reasonCd}
+				  , #{remainContCnt}
+				  , #{transferAgentCd}
+				  , #{unpaidCommAmt}
+				  , #{returnAmt}
+				  , #{blackYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyRmDismiss" parameterType="kr.co.nurilife.sfa.rm.service.RmDismissVO">
+
+			UPDATE TB_RM_DISMISS
+			SET AGENT_CD = #{agentCd},
+			   AGENT_NM = #{agentNm},
+			   REQUEST_DT = #{requestDt},
+			   DISMISS_DT = #{dismissDt},
+			   REASON_CD = #{reasonCd},
+			   REMAIN_CONT_CNT = #{remainContCnt},
+			   TRANSFER_AGENT_CD = #{transferAgentCd},
+			   UNPAID_COMM_AMT = #{unpaidCommAmt},
+			   RETURN_AMT = #{returnAmt},
+			   BLACK_YN = #{blackYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE DISMISS_NO = #{dismissNo}
+
+	</update>
+
+	<delete id="removeRmDismiss" parameterType="kr.co.nurilife.sfa.rm.service.RmDismissVO">
+
+			DELETE FROM TB_RM_DISMISS
+			WHERE DISMISS_NO = #{dismissNo}
+
+	</delete>
+
+	<select id="retrieveRmDismiss" parameterType="kr.co.nurilife.sfa.rm.service.RmDismissVO" resultMap="rmDismiss">
+
+			SELECT
+				DISMISS_NO
+				, AGENT_CD
+				, AGENT_NM
+				, REQUEST_DT
+				, DISMISS_DT
+				, REASON_CD
+				, REMAIN_CONT_CNT
+				, TRANSFER_AGENT_CD
+				, UNPAID_COMM_AMT
+				, RETURN_AMT
+				, BLACK_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_RM_DISMISS
+			WHERE DISMISS_NO = #{dismissNo}
+
+	</select>
+
+	<select id="retrieveRmDismissList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.DISMISS_NO,
+						  A.AGENT_CD,
+						  A.AGENT_NM,
+						  A.REQUEST_DT,
+						  A.DISMISS_DT,
+						  A.REASON_CD,
+						  A.REMAIN_CONT_CNT,
+						  A.TRANSFER_AGENT_CD,
+						  A.UNPAID_COMM_AMT,
+						  A.RETURN_AMT,
+						  A.BLACK_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_RM_DISMISS A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				DISMISS_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				AGENT_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY DISMISS_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveRmDismissListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_RM_DISMISS A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				DISMISS_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				AGENT_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

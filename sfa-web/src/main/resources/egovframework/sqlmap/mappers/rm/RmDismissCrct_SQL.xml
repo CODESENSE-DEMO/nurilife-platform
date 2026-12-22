@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	해촉 정정 (TB_RM_DISMISS_CRCT) SQL Mapper
+	작성자 : 서준호
+-->
+<mapper namespace="kr.co.nurilife.sfa.rm.service.impl.RmDismissCrctMapper">
+
+	<resultMap id="rmDismissCrct" type="kr.co.nurilife.sfa.rm.service.RmDismissCrctVO">
+		<result property="dismissNo" column="DISMISS_NO"/>
+		<result property="crctSeq" column="CRCT_SEQ"/>
+		<result property="agentNm" column="AGENT_NM"/>
+		<result property="unpaidCommAmt" column="UNPAID_COMM_AMT"/>
+		<result property="crctTypeCd" column="CRCT_TYPE_CD"/>
+		<result property="crctItemNm" column="CRCT_ITEM_NM"/>
+		<result property="befCrctCn" column="BEF_CRCT_CN"/>
+		<result property="aftCrctCn" column="AFT_CRCT_CN"/>
+		<result property="befCrctAmt" column="BEF_CRCT_AMT"/>
+		<result property="aftCrctAmt" column="AFT_CRCT_AMT"/>
+		<result property="crctReasonCn" column="CRCT_REASON_CN"/>
+		<result property="crctUserId" column="CRCT_USER_ID"/>
+		<result property="crctDt" column="CRCT_DT"/>
+		<result property="aprvYn" column="APRV_YN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registRmDismissCrct" parameterType="kr.co.nurilife.sfa.rm.service.RmDismissCrctVO">
+
+			INSERT INTO TB_RM_DISMISS_CRCT
+				( DISMISS_NO
+				  , CRCT_SEQ
+				  , AGENT_NM
+				  , UNPAID_COMM_AMT
+				  , CRCT_TYPE_CD
+				  , CRCT_ITEM_NM
+				  , BEF_CRCT_CN
+				  , AFT_CRCT_CN
+				  , BEF_CRCT_AMT
+				  , AFT_CRCT_AMT
+				  , CRCT_REASON_CN
+				  , CRCT_USER_ID
+				  , CRCT_DT
+				  , APRV_YN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{dismissNo}
+				  , #{crctSeq}
+				  , #{agentNm}
+				  , #{unpaidCommAmt}
+				  , #{crctTypeCd}
+				  , #{crctItemNm}
+				  , #{befCrctCn}
+				  , #{aftCrctCn}
+				  , #{befCrctAmt}
+				  , #{aftCrctAmt}
+				  , #{crctReasonCn}
+				  , #{crctUserId}
+				  , #{crctDt}
+				  , #{aprvYn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyRmDismissCrct" parameterType="kr.co.nurilife.sfa.rm.service.RmDismissCrctVO">
+
+			UPDATE TB_RM_DISMISS_CRCT
+			SET AGENT_NM = #{agentNm},
+			   UNPAID_COMM_AMT = #{unpaidCommAmt},
+			   CRCT_TYPE_CD = #{crctTypeCd},
+			   CRCT_ITEM_NM = #{crctItemNm},
+			   BEF_CRCT_CN = #{befCrctCn},
+			   AFT_CRCT_CN = #{aftCrctCn},
+			   BEF_CRCT_AMT = #{befCrctAmt},
+			   AFT_CRCT_AMT = #{aftCrctAmt},
+			   CRCT_REASON_CN = #{crctReasonCn},
+			   CRCT_USER_ID = #{crctUserId},
+			   CRCT_DT = #{crctDt},
+			   APRV_YN = #{aprvYn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE DISMISS_NO = #{dismissNo}
+		   AND CRCT_SEQ = #{crctSeq}
+
+	</update>
+
+	<delete id="removeRmDismissCrct" parameterType="kr.co.nurilife.sfa.rm.service.RmDismissCrctVO">
+
+			DELETE FROM TB_RM_DISMISS_CRCT
+			WHERE DISMISS_NO = #{dismissNo}
+		   AND CRCT_SEQ = #{crctSeq}
+
+	</delete>
+
+	<select id="retrieveRmDismissCrct" parameterType="kr.co.nurilife.sfa.rm.service.RmDismissCrctVO" resultMap="rmDismissCrct">
+
+			SELECT
+				DISMISS_NO
+				, CRCT_SEQ
+				, AGENT_NM
+				, UNPAID_COMM_AMT
+				, CRCT_TYPE_CD
+				, CRCT_ITEM_NM
+				, BEF_CRCT_CN
+				, AFT_CRCT_CN
+				, BEF_CRCT_AMT
+				, AFT_CRCT_AMT
+				, CRCT_REASON_CN
+				, CRCT_USER_ID
+				, CRCT_DT
+				, APRV_YN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_RM_DISMISS_CRCT
+			WHERE DISMISS_NO = #{dismissNo}
+		   AND CRCT_SEQ = #{crctSeq}
+
+	</select>
+
+	<select id="retrieveRmDismissCrctList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.DISMISS_NO,
+						  A.CRCT_SEQ,
+						  A.AGENT_NM,
+						  A.UNPAID_COMM_AMT,
+						  A.CRCT_TYPE_CD,
+						  A.CRCT_ITEM_NM,
+						  A.BEF_CRCT_CN,
+						  A.AFT_CRCT_CN,
+						  A.BEF_CRCT_AMT,
+						  A.AFT_CRCT_AMT,
+						  A.CRCT_REASON_CN,
+						  A.CRCT_USER_ID,
+						  A.CRCT_DT,
+						  A.APRV_YN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_RM_DISMISS_CRCT A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				DISMISS_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				AGENT_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY DISMISS_NO, CRCT_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveRmDismissCrctListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_RM_DISMISS_CRCT A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				DISMISS_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				AGENT_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

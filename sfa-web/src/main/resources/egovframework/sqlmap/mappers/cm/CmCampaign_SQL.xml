@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	캠페인 (TB_CM_CAMPAIGN) SQL Mapper
+	작성자 : 황보람
+-->
+<mapper namespace="kr.co.nurilife.sfa.cm.service.impl.CmCampaignMapper">
+
+	<resultMap id="cmCampaign" type="kr.co.nurilife.sfa.cm.service.CmCampaignVO">
+		<result property="campNo" column="CAMP_NO"/>
+		<result property="campNm" column="CAMP_NM"/>
+		<result property="campTypeCd" column="CAMP_TYPE_CD"/>
+		<result property="startDt" column="START_DT"/>
+		<result property="endDt" column="END_DT"/>
+		<result property="targetCnt" column="TARGET_CNT"/>
+		<result property="budgetAmt" column="BUDGET_AMT"/>
+		<result property="usedAmt" column="USED_AMT"/>
+		<result property="goalRate" column="GOAL_RATE"/>
+		<result property="ownerDeptCd" column="OWNER_DEPT_CD"/>
+		<result property="contactLimitCnt" column="CONTACT_LIMIT_CNT"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registCmCampaign" parameterType="kr.co.nurilife.sfa.cm.service.CmCampaignVO">
+
+			INSERT INTO TB_CM_CAMPAIGN
+				( CAMP_NO
+				  , CAMP_NM
+				  , CAMP_TYPE_CD
+				  , START_DT
+				  , END_DT
+				  , TARGET_CNT
+				  , BUDGET_AMT
+				  , USED_AMT
+				  , GOAL_RATE
+				  , OWNER_DEPT_CD
+				  , CONTACT_LIMIT_CNT
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{campNo}
+				  , #{campNm}
+				  , #{campTypeCd}
+				  , #{startDt}
+				  , #{endDt}
+				  , #{targetCnt}
+				  , #{budgetAmt}
+				  , #{usedAmt}
+				  , #{goalRate}
+				  , #{ownerDeptCd}
+				  , #{contactLimitCnt}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyCmCampaign" parameterType="kr.co.nurilife.sfa.cm.service.CmCampaignVO">
+
+			UPDATE TB_CM_CAMPAIGN
+			SET CAMP_NM = #{campNm},
+			   CAMP_TYPE_CD = #{campTypeCd},
+			   START_DT = #{startDt},
+			   END_DT = #{endDt},
+			   TARGET_CNT = #{targetCnt},
+			   BUDGET_AMT = #{budgetAmt},
+			   USED_AMT = #{usedAmt},
+			   GOAL_RATE = #{goalRate},
+			   OWNER_DEPT_CD = #{ownerDeptCd},
+			   CONTACT_LIMIT_CNT = #{contactLimitCnt},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE CAMP_NO = #{campNo}
+
+	</update>
+
+	<delete id="removeCmCampaign" parameterType="kr.co.nurilife.sfa.cm.service.CmCampaignVO">
+
+			DELETE FROM TB_CM_CAMPAIGN
+			WHERE CAMP_NO = #{campNo}
+
+	</delete>
+
+	<select id="retrieveCmCampaign" parameterType="kr.co.nurilife.sfa.cm.service.CmCampaignVO" resultMap="cmCampaign">
+
+			SELECT
+				CAMP_NO
+				, CAMP_NM
+				, CAMP_TYPE_CD
+				, START_DT
+				, END_DT
+				, TARGET_CNT
+				, BUDGET_AMT
+				, USED_AMT
+				, GOAL_RATE
+				, OWNER_DEPT_CD
+				, CONTACT_LIMIT_CNT
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_CM_CAMPAIGN
+			WHERE CAMP_NO = #{campNo}
+
+	</select>
+
+	<select id="retrieveCmCampaignList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.CAMP_NO,
+						  A.CAMP_NM,
+						  A.CAMP_TYPE_CD,
+						  A.START_DT,
+						  A.END_DT,
+						  A.TARGET_CNT,
+						  A.BUDGET_AMT,
+						  A.USED_AMT,
+						  A.GOAL_RATE,
+						  A.OWNER_DEPT_CD,
+						  A.CONTACT_LIMIT_CNT,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_CM_CAMPAIGN A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CAMP_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CAMP_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY CAMP_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveCmCampaignListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_CM_CAMPAIGN A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CAMP_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CAMP_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

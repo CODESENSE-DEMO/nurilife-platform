@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	환수 (TB_PF_CLAWBACK) SQL Mapper
+	작성자 : 권혁진
+-->
+<mapper namespace="kr.co.nurilife.sfa.pf.service.impl.PfClawbackMapper">
+
+	<resultMap id="pfClawback" type="kr.co.nurilife.sfa.pf.service.PfClawbackVO">
+		<result property="clawbackNo" column="CLAWBACK_NO"/>
+		<result property="agentCd" column="AGENT_CD"/>
+		<result property="agentNm" column="AGENT_NM"/>
+		<result property="contNo" column="CONT_NO"/>
+		<result property="occurDt" column="OCCUR_DT"/>
+		<result property="reasonCd" column="REASON_CD"/>
+		<result property="paidCommAmt" column="PAID_COMM_AMT"/>
+		<result property="clawbackAmt" column="CLAWBACK_AMT"/>
+		<result property="collectAmt" column="COLLECT_AMT"/>
+		<result property="installCnt" column="INSTALL_CNT"/>
+		<result property="guaranteeUseYn" column="GUARANTEE_USE_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registPfClawback" parameterType="kr.co.nurilife.sfa.pf.service.PfClawbackVO">
+
+			INSERT INTO TB_PF_CLAWBACK
+				( CLAWBACK_NO
+				  , AGENT_CD
+				  , AGENT_NM
+				  , CONT_NO
+				  , OCCUR_DT
+				  , REASON_CD
+				  , PAID_COMM_AMT
+				  , CLAWBACK_AMT
+				  , COLLECT_AMT
+				  , INSTALL_CNT
+				  , GUARANTEE_USE_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{clawbackNo}
+				  , #{agentCd}
+				  , #{agentNm}
+				  , #{contNo}
+				  , #{occurDt}
+				  , #{reasonCd}
+				  , #{paidCommAmt}
+				  , #{clawbackAmt}
+				  , #{collectAmt}
+				  , #{installCnt}
+				  , #{guaranteeUseYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyPfClawback" parameterType="kr.co.nurilife.sfa.pf.service.PfClawbackVO">
+
+			UPDATE TB_PF_CLAWBACK
+			SET AGENT_CD = #{agentCd},
+			   AGENT_NM = #{agentNm},
+			   CONT_NO = #{contNo},
+			   OCCUR_DT = #{occurDt},
+			   REASON_CD = #{reasonCd},
+			   PAID_COMM_AMT = #{paidCommAmt},
+			   CLAWBACK_AMT = #{clawbackAmt},
+			   COLLECT_AMT = #{collectAmt},
+			   INSTALL_CNT = #{installCnt},
+			   GUARANTEE_USE_YN = #{guaranteeUseYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE CLAWBACK_NO = #{clawbackNo}
+
+	</update>
+
+	<delete id="removePfClawback" parameterType="kr.co.nurilife.sfa.pf.service.PfClawbackVO">
+
+			DELETE FROM TB_PF_CLAWBACK
+			WHERE CLAWBACK_NO = #{clawbackNo}
+
+	</delete>
+
+	<select id="retrievePfClawback" parameterType="kr.co.nurilife.sfa.pf.service.PfClawbackVO" resultMap="pfClawback">
+
+			SELECT
+				CLAWBACK_NO
+				, AGENT_CD
+				, AGENT_NM
+				, CONT_NO
+				, OCCUR_DT
+				, REASON_CD
+				, PAID_COMM_AMT
+				, CLAWBACK_AMT
+				, COLLECT_AMT
+				, INSTALL_CNT
+				, GUARANTEE_USE_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_PF_CLAWBACK
+			WHERE CLAWBACK_NO = #{clawbackNo}
+
+	</select>
+
+	<select id="retrievePfClawbackList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.CLAWBACK_NO,
+						  A.AGENT_CD,
+						  A.AGENT_NM,
+						  A.CONT_NO,
+						  A.OCCUR_DT,
+						  A.REASON_CD,
+						  A.PAID_COMM_AMT,
+						  A.CLAWBACK_AMT,
+						  A.COLLECT_AMT,
+						  A.INSTALL_CNT,
+						  A.GUARANTEE_USE_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_PF_CLAWBACK A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CLAWBACK_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				AGENT_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY CLAWBACK_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrievePfClawbackListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_PF_CLAWBACK A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CLAWBACK_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				AGENT_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

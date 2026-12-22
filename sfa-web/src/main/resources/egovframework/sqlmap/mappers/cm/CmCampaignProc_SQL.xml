@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 캠페인 처리 (TB_CM_CAMPAIGN) SQL Mapper -->
+<mapper namespace="kr.co.nurilife.sfa.cm.service.impl.CmCampaignProcMapper">
+
+	<select id="selectForUpdate" parameterType="string" resultMap="kr.co.nurilife.sfa.cm.service.impl.CmCampaignMapper.cmCampaign">
+		SELECT * FROM TB_CM_CAMPAIGN WHERE CAMP_NO = #{campNo} FOR UPDATE
+	</select>
+
+	<update id="updateStatus" parameterType="map">
+		UPDATE TB_CM_CAMPAIGN
+		SET STAT_CD = #{aftStatCd}
+		  , PROC_USER_ID = #{userId}
+		  , UPD_ID = #{userId}
+		  , UPD_DT = SYSDATE
+		WHERE CAMP_NO = #{campNo}
+		  AND STAT_CD = #{befStatCd}
+	</update>
+
+	<select id="selectStatusSummary" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+		SELECT STAT_CD, COUNT(*) AS CNT, NVL(SUM(BUDGET_AMT), 0) AS AMT, MIN(START_DT) AS MIN_DT, MAX(START_DT) AS MAX_DT
+		FROM TB_CM_CAMPAIGN
+		WHERE 1=1
+		<if test="searchStartDt != null and searchStartDt != ''">
+		  AND START_DT &gt;= #{searchStartDt}
+		</if>
+		<if test="searchEndDt != null and searchEndDt != ''">
+		  AND START_DT &lt;= #{searchEndDt}
+		</if>
+		GROUP BY STAT_CD
+		ORDER BY STAT_CD
+	</select>
+
+	<select id="selectOverdue" parameterType="map" resultMap="kr.co.nurilife.sfa.cm.service.impl.CmCampaignMapper.cmCampaign">
+		SELECT * FROM TB_CM_CAMPAIGN
+		WHERE START_DT &lt; #{limitDt}
+		  AND STAT_CD IN
+		<foreach collection="openStates" item="state" open="(" separator="," close=")">#{state}</foreach>
+		ORDER BY START_DT, CAMP_NO
+	</select>
+
+	<select id="selectForExport" parameterType="string" resultMap="kr.co.nurilife.sfa.cm.service.impl.CmCampaignMapper.cmCampaign">
+		SELECT * FROM TB_CM_CAMPAIGN
+		WHERE START_DT = #{stdDt}
+		  AND STAT_CD NOT IN ('99')
+		ORDER BY CAMP_NO
+	</select>
+
+	<select id="selectNextHistSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(HIST_SEQ), 0) + 1 FROM TB_CM_CAMPAIGN_HIST WHERE CAMP_NO = #{campNo}
+	</select>
+
+	<select id="selectHistory" parameterType="string" resultType="egovMap">
+		SELECT HIST_SEQ, CHG_TYPE_CD, BEF_VALUE_CN, AFT_VALUE_CN, CHG_REASON_CN, CHG_USER_ID, CHG_DT
+		FROM TB_CM_CAMPAIGN_HIST
+		WHERE CAMP_NO = #{campNo}
+		ORDER BY HIST_SEQ DESC
+	</select>
+
+	<select id="selectNextAprvSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(APRV_SEQ), 0) + 1 FROM TB_CM_CAMPAIGN_APRV WHERE CAMP_NO = #{campNo}
+	</select>
+
+	<update id="updateApproval" parameterType="map">
+		UPDATE TB_CM_CAMPAIGN_APRV
+		SET APRV_STAT_CD = #{aprvStatCd}
+		  , APRV_USER_ID = #{userId}
+		  , APRV_USER_NM = #{userNm}
+		  , APRV_DT = #{aprvDt}
+		  , APRV_OPINION_CN = #{opinionCn}
+		  , UPD_ID = #{userId}
+		  , UPD_DT = SYSDATE
+		WHERE CAMP_NO = #{campNo}
+		  AND APRV_STAT_CD = '01'
+	</update>
+
+	<select id="selectPendingAprvCnt" parameterType="string" resultType="int">
+		SELECT COUNT(*) FROM TB_CM_CAMPAIGN_APRV WHERE CAMP_NO = #{campNo} AND APRV_STAT_CD = '01'
+	</select>
+
+	<select id="selectAprvRequester" parameterType="string" resultType="string">
+		SELECT MAX(REQ_USER_ID) FROM TB_CM_CAMPAIGN_APRV WHERE CAMP_NO = #{campNo} AND APRV_STAT_CD = '01'
+	</select>
+
+	<delete id="deleteDaySum" parameterType="string">
+		DELETE FROM TB_CM_CAMPAIGN_DAY_SUM WHERE SUM_DT = #{stdDt}
+	</delete>
+
+	<!-- 월초부터 당일까지 읽어 당일/전일/월누계를 한 번에 만든다 -->
+	<insert id="insertDaySum" parameterType="map">
+		INSERT INTO TB_CM_CAMPAIGN_DAY_SUM
+			( SUM_DT, SUM_ORG_CD, CAMP_TYPE_CD, NEW_CNT, DONE_CNT, CANCEL_CNT, SUM_CNT, SUM_AMT
+			, BEF_DAY_CNT, BEF_DAY_AMT, MON_ACCUM_CNT, MON_ACCUM_AMT, JOB_RUN_NO, REG_ID, REG_DT, UPD_ID, UPD_DT )
+		SELECT #{stdDt}, X.ORG_CD, X.GUBUN_CD
+			 , SUM(CASE WHEN X.DT = #{stdDt} AND X.STAT_CD NOT IN ('04', '99') THEN 1 ELSE 0 END)
+			 , SUM(CASE WHEN X.DT = #{stdDt} AND X.STAT_CD = '04' THEN 1 ELSE 0 END)
+			 , SUM(CASE WHEN X.DT = #{stdDt} AND X.STAT_CD IN ('99') THEN 1 ELSE 0 END)
+			 , SUM(CASE WHEN X.DT = #{stdDt} THEN 1 ELSE 0 END)
+			 , SUM(CASE WHEN X.DT = #{stdDt} THEN X.AMT ELSE 0 END)
+			 , SUM(CASE WHEN X.DT = #{befDt} THEN 1 ELSE 0 END)
+			 , SUM(CASE WHEN X.DT = #{befDt} THEN X.AMT ELSE 0 END)
+			 , SUM(CASE WHEN X.DT &gt;= #{monthStartDt} THEN 1 ELSE 0 END)
+			 , SUM(CASE WHEN X.DT &gt;= #{monthStartDt} THEN X.AMT ELSE 0 END)
+			 , #{jobRunNo}, 'BATCH', SYSDATE, 'BATCH', SYSDATE
+		FROM (
+			SELECT A.START_DT AS DT, NVL(A.OWNER_DEPT_CD, 'ALL') AS ORG_CD, NVL(A.CAMP_TYPE_CD, '00') AS GUBUN_CD, A.STAT_CD, NVL(A.BUDGET_AMT, 0) AS AMT
+			FROM TB_CM_CAMPAIGN A
+			WHERE (A.START_DT BETWEEN #{monthStartDt} AND #{stdDt} OR A.START_DT = #{befDt})
+		) X
+		GROUP BY X.ORG_CD, X.GUBUN_CD
+	</insert>
+
+	<delete id="deleteOpenTrgt" parameterType="string">
+		DELETE FROM TB_CM_CAMPAIGN_TRGT WHERE EXTR_DT = #{extrDt} AND PROC_YN = 'N'
+	</delete>
+
+	<insert id="insertTrgt" parameterType="map">
+		INSERT INTO TB_CM_CAMPAIGN_TRGT
+			( EXTR_DT, TRGT_SEQ, EXTR_COND_CD, TRGT_NO, TRGT_NM, TRGT_AMT, PROC_YN, RETRY_CNT, EXCLUDE_YN
+			, REG_ID, REG_DT, UPD_ID, UPD_DT )
+		SELECT #{extrDt}, (SELECT NVL(MAX(T.TRGT_SEQ), 0) FROM TB_CM_CAMPAIGN_TRGT T WHERE T.EXTR_DT = #{extrDt}) + ROWNUM
+			 , '01', A.CAMP_NO, SUBSTR(A.CAMP_NM, 1, 100), NVL(A.BUDGET_AMT, 0), 'N', 0, 'N'
+			 , #{userId}, SYSDATE, #{userId}, SYSDATE
+		FROM TB_CM_CAMPAIGN A
+		WHERE A.STAT_CD = '01'
+		  AND A.START_DT &lt;= #{extrDt}
+		  AND NOT EXISTS (SELECT 1 FROM TB_CM_CAMPAIGN_TRGT T WHERE T.EXTR_DT = #{extrDt} AND T.TRGT_NO = A.CAMP_NO)
+	</insert>
+
+	<select id="selectOpenTrgt" parameterType="string" resultType="kr.co.nurilife.sfa.cm.service.CmCampaignTrgtVO">
+		SELECT EXTR_DT, TRGT_SEQ, TRGT_NO, TRGT_NM, TRGT_AMT, RETRY_CNT
+		FROM TB_CM_CAMPAIGN_TRGT
+		WHERE EXTR_DT = #{extrDt} AND PROC_YN = 'N' AND EXCLUDE_YN = 'N'
+		ORDER BY TRGT_SEQ
+	</select>
+
+	<update id="updateTrgtResult" parameterType="map">
+		UPDATE TB_CM_CAMPAIGN_TRGT
+		SET PROC_YN = #{procYn}
+		  , TRGT_PROC_DT = #{procDt}
+		  , PROC_RESULT_CD = #{procResultCd}
+		  , EXCLUDE_REASON_CN = #{reasonCn}
+		  , RETRY_CNT = RETRY_CNT + CASE WHEN #{procYn} = 'N' THEN 1 ELSE 0 END
+		  , UPD_DT = SYSDATE
+		WHERE EXTR_DT = #{extrDt} AND TRGT_SEQ = #{trgtSeq}
+	</update>
+
+</mapper>

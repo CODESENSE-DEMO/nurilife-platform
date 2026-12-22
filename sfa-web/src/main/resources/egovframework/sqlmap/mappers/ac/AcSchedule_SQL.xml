@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	영업일정 (TB_AC_SCHEDULE) SQL Mapper
+	작성자 : 장혜린
+-->
+<mapper namespace="kr.co.nurilife.sfa.ac.service.impl.AcScheduleMapper">
+
+	<resultMap id="acSchedule" type="kr.co.nurilife.sfa.ac.service.AcScheduleVO">
+		<result property="scheduleNo" column="SCHEDULE_NO"/>
+		<result property="agentCd" column="AGENT_CD"/>
+		<result property="scheduleNm" column="SCHEDULE_NM"/>
+		<result property="startDt" column="START_DT"/>
+		<result property="endDt" column="END_DT"/>
+		<result property="scheduleTypeCd" column="SCHEDULE_TYPE_CD"/>
+		<result property="repeatCd" column="REPEAT_CD"/>
+		<result property="alarmMi" column="ALARM_MI"/>
+		<result property="shareYn" column="SHARE_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registAcSchedule" parameterType="kr.co.nurilife.sfa.ac.service.AcScheduleVO">
+
+			INSERT INTO TB_AC_SCHEDULE
+				( SCHEDULE_NO
+				  , AGENT_CD
+				  , SCHEDULE_NM
+				  , START_DT
+				  , END_DT
+				  , SCHEDULE_TYPE_CD
+				  , REPEAT_CD
+				  , ALARM_MI
+				  , SHARE_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{scheduleNo}
+				  , #{agentCd}
+				  , #{scheduleNm}
+				  , #{startDt}
+				  , #{endDt}
+				  , #{scheduleTypeCd}
+				  , #{repeatCd}
+				  , #{alarmMi}
+				  , #{shareYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyAcSchedule" parameterType="kr.co.nurilife.sfa.ac.service.AcScheduleVO">
+
+			UPDATE TB_AC_SCHEDULE
+			SET AGENT_CD = #{agentCd},
+			   SCHEDULE_NM = #{scheduleNm},
+			   START_DT = #{startDt},
+			   END_DT = #{endDt},
+			   SCHEDULE_TYPE_CD = #{scheduleTypeCd},
+			   REPEAT_CD = #{repeatCd},
+			   ALARM_MI = #{alarmMi},
+			   SHARE_YN = #{shareYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE SCHEDULE_NO = #{scheduleNo}
+
+	</update>
+
+	<delete id="removeAcSchedule" parameterType="kr.co.nurilife.sfa.ac.service.AcScheduleVO">
+
+			DELETE FROM TB_AC_SCHEDULE
+			WHERE SCHEDULE_NO = #{scheduleNo}
+
+	</delete>
+
+	<select id="retrieveAcSchedule" parameterType="kr.co.nurilife.sfa.ac.service.AcScheduleVO" resultMap="acSchedule">
+
+			SELECT
+				SCHEDULE_NO
+				, AGENT_CD
+				, SCHEDULE_NM
+				, START_DT
+				, END_DT
+				, SCHEDULE_TYPE_CD
+				, REPEAT_CD
+				, ALARM_MI
+				, SHARE_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_AC_SCHEDULE
+			WHERE SCHEDULE_NO = #{scheduleNo}
+
+	</select>
+
+	<select id="retrieveAcScheduleList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.SCHEDULE_NO,
+						  A.AGENT_CD,
+						  A.SCHEDULE_NM,
+						  A.START_DT,
+						  A.END_DT,
+						  A.SCHEDULE_TYPE_CD,
+						  A.REPEAT_CD,
+						  A.ALARM_MI,
+						  A.SHARE_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_AC_SCHEDULE A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				SCHEDULE_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				AGENT_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY SCHEDULE_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveAcScheduleListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_AC_SCHEDULE A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				SCHEDULE_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				AGENT_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

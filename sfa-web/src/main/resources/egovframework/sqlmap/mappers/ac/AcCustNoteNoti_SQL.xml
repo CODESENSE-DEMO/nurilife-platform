@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	고객메모 통지 (TB_AC_CUST_NOTE_NOTI) SQL Mapper
+	작성자 : 장혜린
+-->
+<mapper namespace="kr.co.nurilife.sfa.ac.service.impl.AcCustNoteNotiMapper">
+
+	<resultMap id="acCustNoteNoti" type="kr.co.nurilife.sfa.ac.service.AcCustNoteNotiVO">
+		<result property="noteNo" column="NOTE_NO"/>
+		<result property="notiSeq" column="NOTI_SEQ"/>
+		<result property="custNm" column="CUST_NM"/>
+		<result property="noteDt" column="NOTE_DT"/>
+		<result property="notiChannelCd" column="NOTI_CHANNEL_CD"/>
+		<result property="notiTypeCd" column="NOTI_TYPE_CD"/>
+		<result property="recvUserId" column="RECV_USER_ID"/>
+		<result property="recvNm" column="RECV_NM"/>
+		<result property="recvAddr" column="RECV_ADDR"/>
+		<result property="notiTitleNm" column="NOTI_TITLE_NM"/>
+		<result property="notiCn" column="NOTI_CN"/>
+		<result property="sendDt" column="SEND_DT"/>
+		<result property="readYn" column="READ_YN"/>
+		<result property="sendResultCd" column="SEND_RESULT_CD"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registAcCustNoteNoti" parameterType="kr.co.nurilife.sfa.ac.service.AcCustNoteNotiVO">
+
+			INSERT INTO TB_AC_CUST_NOTE_NOTI
+				( NOTE_NO
+				  , NOTI_SEQ
+				  , CUST_NM
+				  , NOTE_DT
+				  , NOTI_CHANNEL_CD
+				  , NOTI_TYPE_CD
+				  , RECV_USER_ID
+				  , RECV_NM
+				  , RECV_ADDR
+				  , NOTI_TITLE_NM
+				  , NOTI_CN
+				  , SEND_DT
+				  , READ_YN
+				  , SEND_RESULT_CD
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{noteNo}
+				  , #{notiSeq}
+				  , #{custNm}
+				  , #{noteDt}
+				  , #{notiChannelCd}
+				  , #{notiTypeCd}
+				  , #{recvUserId}
+				  , #{recvNm}
+				  , #{recvAddr}
+				  , #{notiTitleNm}
+				  , #{notiCn}
+				  , #{sendDt}
+				  , #{readYn}
+				  , #{sendResultCd}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyAcCustNoteNoti" parameterType="kr.co.nurilife.sfa.ac.service.AcCustNoteNotiVO">
+
+			UPDATE TB_AC_CUST_NOTE_NOTI
+			SET CUST_NM = #{custNm},
+			   NOTE_DT = #{noteDt},
+			   NOTI_CHANNEL_CD = #{notiChannelCd},
+			   NOTI_TYPE_CD = #{notiTypeCd},
+			   RECV_USER_ID = #{recvUserId},
+			   RECV_NM = #{recvNm},
+			   RECV_ADDR = #{recvAddr},
+			   NOTI_TITLE_NM = #{notiTitleNm},
+			   NOTI_CN = #{notiCn},
+			   SEND_DT = #{sendDt},
+			   READ_YN = #{readYn},
+			   SEND_RESULT_CD = #{sendResultCd}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE NOTE_NO = #{noteNo}
+		   AND NOTI_SEQ = #{notiSeq}
+
+	</update>
+
+	<delete id="removeAcCustNoteNoti" parameterType="kr.co.nurilife.sfa.ac.service.AcCustNoteNotiVO">
+
+			DELETE FROM TB_AC_CUST_NOTE_NOTI
+			WHERE NOTE_NO = #{noteNo}
+		   AND NOTI_SEQ = #{notiSeq}
+
+	</delete>
+
+	<select id="retrieveAcCustNoteNoti" parameterType="kr.co.nurilife.sfa.ac.service.AcCustNoteNotiVO" resultMap="acCustNoteNoti">
+
+			SELECT
+				NOTE_NO
+				, NOTI_SEQ
+				, CUST_NM
+				, NOTE_DT
+				, NOTI_CHANNEL_CD
+				, NOTI_TYPE_CD
+				, RECV_USER_ID
+				, RECV_NM
+				, RECV_ADDR
+				, NOTI_TITLE_NM
+				, NOTI_CN
+				, SEND_DT
+				, READ_YN
+				, SEND_RESULT_CD
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_AC_CUST_NOTE_NOTI
+			WHERE NOTE_NO = #{noteNo}
+		   AND NOTI_SEQ = #{notiSeq}
+
+	</select>
+
+	<select id="retrieveAcCustNoteNotiList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.NOTE_NO,
+						  A.NOTI_SEQ,
+						  A.CUST_NM,
+						  A.NOTE_DT,
+						  A.NOTI_CHANNEL_CD,
+						  A.NOTI_TYPE_CD,
+						  A.RECV_USER_ID,
+						  A.RECV_NM,
+						  A.RECV_ADDR,
+						  A.NOTI_TITLE_NM,
+						  A.NOTI_CN,
+						  A.SEND_DT,
+						  A.READ_YN,
+						  A.SEND_RESULT_CD,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_AC_CUST_NOTE_NOTI A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				NOTE_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CUST_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY NOTE_NO, NOTI_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveAcCustNoteNotiListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_AC_CUST_NOTE_NOTI A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				NOTE_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CUST_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

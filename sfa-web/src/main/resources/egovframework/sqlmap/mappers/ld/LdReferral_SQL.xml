@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	소개 (TB_LD_REFERRAL) SQL Mapper
+	작성자 : 이정민
+-->
+<mapper namespace="kr.co.nurilife.sfa.ld.service.impl.LdReferralMapper">
+
+	<resultMap id="ldReferral" type="kr.co.nurilife.sfa.ld.service.LdReferralVO">
+		<result property="referNo" column="REFER_NO"/>
+		<result property="referrerNo" column="REFERRER_NO"/>
+		<result property="referrerNm" column="REFERRER_NM"/>
+		<result property="targetNm" column="TARGET_NM"/>
+		<result property="targetMobileNo" column="TARGET_MOBILE_NO"/>
+		<result property="referDt" column="REFER_DT"/>
+		<result property="relCd" column="REL_CD"/>
+		<result property="rewardAmt" column="REWARD_AMT"/>
+		<result property="contractYn" column="CONTRACT_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registLdReferral" parameterType="kr.co.nurilife.sfa.ld.service.LdReferralVO">
+
+			INSERT INTO TB_LD_REFERRAL
+				( REFER_NO
+				  , REFERRER_NO
+				  , REFERRER_NM
+				  , TARGET_NM
+				  , TARGET_MOBILE_NO
+				  , REFER_DT
+				  , REL_CD
+				  , REWARD_AMT
+				  , CONTRACT_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{referNo}
+				  , #{referrerNo}
+				  , #{referrerNm}
+				  , #{targetNm}
+				  , #{targetMobileNo}
+				  , #{referDt}
+				  , #{relCd}
+				  , #{rewardAmt}
+				  , #{contractYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyLdReferral" parameterType="kr.co.nurilife.sfa.ld.service.LdReferralVO">
+
+			UPDATE TB_LD_REFERRAL
+			SET REFERRER_NO = #{referrerNo},
+			   REFERRER_NM = #{referrerNm},
+			   TARGET_NM = #{targetNm},
+			   TARGET_MOBILE_NO = #{targetMobileNo},
+			   REFER_DT = #{referDt},
+			   REL_CD = #{relCd},
+			   REWARD_AMT = #{rewardAmt},
+			   CONTRACT_YN = #{contractYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE REFER_NO = #{referNo}
+
+	</update>
+
+	<delete id="removeLdReferral" parameterType="kr.co.nurilife.sfa.ld.service.LdReferralVO">
+
+			DELETE FROM TB_LD_REFERRAL
+			WHERE REFER_NO = #{referNo}
+
+	</delete>
+
+	<select id="retrieveLdReferral" parameterType="kr.co.nurilife.sfa.ld.service.LdReferralVO" resultMap="ldReferral">
+
+			SELECT
+				REFER_NO
+				, REFERRER_NO
+				, REFERRER_NM
+				, TARGET_NM
+				, TARGET_MOBILE_NO
+				, REFER_DT
+				, REL_CD
+				, REWARD_AMT
+				, CONTRACT_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_LD_REFERRAL
+			WHERE REFER_NO = #{referNo}
+
+	</select>
+
+	<select id="retrieveLdReferralList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.REFER_NO,
+						  A.REFERRER_NO,
+						  A.REFERRER_NM,
+						  A.TARGET_NM,
+						  A.TARGET_MOBILE_NO,
+						  A.REFER_DT,
+						  A.REL_CD,
+						  A.REWARD_AMT,
+						  A.CONTRACT_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_LD_REFERRAL A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				REFER_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				REFERRER_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY REFER_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveLdReferralListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_LD_REFERRAL A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				REFER_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				REFERRER_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

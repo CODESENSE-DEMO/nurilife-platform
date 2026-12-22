@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 계약이관 처리 (TB_RM_CONT_TRANSFER) SQL Mapper -->
+<mapper namespace="kr.co.nurilife.sfa.rm.service.impl.RmContTransferProcMapper">
+
+	<select id="selectForUpdate" parameterType="string" resultMap="kr.co.nurilife.sfa.rm.service.impl.RmContTransferMapper.rmContTransfer">
+		SELECT * FROM TB_RM_CONT_TRANSFER WHERE CONT_TRANSFER_NO = #{contTransferNo} FOR UPDATE
+	</select>
+
+	<update id="updateStatus" parameterType="map">
+		UPDATE TB_RM_CONT_TRANSFER
+		SET STAT_CD = #{aftStatCd}
+		  , PROC_USER_ID = #{userId}
+		  , UPD_ID = #{userId}
+		  , UPD_DT = SYSDATE
+		WHERE CONT_TRANSFER_NO = #{contTransferNo}
+		  AND STAT_CD = #{befStatCd}
+	</update>
+
+	<select id="selectStatusSummary" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+		SELECT STAT_CD, COUNT(*) AS CNT, NVL(SUM(PREM_AMT), 0) AS AMT, MIN(TRANSFER_DT) AS MIN_DT, MAX(TRANSFER_DT) AS MAX_DT
+		FROM TB_RM_CONT_TRANSFER
+		WHERE 1=1
+		<if test="searchStartDt != null and searchStartDt != ''">
+		  AND TRANSFER_DT &gt;= #{searchStartDt}
+		</if>
+		<if test="searchEndDt != null and searchEndDt != ''">
+		  AND TRANSFER_DT &lt;= #{searchEndDt}
+		</if>
+		GROUP BY STAT_CD
+		ORDER BY STAT_CD
+	</select>
+
+	<select id="selectOverdue" parameterType="map" resultMap="kr.co.nurilife.sfa.rm.service.impl.RmContTransferMapper.rmContTransfer">
+		SELECT * FROM TB_RM_CONT_TRANSFER
+		WHERE TRANSFER_DT &lt; #{limitDt}
+		  AND STAT_CD IN
+		<foreach collection="openStates" item="state" open="(" separator="," close=")">#{state}</foreach>
+		ORDER BY TRANSFER_DT, CONT_TRANSFER_NO
+	</select>
+
+	<select id="selectForExport" parameterType="string" resultMap="kr.co.nurilife.sfa.rm.service.impl.RmContTransferMapper.rmContTransfer">
+		SELECT * FROM TB_RM_CONT_TRANSFER
+		WHERE TRANSFER_DT = #{stdDt}
+		  AND STAT_CD NOT IN ('99')
+		ORDER BY CONT_TRANSFER_NO
+	</select>
+
+	<select id="selectNextHistSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(HIST_SEQ), 0) + 1 FROM TB_RM_CONT_TRANSFER_HIST WHERE CONT_TRANSFER_NO = #{contTransferNo}
+	</select>
+
+	<select id="selectHistory" parameterType="string" resultType="egovMap">
+		SELECT HIST_SEQ, CHG_TYPE_CD, BEF_VALUE_CN, AFT_VALUE_CN, CHG_REASON_CN, CHG_USER_ID, CHG_DT
+		FROM TB_RM_CONT_TRANSFER_HIST
+		WHERE CONT_TRANSFER_NO = #{contTransferNo}
+		ORDER BY HIST_SEQ DESC
+	</select>
+
+	<select id="selectDetailSum" parameterType="string" resultType="java.math.BigDecimal">
+		SELECT SUM(DTL_AMT) FROM TB_RM_CONT_TRANSFER_DTL WHERE CONT_TRANSFER_NO = #{contTransferNo}
+	</select>
+
+	<delete id="deleteOpenTrgt" parameterType="string">
+		DELETE FROM TB_RM_CONT_TRANSFER_TRGT WHERE EXTR_DT = #{extrDt} AND PROC_YN = 'N'
+	</delete>
+
+	<insert id="insertTrgt" parameterType="map">
+		INSERT INTO TB_RM_CONT_TRANSFER_TRGT
+			( EXTR_DT, TRGT_SEQ, EXTR_COND_CD, TRGT_NO, TRGT_NM, TRGT_AMT, PROC_YN, RETRY_CNT, EXCLUDE_YN
+			, REG_ID, REG_DT, UPD_ID, UPD_DT )
+		SELECT #{extrDt}, (SELECT NVL(MAX(T.TRGT_SEQ), 0) FROM TB_RM_CONT_TRANSFER_TRGT T WHERE T.EXTR_DT = #{extrDt}) + ROWNUM
+			 , '01', A.CONT_TRANSFER_NO, SUBSTR(A.TRANSFER_NM, 1, 100), NVL(A.PREM_AMT, 0), 'N', 0, 'N'
+			 , #{userId}, SYSDATE, #{userId}, SYSDATE
+		FROM TB_RM_CONT_TRANSFER A
+		WHERE A.STAT_CD = '01'
+		  AND A.TRANSFER_DT &lt;= #{extrDt}
+		  AND NOT EXISTS (SELECT 1 FROM TB_RM_CONT_TRANSFER_TRGT T WHERE T.EXTR_DT = #{extrDt} AND T.TRGT_NO = A.CONT_TRANSFER_NO)
+	</insert>
+
+	<select id="selectOpenTrgt" parameterType="string" resultType="kr.co.nurilife.sfa.rm.service.RmContTransferTrgtVO">
+		SELECT EXTR_DT, TRGT_SEQ, TRGT_NO, TRGT_NM, TRGT_AMT, RETRY_CNT
+		FROM TB_RM_CONT_TRANSFER_TRGT
+		WHERE EXTR_DT = #{extrDt} AND PROC_YN = 'N' AND EXCLUDE_YN = 'N'
+		ORDER BY TRGT_SEQ
+	</select>
+
+	<update id="updateTrgtResult" parameterType="map">
+		UPDATE TB_RM_CONT_TRANSFER_TRGT
+		SET PROC_YN = #{procYn}
+		  , TRGT_PROC_DT = #{procDt}
+		  , PROC_RESULT_CD = #{procResultCd}
+		  , EXCLUDE_REASON_CN = #{reasonCn}
+		  , RETRY_CNT = RETRY_CNT + CASE WHEN #{procYn} = 'N' THEN 1 ELSE 0 END
+		  , UPD_DT = SYSDATE
+		WHERE EXTR_DT = #{extrDt} AND TRGT_SEQ = #{trgtSeq}
+	</update>
+
+	<select id="selectNextErrSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(ERR_SEQ), 0) + 1 FROM TB_RM_CONT_TRANSFER_ERR WHERE CONT_TRANSFER_NO = #{contTransferNo}
+	</select>
+
+</mapper>

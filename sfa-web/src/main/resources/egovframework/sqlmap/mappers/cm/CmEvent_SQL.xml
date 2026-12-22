@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	고객이벤트 (TB_CM_EVENT) SQL Mapper
+	작성자 : 한승우
+-->
+<mapper namespace="kr.co.nurilife.sfa.cm.service.impl.CmEventMapper">
+
+	<resultMap id="cmEvent" type="kr.co.nurilife.sfa.cm.service.CmEventVO">
+		<result property="eventNo" column="EVENT_NO"/>
+		<result property="eventNm" column="EVENT_NM"/>
+		<result property="startDt" column="START_DT"/>
+		<result property="endDt" column="END_DT"/>
+		<result property="winnerCnt" column="WINNER_CNT"/>
+		<result property="giftNm" column="GIFT_NM"/>
+		<result property="giftAmt" column="GIFT_AMT"/>
+		<result property="applyCnt" column="APPLY_CNT"/>
+		<result property="announceDt" column="ANNOUNCE_DT"/>
+		<result property="taxYn" column="TAX_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registCmEvent" parameterType="kr.co.nurilife.sfa.cm.service.CmEventVO">
+
+			INSERT INTO TB_CM_EVENT
+				( EVENT_NO
+				  , EVENT_NM
+				  , START_DT
+				  , END_DT
+				  , WINNER_CNT
+				  , GIFT_NM
+				  , GIFT_AMT
+				  , APPLY_CNT
+				  , ANNOUNCE_DT
+				  , TAX_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{eventNo}
+				  , #{eventNm}
+				  , #{startDt}
+				  , #{endDt}
+				  , #{winnerCnt}
+				  , #{giftNm}
+				  , #{giftAmt}
+				  , #{applyCnt}
+				  , #{announceDt}
+				  , #{taxYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyCmEvent" parameterType="kr.co.nurilife.sfa.cm.service.CmEventVO">
+
+			UPDATE TB_CM_EVENT
+			SET EVENT_NM = #{eventNm},
+			   START_DT = #{startDt},
+			   END_DT = #{endDt},
+			   WINNER_CNT = #{winnerCnt},
+			   GIFT_NM = #{giftNm},
+			   GIFT_AMT = #{giftAmt},
+			   APPLY_CNT = #{applyCnt},
+			   ANNOUNCE_DT = #{announceDt},
+			   TAX_YN = #{taxYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE EVENT_NO = #{eventNo}
+
+	</update>
+
+	<delete id="removeCmEvent" parameterType="kr.co.nurilife.sfa.cm.service.CmEventVO">
+
+			DELETE FROM TB_CM_EVENT
+			WHERE EVENT_NO = #{eventNo}
+
+	</delete>
+
+	<select id="retrieveCmEvent" parameterType="kr.co.nurilife.sfa.cm.service.CmEventVO" resultMap="cmEvent">
+
+			SELECT
+				EVENT_NO
+				, EVENT_NM
+				, START_DT
+				, END_DT
+				, WINNER_CNT
+				, GIFT_NM
+				, GIFT_AMT
+				, APPLY_CNT
+				, ANNOUNCE_DT
+				, TAX_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_CM_EVENT
+			WHERE EVENT_NO = #{eventNo}
+
+	</select>
+
+	<select id="retrieveCmEventList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.EVENT_NO,
+						  A.EVENT_NM,
+						  A.START_DT,
+						  A.END_DT,
+						  A.WINNER_CNT,
+						  A.GIFT_NM,
+						  A.GIFT_AMT,
+						  A.APPLY_CNT,
+						  A.ANNOUNCE_DT,
+						  A.TAX_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_CM_EVENT A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				EVENT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				EVENT_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY EVENT_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveCmEventListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_CM_EVENT A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				EVENT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				EVENT_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

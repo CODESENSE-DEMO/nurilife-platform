@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	시상 결재 (TB_PF_AWARD_APRV) SQL Mapper
+	작성자 : 권혁진
+-->
+<mapper namespace="kr.co.nurilife.sfa.pf.service.impl.PfAwardAprvMapper">
+
+	<resultMap id="pfAwardAprv" type="kr.co.nurilife.sfa.pf.service.PfAwardAprvVO">
+		<result property="awardNo" column="AWARD_NO"/>
+		<result property="aprvSeq" column="APRV_SEQ"/>
+		<result property="awardNm" column="AWARD_NM"/>
+		<result property="awardAmt" column="AWARD_AMT"/>
+		<result property="aprvStepCd" column="APRV_STEP_CD"/>
+		<result property="aprvUserId" column="APRV_USER_ID"/>
+		<result property="aprvUserNm" column="APRV_USER_NM"/>
+		<result property="reqUserId" column="REQ_USER_ID"/>
+		<result property="reqDt" column="REQ_DT"/>
+		<result property="aprvDt" column="APRV_DT"/>
+		<result property="aprvStatCd" column="APRV_STAT_CD"/>
+		<result property="aprvOpinionCn" column="APRV_OPINION_CN"/>
+		<result property="deputyYn" column="DEPUTY_YN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registPfAwardAprv" parameterType="kr.co.nurilife.sfa.pf.service.PfAwardAprvVO">
+
+			INSERT INTO TB_PF_AWARD_APRV
+				( AWARD_NO
+				  , APRV_SEQ
+				  , AWARD_NM
+				  , AWARD_AMT
+				  , APRV_STEP_CD
+				  , APRV_USER_ID
+				  , APRV_USER_NM
+				  , REQ_USER_ID
+				  , REQ_DT
+				  , APRV_DT
+				  , APRV_STAT_CD
+				  , APRV_OPINION_CN
+				  , DEPUTY_YN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{awardNo}
+				  , #{aprvSeq}
+				  , #{awardNm}
+				  , #{awardAmt}
+				  , #{aprvStepCd}
+				  , #{aprvUserId}
+				  , #{aprvUserNm}
+				  , #{reqUserId}
+				  , #{reqDt}
+				  , #{aprvDt}
+				  , #{aprvStatCd}
+				  , #{aprvOpinionCn}
+				  , #{deputyYn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyPfAwardAprv" parameterType="kr.co.nurilife.sfa.pf.service.PfAwardAprvVO">
+
+			UPDATE TB_PF_AWARD_APRV
+			SET AWARD_NM = #{awardNm},
+			   AWARD_AMT = #{awardAmt},
+			   APRV_STEP_CD = #{aprvStepCd},
+			   APRV_USER_ID = #{aprvUserId},
+			   APRV_USER_NM = #{aprvUserNm},
+			   REQ_USER_ID = #{reqUserId},
+			   REQ_DT = #{reqDt},
+			   APRV_DT = #{aprvDt},
+			   APRV_STAT_CD = #{aprvStatCd},
+			   APRV_OPINION_CN = #{aprvOpinionCn},
+			   DEPUTY_YN = #{deputyYn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE AWARD_NO = #{awardNo}
+		   AND APRV_SEQ = #{aprvSeq}
+
+	</update>
+
+	<delete id="removePfAwardAprv" parameterType="kr.co.nurilife.sfa.pf.service.PfAwardAprvVO">
+
+			DELETE FROM TB_PF_AWARD_APRV
+			WHERE AWARD_NO = #{awardNo}
+		   AND APRV_SEQ = #{aprvSeq}
+
+	</delete>
+
+	<select id="retrievePfAwardAprv" parameterType="kr.co.nurilife.sfa.pf.service.PfAwardAprvVO" resultMap="pfAwardAprv">
+
+			SELECT
+				AWARD_NO
+				, APRV_SEQ
+				, AWARD_NM
+				, AWARD_AMT
+				, APRV_STEP_CD
+				, APRV_USER_ID
+				, APRV_USER_NM
+				, REQ_USER_ID
+				, REQ_DT
+				, APRV_DT
+				, APRV_STAT_CD
+				, APRV_OPINION_CN
+				, DEPUTY_YN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_PF_AWARD_APRV
+			WHERE AWARD_NO = #{awardNo}
+		   AND APRV_SEQ = #{aprvSeq}
+
+	</select>
+
+	<select id="retrievePfAwardAprvList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.AWARD_NO,
+						  A.APRV_SEQ,
+						  A.AWARD_NM,
+						  A.AWARD_AMT,
+						  A.APRV_STEP_CD,
+						  A.APRV_USER_ID,
+						  A.APRV_USER_NM,
+						  A.REQ_USER_ID,
+						  A.REQ_DT,
+						  A.APRV_DT,
+						  A.APRV_STAT_CD,
+						  A.APRV_OPINION_CN,
+						  A.DEPUTY_YN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_PF_AWARD_APRV A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				AWARD_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				AWARD_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY AWARD_NO, APRV_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrievePfAwardAprvListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_PF_AWARD_APRV A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				AWARD_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				AWARD_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

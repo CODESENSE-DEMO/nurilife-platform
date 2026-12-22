@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	교육과정 (TB_ED_COURSE) SQL Mapper
+	작성자 : 권혁진
+-->
+<mapper namespace="kr.co.nurilife.sfa.ed.service.impl.EdCourseMapper">
+
+	<resultMap id="edCourse" type="kr.co.nurilife.sfa.ed.service.EdCourseVO">
+		<result property="courseNo" column="COURSE_NO"/>
+		<result property="courseNm" column="COURSE_NM"/>
+		<result property="courseTypeCd" column="COURSE_TYPE_CD"/>
+		<result property="startDt" column="START_DT"/>
+		<result property="endDt" column="END_DT"/>
+		<result property="eduHour" column="EDU_HOUR"/>
+		<result property="capacityCnt" column="CAPACITY_CNT"/>
+		<result property="applyCnt" column="APPLY_CNT"/>
+		<result property="lecturerNm" column="LECTURER_NM"/>
+		<result property="costAmt" column="COST_AMT"/>
+		<result property="legalYn" column="LEGAL_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registEdCourse" parameterType="kr.co.nurilife.sfa.ed.service.EdCourseVO">
+
+			INSERT INTO TB_ED_COURSE
+				( COURSE_NO
+				  , COURSE_NM
+				  , COURSE_TYPE_CD
+				  , START_DT
+				  , END_DT
+				  , EDU_HOUR
+				  , CAPACITY_CNT
+				  , APPLY_CNT
+				  , LECTURER_NM
+				  , COST_AMT
+				  , LEGAL_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{courseNo}
+				  , #{courseNm}
+				  , #{courseTypeCd}
+				  , #{startDt}
+				  , #{endDt}
+				  , #{eduHour}
+				  , #{capacityCnt}
+				  , #{applyCnt}
+				  , #{lecturerNm}
+				  , #{costAmt}
+				  , #{legalYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyEdCourse" parameterType="kr.co.nurilife.sfa.ed.service.EdCourseVO">
+
+			UPDATE TB_ED_COURSE
+			SET COURSE_NM = #{courseNm},
+			   COURSE_TYPE_CD = #{courseTypeCd},
+			   START_DT = #{startDt},
+			   END_DT = #{endDt},
+			   EDU_HOUR = #{eduHour},
+			   CAPACITY_CNT = #{capacityCnt},
+			   APPLY_CNT = #{applyCnt},
+			   LECTURER_NM = #{lecturerNm},
+			   COST_AMT = #{costAmt},
+			   LEGAL_YN = #{legalYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE COURSE_NO = #{courseNo}
+
+	</update>
+
+	<delete id="removeEdCourse" parameterType="kr.co.nurilife.sfa.ed.service.EdCourseVO">
+
+			DELETE FROM TB_ED_COURSE
+			WHERE COURSE_NO = #{courseNo}
+
+	</delete>
+
+	<select id="retrieveEdCourse" parameterType="kr.co.nurilife.sfa.ed.service.EdCourseVO" resultMap="edCourse">
+
+			SELECT
+				COURSE_NO
+				, COURSE_NM
+				, COURSE_TYPE_CD
+				, START_DT
+				, END_DT
+				, EDU_HOUR
+				, CAPACITY_CNT
+				, APPLY_CNT
+				, LECTURER_NM
+				, COST_AMT
+				, LEGAL_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_ED_COURSE
+			WHERE COURSE_NO = #{courseNo}
+
+	</select>
+
+	<select id="retrieveEdCourseList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.COURSE_NO,
+						  A.COURSE_NM,
+						  A.COURSE_TYPE_CD,
+						  A.START_DT,
+						  A.END_DT,
+						  A.EDU_HOUR,
+						  A.CAPACITY_CNT,
+						  A.APPLY_CNT,
+						  A.LECTURER_NM,
+						  A.COST_AMT,
+						  A.LEGAL_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_ED_COURSE A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				COURSE_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				COURSE_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY COURSE_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveEdCourseListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_ED_COURSE A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				COURSE_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				COURSE_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

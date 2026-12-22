@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- DB구매 처리 (TB_LD_DB_PURCHASE) SQL Mapper -->
+<mapper namespace="kr.co.nurilife.sfa.ld.service.impl.LdDbPurchaseProcMapper">
+
+	<select id="selectForUpdate" parameterType="string" resultMap="kr.co.nurilife.sfa.ld.service.impl.LdDbPurchaseMapper.ldDbPurchase">
+		SELECT * FROM TB_LD_DB_PURCHASE WHERE PURCHASE_NO = #{purchaseNo} FOR UPDATE
+	</select>
+
+	<update id="updateStatus" parameterType="map">
+		UPDATE TB_LD_DB_PURCHASE
+		SET STAT_CD = #{aftStatCd}
+		  , PROC_USER_ID = #{userId}
+		  , UPD_ID = #{userId}
+		  , UPD_DT = SYSDATE
+		WHERE PURCHASE_NO = #{purchaseNo}
+		  AND STAT_CD = #{befStatCd}
+	</update>
+
+	<select id="selectStatusSummary" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+		SELECT STAT_CD, COUNT(*) AS CNT, NVL(SUM(PURCHASE_AMT), 0) AS AMT, MIN(PURCHASE_DT) AS MIN_DT, MAX(PURCHASE_DT) AS MAX_DT
+		FROM TB_LD_DB_PURCHASE
+		WHERE 1=1
+		<if test="searchStartDt != null and searchStartDt != ''">
+		  AND PURCHASE_DT &gt;= #{searchStartDt}
+		</if>
+		<if test="searchEndDt != null and searchEndDt != ''">
+		  AND PURCHASE_DT &lt;= #{searchEndDt}
+		</if>
+		GROUP BY STAT_CD
+		ORDER BY STAT_CD
+	</select>
+
+	<select id="selectOverdue" parameterType="map" resultMap="kr.co.nurilife.sfa.ld.service.impl.LdDbPurchaseMapper.ldDbPurchase">
+		SELECT * FROM TB_LD_DB_PURCHASE
+		WHERE PURCHASE_DT &lt; #{limitDt}
+		  AND STAT_CD IN
+		<foreach collection="openStates" item="state" open="(" separator="," close=")">#{state}</foreach>
+		ORDER BY PURCHASE_DT, PURCHASE_NO
+	</select>
+
+	<select id="selectForExport" parameterType="string" resultMap="kr.co.nurilife.sfa.ld.service.impl.LdDbPurchaseMapper.ldDbPurchase">
+		SELECT * FROM TB_LD_DB_PURCHASE
+		WHERE PURCHASE_DT = #{stdDt}
+		  AND STAT_CD NOT IN ('99')
+		ORDER BY PURCHASE_NO
+	</select>
+
+	<select id="selectNextHistSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(HIST_SEQ), 0) + 1 FROM TB_LD_DB_PURCHASE_HIST WHERE PURCHASE_NO = #{purchaseNo}
+	</select>
+
+	<select id="selectHistory" parameterType="string" resultType="egovMap">
+		SELECT HIST_SEQ, CHG_TYPE_CD, BEF_VALUE_CN, AFT_VALUE_CN, CHG_REASON_CN, CHG_USER_ID, CHG_DT
+		FROM TB_LD_DB_PURCHASE_HIST
+		WHERE PURCHASE_NO = #{purchaseNo}
+		ORDER BY HIST_SEQ DESC
+	</select>
+
+	<select id="selectNextAprvSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(APRV_SEQ), 0) + 1 FROM TB_LD_DB_PURCHASE_APRV WHERE PURCHASE_NO = #{purchaseNo}
+	</select>
+
+	<update id="updateApproval" parameterType="map">
+		UPDATE TB_LD_DB_PURCHASE_APRV
+		SET APRV_STAT_CD = #{aprvStatCd}
+		  , APRV_USER_ID = #{userId}
+		  , APRV_USER_NM = #{userNm}
+		  , APRV_DT = #{aprvDt}
+		  , APRV_OPINION_CN = #{opinionCn}
+		  , UPD_ID = #{userId}
+		  , UPD_DT = SYSDATE
+		WHERE PURCHASE_NO = #{purchaseNo}
+		  AND APRV_STAT_CD = '01'
+	</update>
+
+	<select id="selectPendingAprvCnt" parameterType="string" resultType="int">
+		SELECT COUNT(*) FROM TB_LD_DB_PURCHASE_APRV WHERE PURCHASE_NO = #{purchaseNo} AND APRV_STAT_CD = '01'
+	</select>
+
+	<select id="selectAprvRequester" parameterType="string" resultType="string">
+		SELECT MAX(REQ_USER_ID) FROM TB_LD_DB_PURCHASE_APRV WHERE PURCHASE_NO = #{purchaseNo} AND APRV_STAT_CD = '01'
+	</select>
+
+	<select id="selectDayTotal" parameterType="string" resultType="java.util.HashMap">
+		SELECT COUNT(*) AS CNT, NVL(SUM(PURCHASE_AMT), 0) AS AMT FROM TB_LD_DB_PURCHASE WHERE PURCHASE_DT = #{stdDt} AND STAT_CD NOT IN ('99')
+	</select>
+
+	<select id="selectNextReconSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(RECON_SEQ), 0) + 1 FROM TB_LD_DB_PURCHASE_RECON WHERE RECON_DT = #{stdDt}
+	</select>
+
+	<select id="selectNextCrctSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(CRCT_SEQ), 0) + 1 FROM TB_LD_DB_PURCHASE_CRCT WHERE PURCHASE_NO = #{purchaseNo}
+	</select>
+
+	<update id="updateCorrectValue" parameterType="map">
+		UPDATE TB_LD_DB_PURCHASE SET PURCHASE_AMT = #{aftValue}, UPD_ID = #{userId}, UPD_DT = SYSDATE WHERE PURCHASE_NO = #{purchaseNo}
+	</update>
+
+</mapper>

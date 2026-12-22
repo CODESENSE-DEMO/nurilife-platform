@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	가망고객 (TB_LD_LEAD) SQL Mapper
+	작성자 : 한승우
+-->
+<mapper namespace="kr.co.nurilife.sfa.ld.service.impl.LdLeadMapper">
+
+	<resultMap id="ldLead" type="kr.co.nurilife.sfa.ld.service.LdLeadVO">
+		<result property="leadNo" column="LEAD_NO"/>
+		<result property="leadNm" column="LEAD_NM"/>
+		<result property="mobileNo" column="MOBILE_NO"/>
+		<result property="birthDt" column="BIRTH_DT"/>
+		<result property="sexCd" column="SEX_CD"/>
+		<result property="sourceCd" column="SOURCE_CD"/>
+		<result property="interestProdCd" column="INTEREST_PROD_CD"/>
+		<result property="expectPremAmt" column="EXPECT_PREM_AMT"/>
+		<result property="agentCd" column="AGENT_CD"/>
+		<result property="agreeYn" column="AGREE_YN"/>
+		<result property="agreeExpireDt" column="AGREE_EXPIRE_DT"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registLdLead" parameterType="kr.co.nurilife.sfa.ld.service.LdLeadVO">
+
+			INSERT INTO TB_LD_LEAD
+				( LEAD_NO
+				  , LEAD_NM
+				  , MOBILE_NO
+				  , BIRTH_DT
+				  , SEX_CD
+				  , SOURCE_CD
+				  , INTEREST_PROD_CD
+				  , EXPECT_PREM_AMT
+				  , AGENT_CD
+				  , AGREE_YN
+				  , AGREE_EXPIRE_DT
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{leadNo}
+				  , #{leadNm}
+				  , #{mobileNo}
+				  , #{birthDt}
+				  , #{sexCd}
+				  , #{sourceCd}
+				  , #{interestProdCd}
+				  , #{expectPremAmt}
+				  , #{agentCd}
+				  , #{agreeYn}
+				  , #{agreeExpireDt}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyLdLead" parameterType="kr.co.nurilife.sfa.ld.service.LdLeadVO">
+
+			UPDATE TB_LD_LEAD
+			SET LEAD_NM = #{leadNm},
+			   MOBILE_NO = #{mobileNo},
+			   BIRTH_DT = #{birthDt},
+			   SEX_CD = #{sexCd},
+			   SOURCE_CD = #{sourceCd},
+			   INTEREST_PROD_CD = #{interestProdCd},
+			   EXPECT_PREM_AMT = #{expectPremAmt},
+			   AGENT_CD = #{agentCd},
+			   AGREE_YN = #{agreeYn},
+			   AGREE_EXPIRE_DT = #{agreeExpireDt},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE LEAD_NO = #{leadNo}
+
+	</update>
+
+	<delete id="removeLdLead" parameterType="kr.co.nurilife.sfa.ld.service.LdLeadVO">
+
+			DELETE FROM TB_LD_LEAD
+			WHERE LEAD_NO = #{leadNo}
+
+	</delete>
+
+	<select id="retrieveLdLead" parameterType="kr.co.nurilife.sfa.ld.service.LdLeadVO" resultMap="ldLead">
+
+			SELECT
+				LEAD_NO
+				, LEAD_NM
+				, MOBILE_NO
+				, BIRTH_DT
+				, SEX_CD
+				, SOURCE_CD
+				, INTEREST_PROD_CD
+				, EXPECT_PREM_AMT
+				, AGENT_CD
+				, AGREE_YN
+				, AGREE_EXPIRE_DT
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_LD_LEAD
+			WHERE LEAD_NO = #{leadNo}
+
+	</select>
+
+	<select id="retrieveLdLeadList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.LEAD_NO,
+						  A.LEAD_NM,
+						  A.MOBILE_NO,
+						  A.BIRTH_DT,
+						  A.SEX_CD,
+						  A.SOURCE_CD,
+						  A.INTEREST_PROD_CD,
+						  A.EXPECT_PREM_AMT,
+						  A.AGENT_CD,
+						  A.AGREE_YN,
+						  A.AGREE_EXPIRE_DT,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_LD_LEAD A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				LEAD_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				LEAD_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY LEAD_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveLdLeadListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_LD_LEAD A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				LEAD_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				LEAD_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>
