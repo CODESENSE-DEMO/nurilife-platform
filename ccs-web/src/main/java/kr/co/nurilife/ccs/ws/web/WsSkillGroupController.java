@@ -1,0 +1,199 @@
+package kr.co.nurilife.ccs.ws.web;
+
+import java.util.List;
+
+import javax.annotation.Resource;
+import javax.servlet.http.HttpSession;
+
+import kr.co.nurilife.ccs.ws.service.WsSkillGroupService;
+import kr.co.nurilife.ccs.ws.service.WsSkillGroupVO;
+import kr.co.nurilife.common.vo.CmmDefaultVO;
+import kr.co.nurilife.common.vo.LoginVO;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.ui.ModelMap;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.support.SessionStatus;
+
+import egovframework.rte.fdl.property.EgovPropertyService;
+import egovframework.rte.ptl.mvc.tags.ui.pagination.PaginationInfo;
+
+/**
+ * @Class Name : WsSkillGroupController.java
+ * @Description : 스킬그룹 Controller Class
+ * @Modification Information
+ * @
+ * @  수정일          수정자         수정내용
+ * @ ------------   --------    ---------------------------
+ * @ 2013.09.24     강민호         최초생성
+ *
+ * @author 누리생명 콜센터시스템 개발팀 (강민호)
+ * @since 2013.09.24
+ * @version 1.0
+ * @see
+ *
+ *  Copyright (C) by NURI LIFE INSURANCE All right reserved.
+ */
+@Controller
+public class WsSkillGroupController {
+
+	private static final Logger LOGGER = LoggerFactory.getLogger(WsSkillGroupController.class);
+
+	/** WsSkillGroupService */
+	@Resource(name = "wsSkillGroupService")
+	private WsSkillGroupService wsSkillGroupService;
+
+	/** EgovPropertyService */
+	@Resource(name = "propertiesService")
+	protected EgovPropertyService propertiesService;
+
+	/**
+	 * 스킬그룹 목록을 조회한다. (pageing)
+	 * @param searchVO - 조회할 정보가 담긴 CmmDefaultVO
+	 * @param model
+	 * @return "ws/wsSkillGroupList"
+	 * @exception Exception
+	 */
+	@RequestMapping(value = "/ws/wsSkillGroupList.do")
+	public String selectWsSkillGroupList(@ModelAttribute("searchVO") CmmDefaultVO searchVO, ModelMap model) throws Exception {
+
+		/** EgovPropertyService */
+		searchVO.setPageUnit(propertiesService.getInt("pageUnit"));
+		searchVO.setPageSize(propertiesService.getInt("pageSize"));
+
+		/** pageing setting */
+		PaginationInfo paginationInfo = new PaginationInfo();
+		paginationInfo.setCurrentPageNo(searchVO.getPageIndex());
+		paginationInfo.setRecordCountPerPage(searchVO.getPageUnit());
+		paginationInfo.setPageSize(searchVO.getPageSize());
+
+		searchVO.setFirstIndex(paginationInfo.getFirstRecordIndex());
+		searchVO.setLastIndex(paginationInfo.getLastRecordIndex());
+		searchVO.setRecordCountPerPage(paginationInfo.getRecordCountPerPage());
+
+		List<?> resultList = wsSkillGroupService.selectWsSkillGroupList(searchVO);
+		model.addAttribute("resultList", resultList);
+
+		int totCnt = wsSkillGroupService.selectWsSkillGroupListTotCnt(searchVO);
+		paginationInfo.setTotalRecordCount(totCnt);
+		model.addAttribute("paginationInfo", paginationInfo);
+
+		return "ws/wsSkillGroupList";
+	}
+
+	/**
+	 * 스킬그룹 등록 화면을 조회한다.
+	 * @param searchVO - 목록 조회조건 정보가 담긴 VO
+	 * @param model
+	 * @return "ws/wsSkillGroupRegister"
+	 * @exception Exception
+	 */
+	@RequestMapping("/ws/addWsSkillGroupView.do")
+	public String addWsSkillGroupView(@ModelAttribute("searchVO") CmmDefaultVO searchVO, Model model) throws Exception {
+		model.addAttribute("wsSkillGroupVO", new WsSkillGroupVO());
+		return "ws/wsSkillGroupRegister";
+	}
+
+	/**
+	 * 스킬그룹을(를) 등록한다.
+	 * @param vo - 등록할 정보가 담긴 VO
+	 * @param searchVO - 목록 조회조건 정보가 담긴 VO
+	 * @param status
+	 * @return "forward:/ws/wsSkillGroupList.do"
+	 * @exception Exception
+	 */
+	@RequestMapping(value = "/ws/addWsSkillGroup.do", method = RequestMethod.POST)
+	public String addWsSkillGroup(@ModelAttribute("searchVO") CmmDefaultVO searchVO, WsSkillGroupVO wsSkillGroupVO, BindingResult bindingResult, Model model,
+			SessionStatus status, HttpSession session) throws Exception {
+
+		if (bindingResult.hasErrors()) {
+			model.addAttribute("wsSkillGroupVO", wsSkillGroupVO);
+			return "ws/wsSkillGroupRegister";
+		}
+
+		LoginVO loginVO = (LoginVO) session.getAttribute("loginVO");
+		wsSkillGroupVO.setRegId(loginVO.getUserId());
+		wsSkillGroupVO.setUpdId(loginVO.getUserId());
+
+		wsSkillGroupService.insertWsSkillGroup(wsSkillGroupVO);
+		status.setComplete();
+		return "forward:/ws/wsSkillGroupList.do";
+	}
+
+	/**
+	 * 스킬그룹 수정화면을 조회한다.
+	 * @param searchVO - 목록 조회조건 정보가 담긴 VO
+	 * @param model
+	 * @return "ws/wsSkillGroupRegister"
+	 * @exception Exception
+	 */
+	@RequestMapping("/ws/updateWsSkillGroupView.do")
+	public String updateWsSkillGroupView(@RequestParam("sel_skillNo") String skillNo, @ModelAttribute("searchVO") CmmDefaultVO searchVO, Model model)
+			throws Exception {
+		WsSkillGroupVO vo = new WsSkillGroupVO();
+		vo.setSkillNo(skillNo);
+		// 변수명은 CoC 에 따라 wsSkillGroupVO
+		model.addAttribute(selectWsSkillGroup(vo, searchVO));
+		return "ws/wsSkillGroupRegister";
+	}
+
+	/**
+	 * 스킬그룹을(를) 조회한다.
+	 * @param vo - 조회할 정보가 담긴 WsSkillGroupVO
+	 * @param searchVO - 목록 조회조건 정보가 담긴 VO
+	 * @return @ModelAttribute("wsSkillGroupVO") - 조회한 정보
+	 * @exception Exception
+	 */
+	public WsSkillGroupVO selectWsSkillGroup(WsSkillGroupVO vo, @ModelAttribute("searchVO") CmmDefaultVO searchVO) throws Exception {
+		return wsSkillGroupService.selectWsSkillGroup(vo);
+	}
+
+	/**
+	 * 스킬그룹을(를) 수정한다.
+	 * @param vo - 수정할 정보가 담긴 VO
+	 * @param searchVO - 목록 조회조건 정보가 담긴 VO
+	 * @param status
+	 * @return "forward:/ws/wsSkillGroupList.do"
+	 * @exception Exception
+	 */
+	@RequestMapping("/ws/updateWsSkillGroup.do")
+	public String updateWsSkillGroup(@ModelAttribute("searchVO") CmmDefaultVO searchVO, WsSkillGroupVO wsSkillGroupVO, BindingResult bindingResult, Model model,
+			SessionStatus status, HttpSession session) throws Exception {
+
+		if (bindingResult.hasErrors()) {
+			model.addAttribute("wsSkillGroupVO", wsSkillGroupVO);
+			return "ws/wsSkillGroupRegister";
+		}
+
+		LoginVO loginVO = (LoginVO) session.getAttribute("loginVO");
+		wsSkillGroupVO.setUpdId(loginVO.getUserId());
+
+		wsSkillGroupService.updateWsSkillGroup(wsSkillGroupVO);
+		status.setComplete();
+		return "forward:/ws/wsSkillGroupList.do";
+	}
+
+	/**
+	 * 스킬그룹을(를) 삭제한다.
+	 * @param vo - 삭제할 정보가 담긴 VO
+	 * @param searchVO - 목록 조회조건 정보가 담긴 VO
+	 * @param status
+	 * @return "forward:/ws/wsSkillGroupList.do"
+	 * @exception Exception
+	 */
+	@RequestMapping("/ws/deleteWsSkillGroup.do")
+	public String deleteWsSkillGroup(WsSkillGroupVO wsSkillGroupVO, @ModelAttribute("searchVO") CmmDefaultVO searchVO, SessionStatus status) throws Exception {
+		LOGGER.info("delete WsSkillGroup : " + wsSkillGroupVO.getSkillNo());
+		wsSkillGroupService.deleteWsSkillGroup(wsSkillGroupVO);
+		status.setComplete();
+		return "forward:/ws/wsSkillGroupList.do";
+	}
+
+}

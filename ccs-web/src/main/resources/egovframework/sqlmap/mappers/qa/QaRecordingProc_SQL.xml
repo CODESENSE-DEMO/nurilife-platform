@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 녹취 처리 (TB_QA_RECORDING) SQL Mapper -->
+<mapper namespace="kr.co.nurilife.ccs.qa.service.impl.QaRecordingProcMapper">
+
+	<select id="selectForUpdate" parameterType="string" resultMap="qaRecordingDAO.qaRecording">
+		SELECT * FROM TB_QA_RECORDING WHERE RECORD_NO = #{recordNo} FOR UPDATE
+	</select>
+
+	<update id="updateStatus" parameterType="map">
+		UPDATE TB_QA_RECORDING
+		SET STAT_CD = #{aftStatCd}
+		  , PROC_USER_ID = #{userId}
+		  , UPD_ID = #{userId}
+		  , UPD_DT = SYSDATE
+		WHERE RECORD_NO = #{recordNo}
+		  AND STAT_CD = #{befStatCd}
+	</update>
+
+	<select id="selectStatusSummary" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+		SELECT STAT_CD, COUNT(*) AS CNT, 0 AS AMT, MIN(RECORD_DT) AS MIN_DT, MAX(RECORD_DT) AS MAX_DT
+		FROM TB_QA_RECORDING
+		WHERE 1=1
+		<if test="searchStartDt != null and searchStartDt != ''">
+		  AND RECORD_DT &gt;= #{searchStartDt}
+		</if>
+		<if test="searchEndDt != null and searchEndDt != ''">
+		  AND RECORD_DT &lt;= #{searchEndDt}
+		</if>
+		GROUP BY STAT_CD
+		ORDER BY STAT_CD
+	</select>
+
+	<select id="selectOverdue" parameterType="map" resultMap="qaRecordingDAO.qaRecording">
+		SELECT * FROM TB_QA_RECORDING
+		WHERE RECORD_DT &lt; #{limitDt}
+		  AND STAT_CD IN
+		<foreach collection="openStates" item="state" open="(" separator="," close=")">#{state}</foreach>
+		ORDER BY RECORD_DT, RECORD_NO
+	</select>
+
+	<select id="selectForExport" parameterType="string" resultMap="qaRecordingDAO.qaRecording">
+		SELECT * FROM TB_QA_RECORDING
+		WHERE RECORD_DT = #{stdDt}
+		  AND STAT_CD NOT IN ('99')
+		ORDER BY RECORD_NO
+	</select>
+
+	<select id="selectNextHistSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(HIST_SEQ), 0) + 1 FROM TB_QA_RECORDING_HIST WHERE RECORD_NO = #{recordNo}
+	</select>
+
+	<select id="selectHistory" parameterType="string" resultType="egovMap">
+		SELECT HIST_SEQ, CHG_TYPE_CD, BEF_VALUE_CN, AFT_VALUE_CN, CHG_REASON_CN, CHG_USER_ID, CHG_DT
+		FROM TB_QA_RECORDING_HIST
+		WHERE RECORD_NO = #{recordNo}
+		ORDER BY HIST_SEQ DESC
+	</select>
+
+	<delete id="deleteOpenTrgt" parameterType="string">
+		DELETE FROM TB_QA_RECORDING_TRGT WHERE EXTR_DT = #{extrDt} AND PROC_YN = 'N'
+	</delete>
+
+	<insert id="insertTrgt" parameterType="map">
+		INSERT INTO TB_QA_RECORDING_TRGT
+			( EXTR_DT, TRGT_SEQ, EXTR_COND_CD, TRGT_NO, TRGT_NM, TRGT_AMT, PROC_YN, RETRY_CNT, EXCLUDE_YN
+			, REG_ID, REG_DT, UPD_ID, UPD_DT )
+		SELECT #{extrDt}, (SELECT NVL(MAX(T.TRGT_SEQ), 0) FROM TB_QA_RECORDING_TRGT T WHERE T.EXTR_DT = #{extrDt}) + ROWNUM
+			 , '01', A.RECORD_NO, SUBSTR(A.AGENT_NM, 1, 100), 0, 'N', 0, 'N'
+			 , #{userId}, SYSDATE, #{userId}, SYSDATE
+		FROM TB_QA_RECORDING A
+		WHERE A.STAT_CD = '01'
+		  AND A.RECORD_DT &lt;= #{extrDt}
+		  AND NOT EXISTS (SELECT 1 FROM TB_QA_RECORDING_TRGT T WHERE T.EXTR_DT = #{extrDt} AND T.TRGT_NO = A.RECORD_NO)
+	</insert>
+
+	<select id="selectOpenTrgt" parameterType="string" resultType="kr.co.nurilife.ccs.qa.service.QaRecordingTrgtVO">
+		SELECT EXTR_DT, TRGT_SEQ, TRGT_NO, TRGT_NM, TRGT_AMT, RETRY_CNT
+		FROM TB_QA_RECORDING_TRGT
+		WHERE EXTR_DT = #{extrDt} AND PROC_YN = 'N' AND EXCLUDE_YN = 'N'
+		ORDER BY TRGT_SEQ
+	</select>
+
+	<update id="updateTrgtResult" parameterType="map">
+		UPDATE TB_QA_RECORDING_TRGT
+		SET PROC_YN = #{procYn}
+		  , TRGT_PROC_DT = #{procDt}
+		  , PROC_RESULT_CD = #{procResultCd}
+		  , EXCLUDE_REASON_CN = #{reasonCn}
+		  , RETRY_CNT = RETRY_CNT + CASE WHEN #{procYn} = 'N' THEN 1 ELSE 0 END
+		  , UPD_DT = SYSDATE
+		WHERE EXTR_DT = #{extrDt} AND TRGT_SEQ = #{trgtSeq}
+	</update>
+
+	<select id="selectNextErrSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(ERR_SEQ), 0) + 1 FROM TB_QA_RECORDING_ERR WHERE RECORD_NO = #{recordNo}
+	</select>
+
+</mapper>

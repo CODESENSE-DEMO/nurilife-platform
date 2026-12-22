@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	스킬그룹 (TB_WS_SKILL_GROUP) SQL Mapper
+	작성자 : 최동욱
+-->
+<mapper namespace="wsSkillGroupDAO">
+
+	<resultMap id="wsSkillGroup" type="kr.co.nurilife.ccs.ws.service.WsSkillGroupVO">
+		<result property="skillNo" column="SKILL_NO"/>
+		<result property="skillNm" column="SKILL_NM"/>
+		<result property="skillTypeCd" column="SKILL_TYPE_CD"/>
+		<result property="priorityNo" column="PRIORITY_NO"/>
+		<result property="agentCnt" column="AGENT_CNT"/>
+		<result property="slaSec" column="SLA_SEC"/>
+		<result property="targetRate" column="TARGET_RATE"/>
+		<result property="overflowSkillNo" column="OVERFLOW_SKILL_NO"/>
+		<result property="applyDt" column="APPLY_DT"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertWsSkillGroup" parameterType="kr.co.nurilife.ccs.ws.service.WsSkillGroupVO">
+
+			INSERT INTO TB_WS_SKILL_GROUP
+				( SKILL_NO
+				  , SKILL_NM
+				  , SKILL_TYPE_CD
+				  , PRIORITY_NO
+				  , AGENT_CNT
+				  , SLA_SEC
+				  , TARGET_RATE
+				  , OVERFLOW_SKILL_NO
+				  , APPLY_DT
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{skillNo}
+				  , #{skillNm}
+				  , #{skillTypeCd}
+				  , #{priorityNo}
+				  , #{agentCnt}
+				  , #{slaSec}
+				  , #{targetRate}
+				  , #{overflowSkillNo}
+				  , #{applyDt}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateWsSkillGroup" parameterType="kr.co.nurilife.ccs.ws.service.WsSkillGroupVO">
+
+			UPDATE TB_WS_SKILL_GROUP
+			SET SKILL_NM = #{skillNm},
+			   SKILL_TYPE_CD = #{skillTypeCd},
+			   PRIORITY_NO = #{priorityNo},
+			   AGENT_CNT = #{agentCnt},
+			   SLA_SEC = #{slaSec},
+			   TARGET_RATE = #{targetRate},
+			   OVERFLOW_SKILL_NO = #{overflowSkillNo},
+			   APPLY_DT = #{applyDt},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE SKILL_NO = #{skillNo}
+
+	</update>
+
+	<delete id="deleteWsSkillGroup" parameterType="kr.co.nurilife.ccs.ws.service.WsSkillGroupVO">
+
+			DELETE FROM TB_WS_SKILL_GROUP
+			WHERE SKILL_NO = #{skillNo}
+
+	</delete>
+
+	<select id="selectWsSkillGroup" parameterType="kr.co.nurilife.ccs.ws.service.WsSkillGroupVO" resultMap="wsSkillGroup">
+
+			SELECT
+				SKILL_NO
+				, SKILL_NM
+				, SKILL_TYPE_CD
+				, PRIORITY_NO
+				, AGENT_CNT
+				, SLA_SEC
+				, TARGET_RATE
+				, OVERFLOW_SKILL_NO
+				, APPLY_DT
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_WS_SKILL_GROUP
+			WHERE SKILL_NO = #{skillNo}
+
+	</select>
+
+	<select id="selectWsSkillGroupList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.SKILL_NO,
+						  A.SKILL_NM,
+						  A.SKILL_TYPE_CD,
+						  A.PRIORITY_NO,
+						  A.AGENT_CNT,
+						  A.SLA_SEC,
+						  A.TARGET_RATE,
+						  A.OVERFLOW_SKILL_NO,
+						  A.APPLY_DT,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_WS_SKILL_GROUP A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				SKILL_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				SKILL_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY SKILL_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectWsSkillGroupListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_WS_SKILL_GROUP A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				SKILL_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				SKILL_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

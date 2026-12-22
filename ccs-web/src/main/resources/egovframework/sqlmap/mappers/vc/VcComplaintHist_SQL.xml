@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	민원 변경이력 (TB_VC_COMPLAINT_HIST) SQL Mapper
+	작성자 : 강민호
+-->
+<mapper namespace="vcComplaintHistDAO">
+
+	<resultMap id="vcComplaintHist" type="kr.co.nurilife.ccs.vc.service.VcComplaintHistVO">
+		<result property="complaintNo" column="COMPLAINT_NO"/>
+		<result property="histSeq" column="HIST_SEQ"/>
+		<result property="complainerNm" column="COMPLAINER_NM"/>
+		<result property="claimAmt" column="CLAIM_AMT"/>
+		<result property="chgTypeCd" column="CHG_TYPE_CD"/>
+		<result property="befStatCd" column="BEF_STAT_CD"/>
+		<result property="aftStatCd" column="AFT_STAT_CD"/>
+		<result property="befValueCn" column="BEF_VALUE_CN"/>
+		<result property="aftValueCn" column="AFT_VALUE_CN"/>
+		<result property="chgReasonCn" column="CHG_REASON_CN"/>
+		<result property="chgUserId" column="CHG_USER_ID"/>
+		<result property="chgDt" column="CHG_DT"/>
+		<result property="chgIp" column="CHG_IP"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertVcComplaintHist" parameterType="kr.co.nurilife.ccs.vc.service.VcComplaintHistVO">
+
+			INSERT INTO TB_VC_COMPLAINT_HIST
+				( COMPLAINT_NO
+				  , HIST_SEQ
+				  , COMPLAINER_NM
+				  , CLAIM_AMT
+				  , CHG_TYPE_CD
+				  , BEF_STAT_CD
+				  , AFT_STAT_CD
+				  , BEF_VALUE_CN
+				  , AFT_VALUE_CN
+				  , CHG_REASON_CN
+				  , CHG_USER_ID
+				  , CHG_DT
+				  , CHG_IP
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{complaintNo}
+				  , #{histSeq}
+				  , #{complainerNm}
+				  , #{claimAmt}
+				  , #{chgTypeCd}
+				  , #{befStatCd}
+				  , #{aftStatCd}
+				  , #{befValueCn}
+				  , #{aftValueCn}
+				  , #{chgReasonCn}
+				  , #{chgUserId}
+				  , #{chgDt}
+				  , #{chgIp}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateVcComplaintHist" parameterType="kr.co.nurilife.ccs.vc.service.VcComplaintHistVO">
+
+			UPDATE TB_VC_COMPLAINT_HIST
+			SET COMPLAINER_NM = #{complainerNm},
+			   CLAIM_AMT = #{claimAmt},
+			   CHG_TYPE_CD = #{chgTypeCd},
+			   BEF_STAT_CD = #{befStatCd},
+			   AFT_STAT_CD = #{aftStatCd},
+			   BEF_VALUE_CN = #{befValueCn},
+			   AFT_VALUE_CN = #{aftValueCn},
+			   CHG_REASON_CN = #{chgReasonCn},
+			   CHG_USER_ID = #{chgUserId},
+			   CHG_DT = #{chgDt},
+			   CHG_IP = #{chgIp}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE COMPLAINT_NO = #{complaintNo}
+		   AND HIST_SEQ = #{histSeq}
+
+	</update>
+
+	<delete id="deleteVcComplaintHist" parameterType="kr.co.nurilife.ccs.vc.service.VcComplaintHistVO">
+
+			DELETE FROM TB_VC_COMPLAINT_HIST
+			WHERE COMPLAINT_NO = #{complaintNo}
+		   AND HIST_SEQ = #{histSeq}
+
+	</delete>
+
+	<select id="selectVcComplaintHist" parameterType="kr.co.nurilife.ccs.vc.service.VcComplaintHistVO" resultMap="vcComplaintHist">
+
+			SELECT
+				COMPLAINT_NO
+				, HIST_SEQ
+				, COMPLAINER_NM
+				, CLAIM_AMT
+				, CHG_TYPE_CD
+				, BEF_STAT_CD
+				, AFT_STAT_CD
+				, BEF_VALUE_CN
+				, AFT_VALUE_CN
+				, CHG_REASON_CN
+				, CHG_USER_ID
+				, CHG_DT
+				, CHG_IP
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_VC_COMPLAINT_HIST
+			WHERE COMPLAINT_NO = #{complaintNo}
+		   AND HIST_SEQ = #{histSeq}
+
+	</select>
+
+	<select id="selectVcComplaintHistList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.COMPLAINT_NO,
+						  A.HIST_SEQ,
+						  A.COMPLAINER_NM,
+						  A.CLAIM_AMT,
+						  A.CHG_TYPE_CD,
+						  A.BEF_STAT_CD,
+						  A.AFT_STAT_CD,
+						  A.BEF_VALUE_CN,
+						  A.AFT_VALUE_CN,
+						  A.CHG_REASON_CN,
+						  A.CHG_USER_ID,
+						  A.CHG_DT,
+						  A.CHG_IP,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_VC_COMPLAINT_HIST A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				COMPLAINT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				COMPLAINER_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY COMPLAINT_NO, HIST_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectVcComplaintHistListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_VC_COMPLAINT_HIST A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				COMPLAINT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				COMPLAINER_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

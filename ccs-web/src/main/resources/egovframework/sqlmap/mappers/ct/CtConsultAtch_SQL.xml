@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	상담이력 첨부 (TB_CT_CONSULT_ATCH) SQL Mapper
+	작성자 : 정수진
+-->
+<mapper namespace="ctConsultAtchDAO">
+
+	<resultMap id="ctConsultAtch" type="kr.co.nurilife.ccs.ct.service.CtConsultAtchVO">
+		<result property="consultNo" column="CONSULT_NO"/>
+		<result property="atchSeq" column="ATCH_SEQ"/>
+		<result property="custNm" column="CUST_NM"/>
+		<result property="consultDt" column="CONSULT_DT"/>
+		<result property="atchTypeCd" column="ATCH_TYPE_CD"/>
+		<result property="atchFileId" column="ATCH_FILE_ID"/>
+		<result property="orignlFileNm" column="ORIGNL_FILE_NM"/>
+		<result property="fileExtsn" column="FILE_EXTSN"/>
+		<result property="fileSize" column="FILE_SIZE"/>
+		<result property="uploadUserId" column="UPLOAD_USER_ID"/>
+		<result property="uploadDt" column="UPLOAD_DT"/>
+		<result property="delYn" column="DEL_YN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertCtConsultAtch" parameterType="kr.co.nurilife.ccs.ct.service.CtConsultAtchVO">
+
+			INSERT INTO TB_CT_CONSULT_ATCH
+				( CONSULT_NO
+				  , ATCH_SEQ
+				  , CUST_NM
+				  , CONSULT_DT
+				  , ATCH_TYPE_CD
+				  , ATCH_FILE_ID
+				  , ORIGNL_FILE_NM
+				  , FILE_EXTSN
+				  , FILE_SIZE
+				  , UPLOAD_USER_ID
+				  , UPLOAD_DT
+				  , DEL_YN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{consultNo}
+				  , #{atchSeq}
+				  , #{custNm}
+				  , #{consultDt}
+				  , #{atchTypeCd}
+				  , #{atchFileId}
+				  , #{orignlFileNm}
+				  , #{fileExtsn}
+				  , #{fileSize}
+				  , #{uploadUserId}
+				  , #{uploadDt}
+				  , #{delYn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateCtConsultAtch" parameterType="kr.co.nurilife.ccs.ct.service.CtConsultAtchVO">
+
+			UPDATE TB_CT_CONSULT_ATCH
+			SET CUST_NM = #{custNm},
+			   CONSULT_DT = #{consultDt},
+			   ATCH_TYPE_CD = #{atchTypeCd},
+			   ATCH_FILE_ID = #{atchFileId},
+			   ORIGNL_FILE_NM = #{orignlFileNm},
+			   FILE_EXTSN = #{fileExtsn},
+			   FILE_SIZE = #{fileSize},
+			   UPLOAD_USER_ID = #{uploadUserId},
+			   UPLOAD_DT = #{uploadDt},
+			   DEL_YN = #{delYn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE CONSULT_NO = #{consultNo}
+		   AND ATCH_SEQ = #{atchSeq}
+
+	</update>
+
+	<delete id="deleteCtConsultAtch" parameterType="kr.co.nurilife.ccs.ct.service.CtConsultAtchVO">
+
+			DELETE FROM TB_CT_CONSULT_ATCH
+			WHERE CONSULT_NO = #{consultNo}
+		   AND ATCH_SEQ = #{atchSeq}
+
+	</delete>
+
+	<select id="selectCtConsultAtch" parameterType="kr.co.nurilife.ccs.ct.service.CtConsultAtchVO" resultMap="ctConsultAtch">
+
+			SELECT
+				CONSULT_NO
+				, ATCH_SEQ
+				, CUST_NM
+				, CONSULT_DT
+				, ATCH_TYPE_CD
+				, ATCH_FILE_ID
+				, ORIGNL_FILE_NM
+				, FILE_EXTSN
+				, FILE_SIZE
+				, UPLOAD_USER_ID
+				, UPLOAD_DT
+				, DEL_YN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_CT_CONSULT_ATCH
+			WHERE CONSULT_NO = #{consultNo}
+		   AND ATCH_SEQ = #{atchSeq}
+
+	</select>
+
+	<select id="selectCtConsultAtchList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.CONSULT_NO,
+						  A.ATCH_SEQ,
+						  A.CUST_NM,
+						  A.CONSULT_DT,
+						  A.ATCH_TYPE_CD,
+						  A.ATCH_FILE_ID,
+						  A.ORIGNL_FILE_NM,
+						  A.FILE_EXTSN,
+						  A.FILE_SIZE,
+						  A.UPLOAD_USER_ID,
+						  A.UPLOAD_DT,
+						  A.DEL_YN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_CT_CONSULT_ATCH A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CONSULT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CUST_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY CONSULT_NO, ATCH_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectCtConsultAtchListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_CT_CONSULT_ATCH A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CONSULT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CUST_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

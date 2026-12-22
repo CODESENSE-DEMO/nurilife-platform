@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	ARS시나리오 (TB_CB_IVR_FLOW) SQL Mapper
+	작성자 : 최동욱
+-->
+<mapper namespace="cbIvrFlowDAO">
+
+	<resultMap id="cbIvrFlow" type="kr.co.nurilife.ccs.cb.service.CbIvrFlowVO">
+		<result property="ivrFlowNo" column="IVR_FLOW_NO"/>
+		<result property="ivrFlowNm" column="IVR_FLOW_NM"/>
+		<result property="versionNo" column="VERSION_NO"/>
+		<result property="applyStartDt" column="APPLY_START_DT"/>
+		<result property="applyEndDt" column="APPLY_END_DT"/>
+		<result property="nodeCnt" column="NODE_CNT"/>
+		<result property="timeoutSec" column="TIMEOUT_SEC"/>
+		<result property="maxRetryCnt" column="MAX_RETRY_CNT"/>
+		<result property="holidayYn" column="HOLIDAY_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertCbIvrFlow" parameterType="kr.co.nurilife.ccs.cb.service.CbIvrFlowVO">
+
+			INSERT INTO TB_CB_IVR_FLOW
+				( IVR_FLOW_NO
+				  , IVR_FLOW_NM
+				  , VERSION_NO
+				  , APPLY_START_DT
+				  , APPLY_END_DT
+				  , NODE_CNT
+				  , TIMEOUT_SEC
+				  , MAX_RETRY_CNT
+				  , HOLIDAY_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{ivrFlowNo}
+				  , #{ivrFlowNm}
+				  , #{versionNo}
+				  , #{applyStartDt}
+				  , #{applyEndDt}
+				  , #{nodeCnt}
+				  , #{timeoutSec}
+				  , #{maxRetryCnt}
+				  , #{holidayYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateCbIvrFlow" parameterType="kr.co.nurilife.ccs.cb.service.CbIvrFlowVO">
+
+			UPDATE TB_CB_IVR_FLOW
+			SET IVR_FLOW_NM = #{ivrFlowNm},
+			   VERSION_NO = #{versionNo},
+			   APPLY_START_DT = #{applyStartDt},
+			   APPLY_END_DT = #{applyEndDt},
+			   NODE_CNT = #{nodeCnt},
+			   TIMEOUT_SEC = #{timeoutSec},
+			   MAX_RETRY_CNT = #{maxRetryCnt},
+			   HOLIDAY_YN = #{holidayYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE IVR_FLOW_NO = #{ivrFlowNo}
+
+	</update>
+
+	<delete id="deleteCbIvrFlow" parameterType="kr.co.nurilife.ccs.cb.service.CbIvrFlowVO">
+
+			DELETE FROM TB_CB_IVR_FLOW
+			WHERE IVR_FLOW_NO = #{ivrFlowNo}
+
+	</delete>
+
+	<select id="selectCbIvrFlow" parameterType="kr.co.nurilife.ccs.cb.service.CbIvrFlowVO" resultMap="cbIvrFlow">
+
+			SELECT
+				IVR_FLOW_NO
+				, IVR_FLOW_NM
+				, VERSION_NO
+				, APPLY_START_DT
+				, APPLY_END_DT
+				, NODE_CNT
+				, TIMEOUT_SEC
+				, MAX_RETRY_CNT
+				, HOLIDAY_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_CB_IVR_FLOW
+			WHERE IVR_FLOW_NO = #{ivrFlowNo}
+
+	</select>
+
+	<select id="selectCbIvrFlowList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.IVR_FLOW_NO,
+						  A.IVR_FLOW_NM,
+						  A.VERSION_NO,
+						  A.APPLY_START_DT,
+						  A.APPLY_END_DT,
+						  A.NODE_CNT,
+						  A.TIMEOUT_SEC,
+						  A.MAX_RETRY_CNT,
+						  A.HOLIDAY_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_CB_IVR_FLOW A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				IVR_FLOW_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				IVR_FLOW_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY IVR_FLOW_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectCbIvrFlowListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_CB_IVR_FLOW A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				IVR_FLOW_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				IVR_FLOW_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 민원 처리 (TB_VC_COMPLAINT) SQL Mapper -->
+<mapper namespace="kr.co.nurilife.ccs.vc.service.impl.VcComplaintProcMapper">
+
+	<select id="selectForUpdate" parameterType="string" resultMap="vcComplaintDAO.vcComplaint">
+		SELECT * FROM TB_VC_COMPLAINT WHERE COMPLAINT_NO = #{complaintNo} FOR UPDATE
+	</select>
+
+	<update id="updateStatus" parameterType="map">
+		UPDATE TB_VC_COMPLAINT
+		SET STAT_CD = #{aftStatCd}
+		  , PROC_USER_ID = #{userId}
+		  , UPD_ID = #{userId}
+		  , UPD_DT = SYSDATE
+		WHERE COMPLAINT_NO = #{complaintNo}
+		  AND STAT_CD = #{befStatCd}
+	</update>
+
+	<select id="selectStatusSummary" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+		SELECT STAT_CD, COUNT(*) AS CNT, NVL(SUM(CLAIM_AMT), 0) AS AMT, MIN(RECEIVE_DT) AS MIN_DT, MAX(RECEIVE_DT) AS MAX_DT
+		FROM TB_VC_COMPLAINT
+		WHERE 1=1
+		<if test="searchStartDt != null and searchStartDt != ''">
+		  AND RECEIVE_DT &gt;= #{searchStartDt}
+		</if>
+		<if test="searchEndDt != null and searchEndDt != ''">
+		  AND RECEIVE_DT &lt;= #{searchEndDt}
+		</if>
+		GROUP BY STAT_CD
+		ORDER BY STAT_CD
+	</select>
+
+	<select id="selectOverdue" parameterType="map" resultMap="vcComplaintDAO.vcComplaint">
+		SELECT * FROM TB_VC_COMPLAINT
+		WHERE RECEIVE_DT &lt; #{limitDt}
+		  AND STAT_CD IN
+		<foreach collection="openStates" item="state" open="(" separator="," close=")">#{state}</foreach>
+		ORDER BY RECEIVE_DT, COMPLAINT_NO
+	</select>
+
+	<select id="selectForExport" parameterType="string" resultMap="vcComplaintDAO.vcComplaint">
+		SELECT * FROM TB_VC_COMPLAINT
+		WHERE RECEIVE_DT = #{stdDt}
+		  AND STAT_CD NOT IN ('99')
+		ORDER BY COMPLAINT_NO
+	</select>
+
+	<select id="selectNextHistSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(HIST_SEQ), 0) + 1 FROM TB_VC_COMPLAINT_HIST WHERE COMPLAINT_NO = #{complaintNo}
+	</select>
+
+	<select id="selectHistory" parameterType="string" resultType="egovMap">
+		SELECT HIST_SEQ, CHG_TYPE_CD, BEF_VALUE_CN, AFT_VALUE_CN, CHG_REASON_CN, CHG_USER_ID, CHG_DT
+		FROM TB_VC_COMPLAINT_HIST
+		WHERE COMPLAINT_NO = #{complaintNo}
+		ORDER BY HIST_SEQ DESC
+	</select>
+
+	<select id="selectNextAprvSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(APRV_SEQ), 0) + 1 FROM TB_VC_COMPLAINT_APRV WHERE COMPLAINT_NO = #{complaintNo}
+	</select>
+
+	<update id="updateApproval" parameterType="map">
+		UPDATE TB_VC_COMPLAINT_APRV
+		SET APRV_STAT_CD = #{aprvStatCd}
+		  , APRV_USER_ID = #{userId}
+		  , APRV_USER_NM = #{userNm}
+		  , APRV_DT = #{aprvDt}
+		  , APRV_OPINION_CN = #{opinionCn}
+		  , UPD_ID = #{userId}
+		  , UPD_DT = SYSDATE
+		WHERE COMPLAINT_NO = #{complaintNo}
+		  AND APRV_STAT_CD = '01'
+	</update>
+
+	<select id="selectPendingAprvCnt" parameterType="string" resultType="int">
+		SELECT COUNT(*) FROM TB_VC_COMPLAINT_APRV WHERE COMPLAINT_NO = #{complaintNo} AND APRV_STAT_CD = '01'
+	</select>
+
+	<select id="selectAprvRequester" parameterType="string" resultType="string">
+		SELECT MAX(REQ_USER_ID) FROM TB_VC_COMPLAINT_APRV WHERE COMPLAINT_NO = #{complaintNo} AND APRV_STAT_CD = '01'
+	</select>
+
+	<select id="selectDetailSum" parameterType="string" resultType="java.math.BigDecimal">
+		SELECT SUM(DTL_AMT) FROM TB_VC_COMPLAINT_DTL WHERE COMPLAINT_NO = #{complaintNo}
+	</select>
+
+	<select id="selectAtchCnt" parameterType="string" resultType="int">
+		SELECT COUNT(*) FROM TB_VC_COMPLAINT_ATCH WHERE COMPLAINT_NO = #{complaintNo} AND NVL(DEL_YN, 'N') = 'N'
+	</select>
+
+</mapper>

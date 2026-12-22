@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	아웃바운드콜 (TB_CB_OUT_CALL) SQL Mapper
+	작성자 : 강민호
+-->
+<mapper namespace="cbOutCallDAO">
+
+	<resultMap id="cbOutCall" type="kr.co.nurilife.ccs.cb.service.CbOutCallVO">
+		<result property="outCallNo" column="OUT_CALL_NO"/>
+		<result property="callDt" column="CALL_DT"/>
+		<result property="campNo" column="CAMP_NO"/>
+		<result property="custNo" column="CUST_NO"/>
+		<result property="custNm" column="CUST_NM"/>
+		<result property="telNo" column="TEL_NO"/>
+		<result property="tryCnt" column="TRY_CNT"/>
+		<result property="talkSec" column="TALK_SEC"/>
+		<result property="resultCd" column="RESULT_CD"/>
+		<result property="nextCallDt" column="NEXT_CALL_DT"/>
+		<result property="dncYn" column="DNC_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertCbOutCall" parameterType="kr.co.nurilife.ccs.cb.service.CbOutCallVO">
+
+			INSERT INTO TB_CB_OUT_CALL
+				( OUT_CALL_NO
+				  , CALL_DT
+				  , CAMP_NO
+				  , CUST_NO
+				  , CUST_NM
+				  , TEL_NO
+				  , TRY_CNT
+				  , TALK_SEC
+				  , RESULT_CD
+				  , NEXT_CALL_DT
+				  , DNC_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{outCallNo}
+				  , #{callDt}
+				  , #{campNo}
+				  , #{custNo}
+				  , #{custNm}
+				  , #{telNo}
+				  , #{tryCnt}
+				  , #{talkSec}
+				  , #{resultCd}
+				  , #{nextCallDt}
+				  , #{dncYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateCbOutCall" parameterType="kr.co.nurilife.ccs.cb.service.CbOutCallVO">
+
+			UPDATE TB_CB_OUT_CALL
+			SET CALL_DT = #{callDt},
+			   CAMP_NO = #{campNo},
+			   CUST_NO = #{custNo},
+			   CUST_NM = #{custNm},
+			   TEL_NO = #{telNo},
+			   TRY_CNT = #{tryCnt},
+			   TALK_SEC = #{talkSec},
+			   RESULT_CD = #{resultCd},
+			   NEXT_CALL_DT = #{nextCallDt},
+			   DNC_YN = #{dncYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE OUT_CALL_NO = #{outCallNo}
+
+	</update>
+
+	<delete id="deleteCbOutCall" parameterType="kr.co.nurilife.ccs.cb.service.CbOutCallVO">
+
+			DELETE FROM TB_CB_OUT_CALL
+			WHERE OUT_CALL_NO = #{outCallNo}
+
+	</delete>
+
+	<select id="selectCbOutCall" parameterType="kr.co.nurilife.ccs.cb.service.CbOutCallVO" resultMap="cbOutCall">
+
+			SELECT
+				OUT_CALL_NO
+				, CALL_DT
+				, CAMP_NO
+				, CUST_NO
+				, CUST_NM
+				, TEL_NO
+				, TRY_CNT
+				, TALK_SEC
+				, RESULT_CD
+				, NEXT_CALL_DT
+				, DNC_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_CB_OUT_CALL
+			WHERE OUT_CALL_NO = #{outCallNo}
+
+	</select>
+
+	<select id="selectCbOutCallList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.OUT_CALL_NO,
+						  A.CALL_DT,
+						  A.CAMP_NO,
+						  A.CUST_NO,
+						  A.CUST_NM,
+						  A.TEL_NO,
+						  A.TRY_CNT,
+						  A.TALK_SEC,
+						  A.RESULT_CD,
+						  A.NEXT_CALL_DT,
+						  A.DNC_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_CB_OUT_CALL A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				OUT_CALL_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CAMP_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY OUT_CALL_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectCbOutCallListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_CB_OUT_CALL A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				OUT_CALL_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CAMP_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

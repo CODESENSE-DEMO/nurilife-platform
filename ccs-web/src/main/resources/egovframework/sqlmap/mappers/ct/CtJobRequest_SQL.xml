@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	업무의뢰 (TB_CT_JOB_REQUEST) SQL Mapper
+	작성자 : 윤태식
+-->
+<mapper namespace="ctJobRequestDAO">
+
+	<resultMap id="ctJobRequest" type="kr.co.nurilife.ccs.ct.service.CtJobRequestVO">
+		<result property="jobReqNo" column="JOB_REQ_NO"/>
+		<result property="reqDt" column="REQ_DT"/>
+		<result property="reqDeptCd" column="REQ_DEPT_CD"/>
+		<result property="procDeptCd" column="PROC_DEPT_CD"/>
+		<result property="jobReqNm" column="JOB_REQ_NM"/>
+		<result property="jobTypeCd" column="JOB_TYPE_CD"/>
+		<result property="dueDt" column="DUE_DT"/>
+		<result property="finishDt" column="FINISH_DT"/>
+		<result property="urgentYn" column="URGENT_YN"/>
+		<result property="delayDays" column="DELAY_DAYS"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertCtJobRequest" parameterType="kr.co.nurilife.ccs.ct.service.CtJobRequestVO">
+
+			INSERT INTO TB_CT_JOB_REQUEST
+				( JOB_REQ_NO
+				  , REQ_DT
+				  , REQ_DEPT_CD
+				  , PROC_DEPT_CD
+				  , JOB_REQ_NM
+				  , JOB_TYPE_CD
+				  , DUE_DT
+				  , FINISH_DT
+				  , URGENT_YN
+				  , DELAY_DAYS
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{jobReqNo}
+				  , #{reqDt}
+				  , #{reqDeptCd}
+				  , #{procDeptCd}
+				  , #{jobReqNm}
+				  , #{jobTypeCd}
+				  , #{dueDt}
+				  , #{finishDt}
+				  , #{urgentYn}
+				  , #{delayDays}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateCtJobRequest" parameterType="kr.co.nurilife.ccs.ct.service.CtJobRequestVO">
+
+			UPDATE TB_CT_JOB_REQUEST
+			SET REQ_DT = #{reqDt},
+			   REQ_DEPT_CD = #{reqDeptCd},
+			   PROC_DEPT_CD = #{procDeptCd},
+			   JOB_REQ_NM = #{jobReqNm},
+			   JOB_TYPE_CD = #{jobTypeCd},
+			   DUE_DT = #{dueDt},
+			   FINISH_DT = #{finishDt},
+			   URGENT_YN = #{urgentYn},
+			   DELAY_DAYS = #{delayDays},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE JOB_REQ_NO = #{jobReqNo}
+
+	</update>
+
+	<delete id="deleteCtJobRequest" parameterType="kr.co.nurilife.ccs.ct.service.CtJobRequestVO">
+
+			DELETE FROM TB_CT_JOB_REQUEST
+			WHERE JOB_REQ_NO = #{jobReqNo}
+
+	</delete>
+
+	<select id="selectCtJobRequest" parameterType="kr.co.nurilife.ccs.ct.service.CtJobRequestVO" resultMap="ctJobRequest">
+
+			SELECT
+				JOB_REQ_NO
+				, REQ_DT
+				, REQ_DEPT_CD
+				, PROC_DEPT_CD
+				, JOB_REQ_NM
+				, JOB_TYPE_CD
+				, DUE_DT
+				, FINISH_DT
+				, URGENT_YN
+				, DELAY_DAYS
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_CT_JOB_REQUEST
+			WHERE JOB_REQ_NO = #{jobReqNo}
+
+	</select>
+
+	<select id="selectCtJobRequestList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.JOB_REQ_NO,
+						  A.REQ_DT,
+						  A.REQ_DEPT_CD,
+						  A.PROC_DEPT_CD,
+						  A.JOB_REQ_NM,
+						  A.JOB_TYPE_CD,
+						  A.DUE_DT,
+						  A.FINISH_DT,
+						  A.URGENT_YN,
+						  A.DELAY_DAYS,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_CT_JOB_REQUEST A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				JOB_REQ_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				REQ_DEPT_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY JOB_REQ_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectCtJobRequestListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_CT_JOB_REQUEST A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				JOB_REQ_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				REQ_DEPT_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	녹취 (TB_QA_RECORDING) SQL Mapper
+	작성자 : 장혜린
+-->
+<mapper namespace="qaRecordingDAO">
+
+	<resultMap id="qaRecording" type="kr.co.nurilife.ccs.qa.service.QaRecordingVO">
+		<result property="recordNo" column="RECORD_NO"/>
+		<result property="callNo" column="CALL_NO"/>
+		<result property="recordDt" column="RECORD_DT"/>
+		<result property="agentNm" column="AGENT_NM"/>
+		<result property="filePathNm" column="FILE_PATH_NM"/>
+		<result property="playSec" column="PLAY_SEC"/>
+		<result property="fileSize" column="FILE_SIZE"/>
+		<result property="retentionDt" column="RETENTION_DT"/>
+		<result property="encryptYn" column="ENCRYPT_YN"/>
+		<result property="sttYn" column="STT_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertQaRecording" parameterType="kr.co.nurilife.ccs.qa.service.QaRecordingVO">
+
+			INSERT INTO TB_QA_RECORDING
+				( RECORD_NO
+				  , CALL_NO
+				  , RECORD_DT
+				  , AGENT_NM
+				  , FILE_PATH_NM
+				  , PLAY_SEC
+				  , FILE_SIZE
+				  , RETENTION_DT
+				  , ENCRYPT_YN
+				  , STT_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{recordNo}
+				  , #{callNo}
+				  , #{recordDt}
+				  , #{agentNm}
+				  , #{filePathNm}
+				  , #{playSec}
+				  , #{fileSize}
+				  , #{retentionDt}
+				  , #{encryptYn}
+				  , #{sttYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateQaRecording" parameterType="kr.co.nurilife.ccs.qa.service.QaRecordingVO">
+
+			UPDATE TB_QA_RECORDING
+			SET CALL_NO = #{callNo},
+			   RECORD_DT = #{recordDt},
+			   AGENT_NM = #{agentNm},
+			   FILE_PATH_NM = #{filePathNm},
+			   PLAY_SEC = #{playSec},
+			   FILE_SIZE = #{fileSize},
+			   RETENTION_DT = #{retentionDt},
+			   ENCRYPT_YN = #{encryptYn},
+			   STT_YN = #{sttYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE RECORD_NO = #{recordNo}
+
+	</update>
+
+	<delete id="deleteQaRecording" parameterType="kr.co.nurilife.ccs.qa.service.QaRecordingVO">
+
+			DELETE FROM TB_QA_RECORDING
+			WHERE RECORD_NO = #{recordNo}
+
+	</delete>
+
+	<select id="selectQaRecording" parameterType="kr.co.nurilife.ccs.qa.service.QaRecordingVO" resultMap="qaRecording">
+
+			SELECT
+				RECORD_NO
+				, CALL_NO
+				, RECORD_DT
+				, AGENT_NM
+				, FILE_PATH_NM
+				, PLAY_SEC
+				, FILE_SIZE
+				, RETENTION_DT
+				, ENCRYPT_YN
+				, STT_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_QA_RECORDING
+			WHERE RECORD_NO = #{recordNo}
+
+	</select>
+
+	<select id="selectQaRecordingList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.RECORD_NO,
+						  A.CALL_NO,
+						  A.RECORD_DT,
+						  A.AGENT_NM,
+						  A.FILE_PATH_NM,
+						  A.PLAY_SEC,
+						  A.FILE_SIZE,
+						  A.RETENTION_DT,
+						  A.ENCRYPT_YN,
+						  A.STT_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_QA_RECORDING A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				RECORD_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CALL_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY RECORD_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectQaRecordingListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_QA_RECORDING A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				RECORD_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CALL_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

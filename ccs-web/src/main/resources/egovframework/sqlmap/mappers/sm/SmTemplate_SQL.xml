@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	메시지템플릿 (TB_SM_TEMPLATE) SQL Mapper
+	작성자 : 강민호
+-->
+<mapper namespace="smTemplateDAO">
+
+	<resultMap id="smTemplate" type="kr.co.nurilife.ccs.sm.service.SmTemplateVO">
+		<result property="templateNo" column="TEMPLATE_NO"/>
+		<result property="templateNm" column="TEMPLATE_NM"/>
+		<result property="channelCd" column="CHANNEL_CD"/>
+		<result property="templateCn" column="TEMPLATE_CN"/>
+		<result property="varCnt" column="VAR_CNT"/>
+		<result property="applyDt" column="APPLY_DT"/>
+		<result property="kakaoKey" column="KAKAO_KEY"/>
+		<result property="replaceYn" column="REPLACE_YN"/>
+		<result property="maxByte" column="MAX_BYTE"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertSmTemplate" parameterType="kr.co.nurilife.ccs.sm.service.SmTemplateVO">
+
+			INSERT INTO TB_SM_TEMPLATE
+				( TEMPLATE_NO
+				  , TEMPLATE_NM
+				  , CHANNEL_CD
+				  , TEMPLATE_CN
+				  , VAR_CNT
+				  , APPLY_DT
+				  , KAKAO_KEY
+				  , REPLACE_YN
+				  , MAX_BYTE
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{templateNo}
+				  , #{templateNm}
+				  , #{channelCd}
+				  , #{templateCn}
+				  , #{varCnt}
+				  , #{applyDt}
+				  , #{kakaoKey}
+				  , #{replaceYn}
+				  , #{maxByte}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateSmTemplate" parameterType="kr.co.nurilife.ccs.sm.service.SmTemplateVO">
+
+			UPDATE TB_SM_TEMPLATE
+			SET TEMPLATE_NM = #{templateNm},
+			   CHANNEL_CD = #{channelCd},
+			   TEMPLATE_CN = #{templateCn},
+			   VAR_CNT = #{varCnt},
+			   APPLY_DT = #{applyDt},
+			   KAKAO_KEY = #{kakaoKey},
+			   REPLACE_YN = #{replaceYn},
+			   MAX_BYTE = #{maxByte},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE TEMPLATE_NO = #{templateNo}
+
+	</update>
+
+	<delete id="deleteSmTemplate" parameterType="kr.co.nurilife.ccs.sm.service.SmTemplateVO">
+
+			DELETE FROM TB_SM_TEMPLATE
+			WHERE TEMPLATE_NO = #{templateNo}
+
+	</delete>
+
+	<select id="selectSmTemplate" parameterType="kr.co.nurilife.ccs.sm.service.SmTemplateVO" resultMap="smTemplate">
+
+			SELECT
+				TEMPLATE_NO
+				, TEMPLATE_NM
+				, CHANNEL_CD
+				, TEMPLATE_CN
+				, VAR_CNT
+				, APPLY_DT
+				, KAKAO_KEY
+				, REPLACE_YN
+				, MAX_BYTE
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_SM_TEMPLATE
+			WHERE TEMPLATE_NO = #{templateNo}
+
+	</select>
+
+	<select id="selectSmTemplateList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.TEMPLATE_NO,
+						  A.TEMPLATE_NM,
+						  A.CHANNEL_CD,
+						  A.TEMPLATE_CN,
+						  A.VAR_CNT,
+						  A.APPLY_DT,
+						  A.KAKAO_KEY,
+						  A.REPLACE_YN,
+						  A.MAX_BYTE,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_SM_TEMPLATE A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				TEMPLATE_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				TEMPLATE_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY TEMPLATE_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectSmTemplateListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_SM_TEMPLATE A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				TEMPLATE_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				TEMPLATE_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

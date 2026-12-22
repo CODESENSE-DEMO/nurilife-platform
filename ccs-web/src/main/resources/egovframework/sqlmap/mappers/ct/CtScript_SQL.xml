@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	상담스크립트 (TB_CT_SCRIPT) SQL Mapper
+	작성자 : 신미경
+-->
+<mapper namespace="ctScriptDAO">
+
+	<resultMap id="ctScript" type="kr.co.nurilife.ccs.ct.service.CtScriptVO">
+		<result property="scriptNo" column="SCRIPT_NO"/>
+		<result property="scriptNm" column="SCRIPT_NM"/>
+		<result property="categoryCd" column="CATEGORY_CD"/>
+		<result property="scriptCn" column="SCRIPT_CN"/>
+		<result property="applyStartDt" column="APPLY_START_DT"/>
+		<result property="applyEndDt" column="APPLY_END_DT"/>
+		<result property="useCnt" column="USE_CNT"/>
+		<result property="versionNo" column="VERSION_NO"/>
+		<result property="mandatoryYn" column="MANDATORY_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertCtScript" parameterType="kr.co.nurilife.ccs.ct.service.CtScriptVO">
+
+			INSERT INTO TB_CT_SCRIPT
+				( SCRIPT_NO
+				  , SCRIPT_NM
+				  , CATEGORY_CD
+				  , SCRIPT_CN
+				  , APPLY_START_DT
+				  , APPLY_END_DT
+				  , USE_CNT
+				  , VERSION_NO
+				  , MANDATORY_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{scriptNo}
+				  , #{scriptNm}
+				  , #{categoryCd}
+				  , #{scriptCn}
+				  , #{applyStartDt}
+				  , #{applyEndDt}
+				  , #{useCnt}
+				  , #{versionNo}
+				  , #{mandatoryYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateCtScript" parameterType="kr.co.nurilife.ccs.ct.service.CtScriptVO">
+
+			UPDATE TB_CT_SCRIPT
+			SET SCRIPT_NM = #{scriptNm},
+			   CATEGORY_CD = #{categoryCd},
+			   SCRIPT_CN = #{scriptCn},
+			   APPLY_START_DT = #{applyStartDt},
+			   APPLY_END_DT = #{applyEndDt},
+			   USE_CNT = #{useCnt},
+			   VERSION_NO = #{versionNo},
+			   MANDATORY_YN = #{mandatoryYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE SCRIPT_NO = #{scriptNo}
+
+	</update>
+
+	<delete id="deleteCtScript" parameterType="kr.co.nurilife.ccs.ct.service.CtScriptVO">
+
+			DELETE FROM TB_CT_SCRIPT
+			WHERE SCRIPT_NO = #{scriptNo}
+
+	</delete>
+
+	<select id="selectCtScript" parameterType="kr.co.nurilife.ccs.ct.service.CtScriptVO" resultMap="ctScript">
+
+			SELECT
+				SCRIPT_NO
+				, SCRIPT_NM
+				, CATEGORY_CD
+				, SCRIPT_CN
+				, APPLY_START_DT
+				, APPLY_END_DT
+				, USE_CNT
+				, VERSION_NO
+				, MANDATORY_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_CT_SCRIPT
+			WHERE SCRIPT_NO = #{scriptNo}
+
+	</select>
+
+	<select id="selectCtScriptList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.SCRIPT_NO,
+						  A.SCRIPT_NM,
+						  A.CATEGORY_CD,
+						  A.SCRIPT_CN,
+						  A.APPLY_START_DT,
+						  A.APPLY_END_DT,
+						  A.USE_CNT,
+						  A.VERSION_NO,
+						  A.MANDATORY_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_CT_SCRIPT A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				SCRIPT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				SCRIPT_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY SCRIPT_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectCtScriptListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_CT_SCRIPT A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				SCRIPT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				SCRIPT_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

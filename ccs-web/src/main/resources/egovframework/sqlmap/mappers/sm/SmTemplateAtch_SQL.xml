@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	메시지템플릿 첨부 (TB_SM_TEMPLATE_ATCH) SQL Mapper
+	작성자 : 신미경
+-->
+<mapper namespace="smTemplateAtchDAO">
+
+	<resultMap id="smTemplateAtch" type="kr.co.nurilife.ccs.sm.service.SmTemplateAtchVO">
+		<result property="templateNo" column="TEMPLATE_NO"/>
+		<result property="atchSeq" column="ATCH_SEQ"/>
+		<result property="templateNm" column="TEMPLATE_NM"/>
+		<result property="applyDt" column="APPLY_DT"/>
+		<result property="atchTypeCd" column="ATCH_TYPE_CD"/>
+		<result property="atchFileId" column="ATCH_FILE_ID"/>
+		<result property="orignlFileNm" column="ORIGNL_FILE_NM"/>
+		<result property="fileExtsn" column="FILE_EXTSN"/>
+		<result property="fileSize" column="FILE_SIZE"/>
+		<result property="uploadUserId" column="UPLOAD_USER_ID"/>
+		<result property="uploadDt" column="UPLOAD_DT"/>
+		<result property="delYn" column="DEL_YN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertSmTemplateAtch" parameterType="kr.co.nurilife.ccs.sm.service.SmTemplateAtchVO">
+
+			INSERT INTO TB_SM_TEMPLATE_ATCH
+				( TEMPLATE_NO
+				  , ATCH_SEQ
+				  , TEMPLATE_NM
+				  , APPLY_DT
+				  , ATCH_TYPE_CD
+				  , ATCH_FILE_ID
+				  , ORIGNL_FILE_NM
+				  , FILE_EXTSN
+				  , FILE_SIZE
+				  , UPLOAD_USER_ID
+				  , UPLOAD_DT
+				  , DEL_YN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{templateNo}
+				  , #{atchSeq}
+				  , #{templateNm}
+				  , #{applyDt}
+				  , #{atchTypeCd}
+				  , #{atchFileId}
+				  , #{orignlFileNm}
+				  , #{fileExtsn}
+				  , #{fileSize}
+				  , #{uploadUserId}
+				  , #{uploadDt}
+				  , #{delYn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateSmTemplateAtch" parameterType="kr.co.nurilife.ccs.sm.service.SmTemplateAtchVO">
+
+			UPDATE TB_SM_TEMPLATE_ATCH
+			SET TEMPLATE_NM = #{templateNm},
+			   APPLY_DT = #{applyDt},
+			   ATCH_TYPE_CD = #{atchTypeCd},
+			   ATCH_FILE_ID = #{atchFileId},
+			   ORIGNL_FILE_NM = #{orignlFileNm},
+			   FILE_EXTSN = #{fileExtsn},
+			   FILE_SIZE = #{fileSize},
+			   UPLOAD_USER_ID = #{uploadUserId},
+			   UPLOAD_DT = #{uploadDt},
+			   DEL_YN = #{delYn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE TEMPLATE_NO = #{templateNo}
+		   AND ATCH_SEQ = #{atchSeq}
+
+	</update>
+
+	<delete id="deleteSmTemplateAtch" parameterType="kr.co.nurilife.ccs.sm.service.SmTemplateAtchVO">
+
+			DELETE FROM TB_SM_TEMPLATE_ATCH
+			WHERE TEMPLATE_NO = #{templateNo}
+		   AND ATCH_SEQ = #{atchSeq}
+
+	</delete>
+
+	<select id="selectSmTemplateAtch" parameterType="kr.co.nurilife.ccs.sm.service.SmTemplateAtchVO" resultMap="smTemplateAtch">
+
+			SELECT
+				TEMPLATE_NO
+				, ATCH_SEQ
+				, TEMPLATE_NM
+				, APPLY_DT
+				, ATCH_TYPE_CD
+				, ATCH_FILE_ID
+				, ORIGNL_FILE_NM
+				, FILE_EXTSN
+				, FILE_SIZE
+				, UPLOAD_USER_ID
+				, UPLOAD_DT
+				, DEL_YN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_SM_TEMPLATE_ATCH
+			WHERE TEMPLATE_NO = #{templateNo}
+		   AND ATCH_SEQ = #{atchSeq}
+
+	</select>
+
+	<select id="selectSmTemplateAtchList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.TEMPLATE_NO,
+						  A.ATCH_SEQ,
+						  A.TEMPLATE_NM,
+						  A.APPLY_DT,
+						  A.ATCH_TYPE_CD,
+						  A.ATCH_FILE_ID,
+						  A.ORIGNL_FILE_NM,
+						  A.FILE_EXTSN,
+						  A.FILE_SIZE,
+						  A.UPLOAD_USER_ID,
+						  A.UPLOAD_DT,
+						  A.DEL_YN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_SM_TEMPLATE_ATCH A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				TEMPLATE_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				TEMPLATE_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY TEMPLATE_NO, ATCH_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectSmTemplateAtchListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_SM_TEMPLATE_ATCH A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				TEMPLATE_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				TEMPLATE_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

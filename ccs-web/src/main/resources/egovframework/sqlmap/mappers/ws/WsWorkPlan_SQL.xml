@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	근무계획 (TB_WS_WORK_PLAN) SQL Mapper
+	작성자 : 강민호
+-->
+<mapper namespace="wsWorkPlanDAO">
+
+	<resultMap id="wsWorkPlan" type="kr.co.nurilife.ccs.ws.service.WsWorkPlanVO">
+		<result property="workPlanNo" column="WORK_PLAN_NO"/>
+		<result property="workDt" column="WORK_DT"/>
+		<result property="agentId" column="AGENT_ID"/>
+		<result property="agentNm" column="AGENT_NM"/>
+		<result property="teamCd" column="TEAM_CD"/>
+		<result property="shiftCd" column="SHIFT_CD"/>
+		<result property="startTm" column="START_TM"/>
+		<result property="endTm" column="END_TM"/>
+		<result property="breakMi" column="BREAK_MI"/>
+		<result property="overtimeYn" column="OVERTIME_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertWsWorkPlan" parameterType="kr.co.nurilife.ccs.ws.service.WsWorkPlanVO">
+
+			INSERT INTO TB_WS_WORK_PLAN
+				( WORK_PLAN_NO
+				  , WORK_DT
+				  , AGENT_ID
+				  , AGENT_NM
+				  , TEAM_CD
+				  , SHIFT_CD
+				  , START_TM
+				  , END_TM
+				  , BREAK_MI
+				  , OVERTIME_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{workPlanNo}
+				  , #{workDt}
+				  , #{agentId}
+				  , #{agentNm}
+				  , #{teamCd}
+				  , #{shiftCd}
+				  , #{startTm}
+				  , #{endTm}
+				  , #{breakMi}
+				  , #{overtimeYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateWsWorkPlan" parameterType="kr.co.nurilife.ccs.ws.service.WsWorkPlanVO">
+
+			UPDATE TB_WS_WORK_PLAN
+			SET WORK_DT = #{workDt},
+			   AGENT_ID = #{agentId},
+			   AGENT_NM = #{agentNm},
+			   TEAM_CD = #{teamCd},
+			   SHIFT_CD = #{shiftCd},
+			   START_TM = #{startTm},
+			   END_TM = #{endTm},
+			   BREAK_MI = #{breakMi},
+			   OVERTIME_YN = #{overtimeYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE WORK_PLAN_NO = #{workPlanNo}
+
+	</update>
+
+	<delete id="deleteWsWorkPlan" parameterType="kr.co.nurilife.ccs.ws.service.WsWorkPlanVO">
+
+			DELETE FROM TB_WS_WORK_PLAN
+			WHERE WORK_PLAN_NO = #{workPlanNo}
+
+	</delete>
+
+	<select id="selectWsWorkPlan" parameterType="kr.co.nurilife.ccs.ws.service.WsWorkPlanVO" resultMap="wsWorkPlan">
+
+			SELECT
+				WORK_PLAN_NO
+				, WORK_DT
+				, AGENT_ID
+				, AGENT_NM
+				, TEAM_CD
+				, SHIFT_CD
+				, START_TM
+				, END_TM
+				, BREAK_MI
+				, OVERTIME_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_WS_WORK_PLAN
+			WHERE WORK_PLAN_NO = #{workPlanNo}
+
+	</select>
+
+	<select id="selectWsWorkPlanList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.WORK_PLAN_NO,
+						  A.WORK_DT,
+						  A.AGENT_ID,
+						  A.AGENT_NM,
+						  A.TEAM_CD,
+						  A.SHIFT_CD,
+						  A.START_TM,
+						  A.END_TM,
+						  A.BREAK_MI,
+						  A.OVERTIME_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_WS_WORK_PLAN A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				WORK_PLAN_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				AGENT_ID LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY WORK_PLAN_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectWsWorkPlanListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_WS_WORK_PLAN A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				WORK_PLAN_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				AGENT_ID LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

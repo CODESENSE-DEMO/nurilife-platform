@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	우편발송 (TB_SM_DM) SQL Mapper
+	작성자 : 정수진
+-->
+<mapper namespace="smDmDAO">
+
+	<resultMap id="smDm" type="kr.co.nurilife.ccs.sm.service.SmDmVO">
+		<result property="dmNo" column="DM_NO"/>
+		<result property="sendDt" column="SEND_DT"/>
+		<result property="dmTypeCd" column="DM_TYPE_CD"/>
+		<result property="recvNm" column="RECV_NM"/>
+		<result property="zip" column="ZIP"/>
+		<result property="addr" column="ADDR"/>
+		<result property="registerNo" column="REGISTER_NO"/>
+		<result property="postageAmt" column="POSTAGE_AMT"/>
+		<result property="returnYn" column="RETURN_YN"/>
+		<result property="returnDt" column="RETURN_DT"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertSmDm" parameterType="kr.co.nurilife.ccs.sm.service.SmDmVO">
+
+			INSERT INTO TB_SM_DM
+				( DM_NO
+				  , SEND_DT
+				  , DM_TYPE_CD
+				  , RECV_NM
+				  , ZIP
+				  , ADDR
+				  , REGISTER_NO
+				  , POSTAGE_AMT
+				  , RETURN_YN
+				  , RETURN_DT
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{dmNo}
+				  , #{sendDt}
+				  , #{dmTypeCd}
+				  , #{recvNm}
+				  , #{zip}
+				  , #{addr}
+				  , #{registerNo}
+				  , #{postageAmt}
+				  , #{returnYn}
+				  , #{returnDt}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateSmDm" parameterType="kr.co.nurilife.ccs.sm.service.SmDmVO">
+
+			UPDATE TB_SM_DM
+			SET SEND_DT = #{sendDt},
+			   DM_TYPE_CD = #{dmTypeCd},
+			   RECV_NM = #{recvNm},
+			   ZIP = #{zip},
+			   ADDR = #{addr},
+			   REGISTER_NO = #{registerNo},
+			   POSTAGE_AMT = #{postageAmt},
+			   RETURN_YN = #{returnYn},
+			   RETURN_DT = #{returnDt},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE DM_NO = #{dmNo}
+
+	</update>
+
+	<delete id="deleteSmDm" parameterType="kr.co.nurilife.ccs.sm.service.SmDmVO">
+
+			DELETE FROM TB_SM_DM
+			WHERE DM_NO = #{dmNo}
+
+	</delete>
+
+	<select id="selectSmDm" parameterType="kr.co.nurilife.ccs.sm.service.SmDmVO" resultMap="smDm">
+
+			SELECT
+				DM_NO
+				, SEND_DT
+				, DM_TYPE_CD
+				, RECV_NM
+				, ZIP
+				, ADDR
+				, REGISTER_NO
+				, POSTAGE_AMT
+				, RETURN_YN
+				, RETURN_DT
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_SM_DM
+			WHERE DM_NO = #{dmNo}
+
+	</select>
+
+	<select id="selectSmDmList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.DM_NO,
+						  A.SEND_DT,
+						  A.DM_TYPE_CD,
+						  A.RECV_NM,
+						  A.ZIP,
+						  A.ADDR,
+						  A.REGISTER_NO,
+						  A.POSTAGE_AMT,
+						  A.RETURN_YN,
+						  A.RETURN_DT,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_SM_DM A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				DM_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				RECV_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY DM_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectSmDmListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_SM_DM A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				DM_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				RECV_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

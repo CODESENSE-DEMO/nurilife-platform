@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	상담이력 상세 (TB_CT_CONSULT_DTL) SQL Mapper
+	작성자 : 서준호
+-->
+<mapper namespace="ctConsultDtlDAO">
+
+	<resultMap id="ctConsultDtl" type="kr.co.nurilife.ccs.ct.service.CtConsultDtlVO">
+		<result property="consultNo" column="CONSULT_NO"/>
+		<result property="dtlSeq" column="DTL_SEQ"/>
+		<result property="custNm" column="CUST_NM"/>
+		<result property="consultDt" column="CONSULT_DT"/>
+		<result property="itemCd" column="ITEM_CD"/>
+		<result property="itemNm" column="ITEM_NM"/>
+		<result property="itemTypeCd" column="ITEM_TYPE_CD"/>
+		<result property="itemQty" column="ITEM_QTY"/>
+		<result property="unitAmt" column="UNIT_AMT"/>
+		<result property="dtlAmt" column="DTL_AMT"/>
+		<result property="mgmtNo" column="MGMT_NO"/>
+		<result property="sortOrdr" column="SORT_ORDR"/>
+		<result property="dtlRmkCn" column="DTL_RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertCtConsultDtl" parameterType="kr.co.nurilife.ccs.ct.service.CtConsultDtlVO">
+
+			INSERT INTO TB_CT_CONSULT_DTL
+				( CONSULT_NO
+				  , DTL_SEQ
+				  , CUST_NM
+				  , CONSULT_DT
+				  , ITEM_CD
+				  , ITEM_NM
+				  , ITEM_TYPE_CD
+				  , ITEM_QTY
+				  , UNIT_AMT
+				  , DTL_AMT
+				  , MGMT_NO
+				  , SORT_ORDR
+				  , DTL_RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{consultNo}
+				  , #{dtlSeq}
+				  , #{custNm}
+				  , #{consultDt}
+				  , #{itemCd}
+				  , #{itemNm}
+				  , #{itemTypeCd}
+				  , #{itemQty}
+				  , #{unitAmt}
+				  , #{dtlAmt}
+				  , #{mgmtNo}
+				  , #{sortOrdr}
+				  , #{dtlRmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateCtConsultDtl" parameterType="kr.co.nurilife.ccs.ct.service.CtConsultDtlVO">
+
+			UPDATE TB_CT_CONSULT_DTL
+			SET CUST_NM = #{custNm},
+			   CONSULT_DT = #{consultDt},
+			   ITEM_CD = #{itemCd},
+			   ITEM_NM = #{itemNm},
+			   ITEM_TYPE_CD = #{itemTypeCd},
+			   ITEM_QTY = #{itemQty},
+			   UNIT_AMT = #{unitAmt},
+			   DTL_AMT = #{dtlAmt},
+			   MGMT_NO = #{mgmtNo},
+			   SORT_ORDR = #{sortOrdr},
+			   DTL_RMK_CN = #{dtlRmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE CONSULT_NO = #{consultNo}
+		   AND DTL_SEQ = #{dtlSeq}
+
+	</update>
+
+	<delete id="deleteCtConsultDtl" parameterType="kr.co.nurilife.ccs.ct.service.CtConsultDtlVO">
+
+			DELETE FROM TB_CT_CONSULT_DTL
+			WHERE CONSULT_NO = #{consultNo}
+		   AND DTL_SEQ = #{dtlSeq}
+
+	</delete>
+
+	<select id="selectCtConsultDtl" parameterType="kr.co.nurilife.ccs.ct.service.CtConsultDtlVO" resultMap="ctConsultDtl">
+
+			SELECT
+				CONSULT_NO
+				, DTL_SEQ
+				, CUST_NM
+				, CONSULT_DT
+				, ITEM_CD
+				, ITEM_NM
+				, ITEM_TYPE_CD
+				, ITEM_QTY
+				, UNIT_AMT
+				, DTL_AMT
+				, MGMT_NO
+				, SORT_ORDR
+				, DTL_RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_CT_CONSULT_DTL
+			WHERE CONSULT_NO = #{consultNo}
+		   AND DTL_SEQ = #{dtlSeq}
+
+	</select>
+
+	<select id="selectCtConsultDtlList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.CONSULT_NO,
+						  A.DTL_SEQ,
+						  A.CUST_NM,
+						  A.CONSULT_DT,
+						  A.ITEM_CD,
+						  A.ITEM_NM,
+						  A.ITEM_TYPE_CD,
+						  A.ITEM_QTY,
+						  A.UNIT_AMT,
+						  A.DTL_AMT,
+						  A.MGMT_NO,
+						  A.SORT_ORDR,
+						  A.DTL_RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_CT_CONSULT_DTL A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CONSULT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CUST_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY CONSULT_NO, DTL_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectCtConsultDtlListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_CT_CONSULT_DTL A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CONSULT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CUST_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

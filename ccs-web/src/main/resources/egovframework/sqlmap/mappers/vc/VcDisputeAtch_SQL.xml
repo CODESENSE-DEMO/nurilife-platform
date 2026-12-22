@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	분쟁조정 첨부 (TB_VC_DISPUTE_ATCH) SQL Mapper
+	작성자 : 윤태식
+-->
+<mapper namespace="vcDisputeAtchDAO">
+
+	<resultMap id="vcDisputeAtch" type="kr.co.nurilife.ccs.vc.service.VcDisputeAtchVO">
+		<result property="disputeNo" column="DISPUTE_NO"/>
+		<result property="atchSeq" column="ATCH_SEQ"/>
+		<result property="applicantNm" column="APPLICANT_NM"/>
+		<result property="claimAmt" column="CLAIM_AMT"/>
+		<result property="atchTypeCd" column="ATCH_TYPE_CD"/>
+		<result property="atchFileId" column="ATCH_FILE_ID"/>
+		<result property="orignlFileNm" column="ORIGNL_FILE_NM"/>
+		<result property="fileExtsn" column="FILE_EXTSN"/>
+		<result property="fileSize" column="FILE_SIZE"/>
+		<result property="uploadUserId" column="UPLOAD_USER_ID"/>
+		<result property="uploadDt" column="UPLOAD_DT"/>
+		<result property="delYn" column="DEL_YN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertVcDisputeAtch" parameterType="kr.co.nurilife.ccs.vc.service.VcDisputeAtchVO">
+
+			INSERT INTO TB_VC_DISPUTE_ATCH
+				( DISPUTE_NO
+				  , ATCH_SEQ
+				  , APPLICANT_NM
+				  , CLAIM_AMT
+				  , ATCH_TYPE_CD
+				  , ATCH_FILE_ID
+				  , ORIGNL_FILE_NM
+				  , FILE_EXTSN
+				  , FILE_SIZE
+				  , UPLOAD_USER_ID
+				  , UPLOAD_DT
+				  , DEL_YN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{disputeNo}
+				  , #{atchSeq}
+				  , #{applicantNm}
+				  , #{claimAmt}
+				  , #{atchTypeCd}
+				  , #{atchFileId}
+				  , #{orignlFileNm}
+				  , #{fileExtsn}
+				  , #{fileSize}
+				  , #{uploadUserId}
+				  , #{uploadDt}
+				  , #{delYn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateVcDisputeAtch" parameterType="kr.co.nurilife.ccs.vc.service.VcDisputeAtchVO">
+
+			UPDATE TB_VC_DISPUTE_ATCH
+			SET APPLICANT_NM = #{applicantNm},
+			   CLAIM_AMT = #{claimAmt},
+			   ATCH_TYPE_CD = #{atchTypeCd},
+			   ATCH_FILE_ID = #{atchFileId},
+			   ORIGNL_FILE_NM = #{orignlFileNm},
+			   FILE_EXTSN = #{fileExtsn},
+			   FILE_SIZE = #{fileSize},
+			   UPLOAD_USER_ID = #{uploadUserId},
+			   UPLOAD_DT = #{uploadDt},
+			   DEL_YN = #{delYn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE DISPUTE_NO = #{disputeNo}
+		   AND ATCH_SEQ = #{atchSeq}
+
+	</update>
+
+	<delete id="deleteVcDisputeAtch" parameterType="kr.co.nurilife.ccs.vc.service.VcDisputeAtchVO">
+
+			DELETE FROM TB_VC_DISPUTE_ATCH
+			WHERE DISPUTE_NO = #{disputeNo}
+		   AND ATCH_SEQ = #{atchSeq}
+
+	</delete>
+
+	<select id="selectVcDisputeAtch" parameterType="kr.co.nurilife.ccs.vc.service.VcDisputeAtchVO" resultMap="vcDisputeAtch">
+
+			SELECT
+				DISPUTE_NO
+				, ATCH_SEQ
+				, APPLICANT_NM
+				, CLAIM_AMT
+				, ATCH_TYPE_CD
+				, ATCH_FILE_ID
+				, ORIGNL_FILE_NM
+				, FILE_EXTSN
+				, FILE_SIZE
+				, UPLOAD_USER_ID
+				, UPLOAD_DT
+				, DEL_YN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_VC_DISPUTE_ATCH
+			WHERE DISPUTE_NO = #{disputeNo}
+		   AND ATCH_SEQ = #{atchSeq}
+
+	</select>
+
+	<select id="selectVcDisputeAtchList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.DISPUTE_NO,
+						  A.ATCH_SEQ,
+						  A.APPLICANT_NM,
+						  A.CLAIM_AMT,
+						  A.ATCH_TYPE_CD,
+						  A.ATCH_FILE_ID,
+						  A.ORIGNL_FILE_NM,
+						  A.FILE_EXTSN,
+						  A.FILE_SIZE,
+						  A.UPLOAD_USER_ID,
+						  A.UPLOAD_DT,
+						  A.DEL_YN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_VC_DISPUTE_ATCH A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				DISPUTE_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				APPLICANT_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY DISPUTE_NO, ATCH_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectVcDisputeAtchListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_VC_DISPUTE_ATCH A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				DISPUTE_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				APPLICANT_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

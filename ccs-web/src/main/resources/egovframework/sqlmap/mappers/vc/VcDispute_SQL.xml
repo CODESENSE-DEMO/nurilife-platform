@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	분쟁조정 (TB_VC_DISPUTE) SQL Mapper
+	작성자 : 장혜린
+-->
+<mapper namespace="vcDisputeDAO">
+
+	<resultMap id="vcDispute" type="kr.co.nurilife.ccs.vc.service.VcDisputeVO">
+		<result property="disputeNo" column="DISPUTE_NO"/>
+		<result property="complaintNo" column="COMPLAINT_NO"/>
+		<result property="applyDt" column="APPLY_DT"/>
+		<result property="applicantNm" column="APPLICANT_NM"/>
+		<result property="disputeTypeCd" column="DISPUTE_TYPE_CD"/>
+		<result property="claimAmt" column="CLAIM_AMT"/>
+		<result property="mediateAmt" column="MEDIATE_AMT"/>
+		<result property="mediateDt" column="MEDIATE_DT"/>
+		<result property="acceptYn" column="ACCEPT_YN"/>
+		<result property="lawsuitYn" column="LAWSUIT_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertVcDispute" parameterType="kr.co.nurilife.ccs.vc.service.VcDisputeVO">
+
+			INSERT INTO TB_VC_DISPUTE
+				( DISPUTE_NO
+				  , COMPLAINT_NO
+				  , APPLY_DT
+				  , APPLICANT_NM
+				  , DISPUTE_TYPE_CD
+				  , CLAIM_AMT
+				  , MEDIATE_AMT
+				  , MEDIATE_DT
+				  , ACCEPT_YN
+				  , LAWSUIT_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{disputeNo}
+				  , #{complaintNo}
+				  , #{applyDt}
+				  , #{applicantNm}
+				  , #{disputeTypeCd}
+				  , #{claimAmt}
+				  , #{mediateAmt}
+				  , #{mediateDt}
+				  , #{acceptYn}
+				  , #{lawsuitYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateVcDispute" parameterType="kr.co.nurilife.ccs.vc.service.VcDisputeVO">
+
+			UPDATE TB_VC_DISPUTE
+			SET COMPLAINT_NO = #{complaintNo},
+			   APPLY_DT = #{applyDt},
+			   APPLICANT_NM = #{applicantNm},
+			   DISPUTE_TYPE_CD = #{disputeTypeCd},
+			   CLAIM_AMT = #{claimAmt},
+			   MEDIATE_AMT = #{mediateAmt},
+			   MEDIATE_DT = #{mediateDt},
+			   ACCEPT_YN = #{acceptYn},
+			   LAWSUIT_YN = #{lawsuitYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE DISPUTE_NO = #{disputeNo}
+
+	</update>
+
+	<delete id="deleteVcDispute" parameterType="kr.co.nurilife.ccs.vc.service.VcDisputeVO">
+
+			DELETE FROM TB_VC_DISPUTE
+			WHERE DISPUTE_NO = #{disputeNo}
+
+	</delete>
+
+	<select id="selectVcDispute" parameterType="kr.co.nurilife.ccs.vc.service.VcDisputeVO" resultMap="vcDispute">
+
+			SELECT
+				DISPUTE_NO
+				, COMPLAINT_NO
+				, APPLY_DT
+				, APPLICANT_NM
+				, DISPUTE_TYPE_CD
+				, CLAIM_AMT
+				, MEDIATE_AMT
+				, MEDIATE_DT
+				, ACCEPT_YN
+				, LAWSUIT_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_VC_DISPUTE
+			WHERE DISPUTE_NO = #{disputeNo}
+
+	</select>
+
+	<select id="selectVcDisputeList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.DISPUTE_NO,
+						  A.COMPLAINT_NO,
+						  A.APPLY_DT,
+						  A.APPLICANT_NM,
+						  A.DISPUTE_TYPE_CD,
+						  A.CLAIM_AMT,
+						  A.MEDIATE_AMT,
+						  A.MEDIATE_DT,
+						  A.ACCEPT_YN,
+						  A.LAWSUIT_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_VC_DISPUTE A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				DISPUTE_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				COMPLAINT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY DISPUTE_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectVcDisputeListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_VC_DISPUTE A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				DISPUTE_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				COMPLAINT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

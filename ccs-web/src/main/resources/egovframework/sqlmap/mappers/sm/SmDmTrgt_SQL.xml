@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	우편발송 처리대상 (TB_SM_DM_TRGT) SQL Mapper
+	작성자 : 서준호
+-->
+<mapper namespace="smDmTrgtDAO">
+
+	<resultMap id="smDmTrgt" type="kr.co.nurilife.ccs.sm.service.SmDmTrgtVO">
+		<result property="extrDt" column="EXTR_DT"/>
+		<result property="trgtSeq" column="TRGT_SEQ"/>
+		<result property="extrCondCd" column="EXTR_COND_CD"/>
+		<result property="trgtNo" column="TRGT_NO"/>
+		<result property="trgtNm" column="TRGT_NM"/>
+		<result property="trgtAmt" column="TRGT_AMT"/>
+		<result property="procYn" column="PROC_YN"/>
+		<result property="trgtProcDt" column="TRGT_PROC_DT"/>
+		<result property="procResultCd" column="PROC_RESULT_CD"/>
+		<result property="retryCnt" column="RETRY_CNT"/>
+		<result property="excludeYn" column="EXCLUDE_YN"/>
+		<result property="excludeReasonCn" column="EXCLUDE_REASON_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertSmDmTrgt" parameterType="kr.co.nurilife.ccs.sm.service.SmDmTrgtVO">
+
+			INSERT INTO TB_SM_DM_TRGT
+				( EXTR_DT
+				  , TRGT_SEQ
+				  , EXTR_COND_CD
+				  , TRGT_NO
+				  , TRGT_NM
+				  , TRGT_AMT
+				  , PROC_YN
+				  , TRGT_PROC_DT
+				  , PROC_RESULT_CD
+				  , RETRY_CNT
+				  , EXCLUDE_YN
+				  , EXCLUDE_REASON_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{extrDt}
+				  , #{trgtSeq}
+				  , #{extrCondCd}
+				  , #{trgtNo}
+				  , #{trgtNm}
+				  , #{trgtAmt}
+				  , #{procYn}
+				  , #{trgtProcDt}
+				  , #{procResultCd}
+				  , #{retryCnt}
+				  , #{excludeYn}
+				  , #{excludeReasonCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateSmDmTrgt" parameterType="kr.co.nurilife.ccs.sm.service.SmDmTrgtVO">
+
+			UPDATE TB_SM_DM_TRGT
+			SET EXTR_COND_CD = #{extrCondCd},
+			   TRGT_NO = #{trgtNo},
+			   TRGT_NM = #{trgtNm},
+			   TRGT_AMT = #{trgtAmt},
+			   PROC_YN = #{procYn},
+			   TRGT_PROC_DT = #{trgtProcDt},
+			   PROC_RESULT_CD = #{procResultCd},
+			   RETRY_CNT = #{retryCnt},
+			   EXCLUDE_YN = #{excludeYn},
+			   EXCLUDE_REASON_CN = #{excludeReasonCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE EXTR_DT = #{extrDt}
+		   AND TRGT_SEQ = #{trgtSeq}
+
+	</update>
+
+	<delete id="deleteSmDmTrgt" parameterType="kr.co.nurilife.ccs.sm.service.SmDmTrgtVO">
+
+			DELETE FROM TB_SM_DM_TRGT
+			WHERE EXTR_DT = #{extrDt}
+		   AND TRGT_SEQ = #{trgtSeq}
+
+	</delete>
+
+	<select id="selectSmDmTrgt" parameterType="kr.co.nurilife.ccs.sm.service.SmDmTrgtVO" resultMap="smDmTrgt">
+
+			SELECT
+				EXTR_DT
+				, TRGT_SEQ
+				, EXTR_COND_CD
+				, TRGT_NO
+				, TRGT_NM
+				, TRGT_AMT
+				, PROC_YN
+				, TRGT_PROC_DT
+				, PROC_RESULT_CD
+				, RETRY_CNT
+				, EXCLUDE_YN
+				, EXCLUDE_REASON_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_SM_DM_TRGT
+			WHERE EXTR_DT = #{extrDt}
+		   AND TRGT_SEQ = #{trgtSeq}
+
+	</select>
+
+	<select id="selectSmDmTrgtList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.EXTR_DT,
+						  A.TRGT_SEQ,
+						  A.EXTR_COND_CD,
+						  A.TRGT_NO,
+						  A.TRGT_NM,
+						  A.TRGT_AMT,
+						  A.PROC_YN,
+						  A.TRGT_PROC_DT,
+						  A.PROC_RESULT_CD,
+						  A.RETRY_CNT,
+						  A.EXCLUDE_YN,
+						  A.EXCLUDE_REASON_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_SM_DM_TRGT A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				EXTR_DT LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				TRGT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY EXTR_DT, TRGT_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectSmDmTrgtListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_SM_DM_TRGT A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				EXTR_DT LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				TRGT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

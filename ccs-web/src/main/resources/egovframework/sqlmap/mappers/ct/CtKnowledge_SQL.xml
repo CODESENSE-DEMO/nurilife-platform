@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	지식정보 (TB_CT_KNOWLEDGE) SQL Mapper
+	작성자 : 임재현
+-->
+<mapper namespace="ctKnowledgeDAO">
+
+	<resultMap id="ctKnowledge" type="kr.co.nurilife.ccs.ct.service.CtKnowledgeVO">
+		<result property="knowNo" column="KNOW_NO"/>
+		<result property="knowNm" column="KNOW_NM"/>
+		<result property="categoryCd" column="CATEGORY_CD"/>
+		<result property="knowCn" column="KNOW_CN"/>
+		<result property="writerId" column="WRITER_ID"/>
+		<result property="writeDt" column="WRITE_DT"/>
+		<result property="expireDt" column="EXPIRE_DT"/>
+		<result property="viewCnt" column="VIEW_CNT"/>
+		<result property="recommendCnt" column="RECOMMEND_CNT"/>
+		<result property="openYn" column="OPEN_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertCtKnowledge" parameterType="kr.co.nurilife.ccs.ct.service.CtKnowledgeVO">
+
+			INSERT INTO TB_CT_KNOWLEDGE
+				( KNOW_NO
+				  , KNOW_NM
+				  , CATEGORY_CD
+				  , KNOW_CN
+				  , WRITER_ID
+				  , WRITE_DT
+				  , EXPIRE_DT
+				  , VIEW_CNT
+				  , RECOMMEND_CNT
+				  , OPEN_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{knowNo}
+				  , #{knowNm}
+				  , #{categoryCd}
+				  , #{knowCn}
+				  , #{writerId}
+				  , #{writeDt}
+				  , #{expireDt}
+				  , #{viewCnt}
+				  , #{recommendCnt}
+				  , #{openYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateCtKnowledge" parameterType="kr.co.nurilife.ccs.ct.service.CtKnowledgeVO">
+
+			UPDATE TB_CT_KNOWLEDGE
+			SET KNOW_NM = #{knowNm},
+			   CATEGORY_CD = #{categoryCd},
+			   KNOW_CN = #{knowCn},
+			   WRITER_ID = #{writerId},
+			   WRITE_DT = #{writeDt},
+			   EXPIRE_DT = #{expireDt},
+			   VIEW_CNT = #{viewCnt},
+			   RECOMMEND_CNT = #{recommendCnt},
+			   OPEN_YN = #{openYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE KNOW_NO = #{knowNo}
+
+	</update>
+
+	<delete id="deleteCtKnowledge" parameterType="kr.co.nurilife.ccs.ct.service.CtKnowledgeVO">
+
+			DELETE FROM TB_CT_KNOWLEDGE
+			WHERE KNOW_NO = #{knowNo}
+
+	</delete>
+
+	<select id="selectCtKnowledge" parameterType="kr.co.nurilife.ccs.ct.service.CtKnowledgeVO" resultMap="ctKnowledge">
+
+			SELECT
+				KNOW_NO
+				, KNOW_NM
+				, CATEGORY_CD
+				, KNOW_CN
+				, WRITER_ID
+				, WRITE_DT
+				, EXPIRE_DT
+				, VIEW_CNT
+				, RECOMMEND_CNT
+				, OPEN_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_CT_KNOWLEDGE
+			WHERE KNOW_NO = #{knowNo}
+
+	</select>
+
+	<select id="selectCtKnowledgeList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.KNOW_NO,
+						  A.KNOW_NM,
+						  A.CATEGORY_CD,
+						  A.KNOW_CN,
+						  A.WRITER_ID,
+						  A.WRITE_DT,
+						  A.EXPIRE_DT,
+						  A.VIEW_CNT,
+						  A.RECOMMEND_CNT,
+						  A.OPEN_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_CT_KNOWLEDGE A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				KNOW_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				KNOW_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY KNOW_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectCtKnowledgeListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_CT_KNOWLEDGE A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				KNOW_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				KNOW_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

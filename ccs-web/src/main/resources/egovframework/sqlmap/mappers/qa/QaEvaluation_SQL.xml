@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	상담품질평가 (TB_QA_EVALUATION) SQL Mapper
+	작성자 : 박지영
+-->
+<mapper namespace="qaEvaluationDAO">
+
+	<resultMap id="qaEvaluation" type="kr.co.nurilife.ccs.qa.service.QaEvaluationVO">
+		<result property="evalNo" column="EVAL_NO"/>
+		<result property="evalYm" column="EVAL_YM"/>
+		<result property="agentId" column="AGENT_ID"/>
+		<result property="agentNm" column="AGENT_NM"/>
+		<result property="callNo" column="CALL_NO"/>
+		<result property="evalDt" column="EVAL_DT"/>
+		<result property="scoreTot" column="SCORE_TOT"/>
+		<result property="scoreScript" column="SCORE_SCRIPT"/>
+		<result property="scoreKind" column="SCORE_KIND"/>
+		<result property="scoreSkill" column="SCORE_SKILL"/>
+		<result property="evaluatorId" column="EVALUATOR_ID"/>
+		<result property="objectionYn" column="OBJECTION_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertQaEvaluation" parameterType="kr.co.nurilife.ccs.qa.service.QaEvaluationVO">
+
+			INSERT INTO TB_QA_EVALUATION
+				( EVAL_NO
+				  , EVAL_YM
+				  , AGENT_ID
+				  , AGENT_NM
+				  , CALL_NO
+				  , EVAL_DT
+				  , SCORE_TOT
+				  , SCORE_SCRIPT
+				  , SCORE_KIND
+				  , SCORE_SKILL
+				  , EVALUATOR_ID
+				  , OBJECTION_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{evalNo}
+				  , #{evalYm}
+				  , #{agentId}
+				  , #{agentNm}
+				  , #{callNo}
+				  , #{evalDt}
+				  , #{scoreTot}
+				  , #{scoreScript}
+				  , #{scoreKind}
+				  , #{scoreSkill}
+				  , #{evaluatorId}
+				  , #{objectionYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateQaEvaluation" parameterType="kr.co.nurilife.ccs.qa.service.QaEvaluationVO">
+
+			UPDATE TB_QA_EVALUATION
+			SET EVAL_YM = #{evalYm},
+			   AGENT_ID = #{agentId},
+			   AGENT_NM = #{agentNm},
+			   CALL_NO = #{callNo},
+			   EVAL_DT = #{evalDt},
+			   SCORE_TOT = #{scoreTot},
+			   SCORE_SCRIPT = #{scoreScript},
+			   SCORE_KIND = #{scoreKind},
+			   SCORE_SKILL = #{scoreSkill},
+			   EVALUATOR_ID = #{evaluatorId},
+			   OBJECTION_YN = #{objectionYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE EVAL_NO = #{evalNo}
+
+	</update>
+
+	<delete id="deleteQaEvaluation" parameterType="kr.co.nurilife.ccs.qa.service.QaEvaluationVO">
+
+			DELETE FROM TB_QA_EVALUATION
+			WHERE EVAL_NO = #{evalNo}
+
+	</delete>
+
+	<select id="selectQaEvaluation" parameterType="kr.co.nurilife.ccs.qa.service.QaEvaluationVO" resultMap="qaEvaluation">
+
+			SELECT
+				EVAL_NO
+				, EVAL_YM
+				, AGENT_ID
+				, AGENT_NM
+				, CALL_NO
+				, EVAL_DT
+				, SCORE_TOT
+				, SCORE_SCRIPT
+				, SCORE_KIND
+				, SCORE_SKILL
+				, EVALUATOR_ID
+				, OBJECTION_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_QA_EVALUATION
+			WHERE EVAL_NO = #{evalNo}
+
+	</select>
+
+	<select id="selectQaEvaluationList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.EVAL_NO,
+						  A.EVAL_YM,
+						  A.AGENT_ID,
+						  A.AGENT_NM,
+						  A.CALL_NO,
+						  A.EVAL_DT,
+						  A.SCORE_TOT,
+						  A.SCORE_SCRIPT,
+						  A.SCORE_KIND,
+						  A.SCORE_SKILL,
+						  A.EVALUATOR_ID,
+						  A.OBJECTION_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_QA_EVALUATION A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				EVAL_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				EVAL_YM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY EVAL_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectQaEvaluationListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_QA_EVALUATION A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				EVAL_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				EVAL_YM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

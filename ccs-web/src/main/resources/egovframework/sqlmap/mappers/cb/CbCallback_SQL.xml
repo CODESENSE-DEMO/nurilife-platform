@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	콜백 (TB_CB_CALLBACK) SQL Mapper
+	작성자 : 서준호
+-->
+<mapper namespace="cbCallbackDAO">
+
+	<resultMap id="cbCallback" type="kr.co.nurilife.ccs.cb.service.CbCallbackVO">
+		<result property="callbackNo" column="CALLBACK_NO"/>
+		<result property="reqDt" column="REQ_DT"/>
+		<result property="reqTm" column="REQ_TM"/>
+		<result property="custNm" column="CUST_NM"/>
+		<result property="telNo" column="TEL_NO"/>
+		<result property="hopeDt" column="HOPE_DT"/>
+		<result property="hopeTm" column="HOPE_TM"/>
+		<result property="reasonCd" column="REASON_CD"/>
+		<result property="tryCnt" column="TRY_CNT"/>
+		<result property="agentId" column="AGENT_ID"/>
+		<result property="priorityCd" column="PRIORITY_CD"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertCbCallback" parameterType="kr.co.nurilife.ccs.cb.service.CbCallbackVO">
+
+			INSERT INTO TB_CB_CALLBACK
+				( CALLBACK_NO
+				  , REQ_DT
+				  , REQ_TM
+				  , CUST_NM
+				  , TEL_NO
+				  , HOPE_DT
+				  , HOPE_TM
+				  , REASON_CD
+				  , TRY_CNT
+				  , AGENT_ID
+				  , PRIORITY_CD
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{callbackNo}
+				  , #{reqDt}
+				  , #{reqTm}
+				  , #{custNm}
+				  , #{telNo}
+				  , #{hopeDt}
+				  , #{hopeTm}
+				  , #{reasonCd}
+				  , #{tryCnt}
+				  , #{agentId}
+				  , #{priorityCd}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateCbCallback" parameterType="kr.co.nurilife.ccs.cb.service.CbCallbackVO">
+
+			UPDATE TB_CB_CALLBACK
+			SET REQ_DT = #{reqDt},
+			   REQ_TM = #{reqTm},
+			   CUST_NM = #{custNm},
+			   TEL_NO = #{telNo},
+			   HOPE_DT = #{hopeDt},
+			   HOPE_TM = #{hopeTm},
+			   REASON_CD = #{reasonCd},
+			   TRY_CNT = #{tryCnt},
+			   AGENT_ID = #{agentId},
+			   PRIORITY_CD = #{priorityCd},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE CALLBACK_NO = #{callbackNo}
+
+	</update>
+
+	<delete id="deleteCbCallback" parameterType="kr.co.nurilife.ccs.cb.service.CbCallbackVO">
+
+			DELETE FROM TB_CB_CALLBACK
+			WHERE CALLBACK_NO = #{callbackNo}
+
+	</delete>
+
+	<select id="selectCbCallback" parameterType="kr.co.nurilife.ccs.cb.service.CbCallbackVO" resultMap="cbCallback">
+
+			SELECT
+				CALLBACK_NO
+				, REQ_DT
+				, REQ_TM
+				, CUST_NM
+				, TEL_NO
+				, HOPE_DT
+				, HOPE_TM
+				, REASON_CD
+				, TRY_CNT
+				, AGENT_ID
+				, PRIORITY_CD
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_CB_CALLBACK
+			WHERE CALLBACK_NO = #{callbackNo}
+
+	</select>
+
+	<select id="selectCbCallbackList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.CALLBACK_NO,
+						  A.REQ_DT,
+						  A.REQ_TM,
+						  A.CUST_NM,
+						  A.TEL_NO,
+						  A.HOPE_DT,
+						  A.HOPE_TM,
+						  A.REASON_CD,
+						  A.TRY_CNT,
+						  A.AGENT_ID,
+						  A.PRIORITY_CD,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_CB_CALLBACK A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CALLBACK_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				REQ_TM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY CALLBACK_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectCbCallbackListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_CB_CALLBACK A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CALLBACK_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				REQ_TM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

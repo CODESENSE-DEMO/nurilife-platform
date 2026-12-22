@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	상담스크립트 변경이력 (TB_CT_SCRIPT_HIST) SQL Mapper
+	작성자 : 조은비
+-->
+<mapper namespace="ctScriptHistDAO">
+
+	<resultMap id="ctScriptHist" type="kr.co.nurilife.ccs.ct.service.CtScriptHistVO">
+		<result property="scriptNo" column="SCRIPT_NO"/>
+		<result property="histSeq" column="HIST_SEQ"/>
+		<result property="scriptNm" column="SCRIPT_NM"/>
+		<result property="applyStartDt" column="APPLY_START_DT"/>
+		<result property="chgTypeCd" column="CHG_TYPE_CD"/>
+		<result property="befStatCd" column="BEF_STAT_CD"/>
+		<result property="aftStatCd" column="AFT_STAT_CD"/>
+		<result property="befValueCn" column="BEF_VALUE_CN"/>
+		<result property="aftValueCn" column="AFT_VALUE_CN"/>
+		<result property="chgReasonCn" column="CHG_REASON_CN"/>
+		<result property="chgUserId" column="CHG_USER_ID"/>
+		<result property="chgDt" column="CHG_DT"/>
+		<result property="chgIp" column="CHG_IP"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertCtScriptHist" parameterType="kr.co.nurilife.ccs.ct.service.CtScriptHistVO">
+
+			INSERT INTO TB_CT_SCRIPT_HIST
+				( SCRIPT_NO
+				  , HIST_SEQ
+				  , SCRIPT_NM
+				  , APPLY_START_DT
+				  , CHG_TYPE_CD
+				  , BEF_STAT_CD
+				  , AFT_STAT_CD
+				  , BEF_VALUE_CN
+				  , AFT_VALUE_CN
+				  , CHG_REASON_CN
+				  , CHG_USER_ID
+				  , CHG_DT
+				  , CHG_IP
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{scriptNo}
+				  , #{histSeq}
+				  , #{scriptNm}
+				  , #{applyStartDt}
+				  , #{chgTypeCd}
+				  , #{befStatCd}
+				  , #{aftStatCd}
+				  , #{befValueCn}
+				  , #{aftValueCn}
+				  , #{chgReasonCn}
+				  , #{chgUserId}
+				  , #{chgDt}
+				  , #{chgIp}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateCtScriptHist" parameterType="kr.co.nurilife.ccs.ct.service.CtScriptHistVO">
+
+			UPDATE TB_CT_SCRIPT_HIST
+			SET SCRIPT_NM = #{scriptNm},
+			   APPLY_START_DT = #{applyStartDt},
+			   CHG_TYPE_CD = #{chgTypeCd},
+			   BEF_STAT_CD = #{befStatCd},
+			   AFT_STAT_CD = #{aftStatCd},
+			   BEF_VALUE_CN = #{befValueCn},
+			   AFT_VALUE_CN = #{aftValueCn},
+			   CHG_REASON_CN = #{chgReasonCn},
+			   CHG_USER_ID = #{chgUserId},
+			   CHG_DT = #{chgDt},
+			   CHG_IP = #{chgIp}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE SCRIPT_NO = #{scriptNo}
+		   AND HIST_SEQ = #{histSeq}
+
+	</update>
+
+	<delete id="deleteCtScriptHist" parameterType="kr.co.nurilife.ccs.ct.service.CtScriptHistVO">
+
+			DELETE FROM TB_CT_SCRIPT_HIST
+			WHERE SCRIPT_NO = #{scriptNo}
+		   AND HIST_SEQ = #{histSeq}
+
+	</delete>
+
+	<select id="selectCtScriptHist" parameterType="kr.co.nurilife.ccs.ct.service.CtScriptHistVO" resultMap="ctScriptHist">
+
+			SELECT
+				SCRIPT_NO
+				, HIST_SEQ
+				, SCRIPT_NM
+				, APPLY_START_DT
+				, CHG_TYPE_CD
+				, BEF_STAT_CD
+				, AFT_STAT_CD
+				, BEF_VALUE_CN
+				, AFT_VALUE_CN
+				, CHG_REASON_CN
+				, CHG_USER_ID
+				, CHG_DT
+				, CHG_IP
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_CT_SCRIPT_HIST
+			WHERE SCRIPT_NO = #{scriptNo}
+		   AND HIST_SEQ = #{histSeq}
+
+	</select>
+
+	<select id="selectCtScriptHistList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.SCRIPT_NO,
+						  A.HIST_SEQ,
+						  A.SCRIPT_NM,
+						  A.APPLY_START_DT,
+						  A.CHG_TYPE_CD,
+						  A.BEF_STAT_CD,
+						  A.AFT_STAT_CD,
+						  A.BEF_VALUE_CN,
+						  A.AFT_VALUE_CN,
+						  A.CHG_REASON_CN,
+						  A.CHG_USER_ID,
+						  A.CHG_DT,
+						  A.CHG_IP,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_CT_SCRIPT_HIST A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				SCRIPT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				SCRIPT_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY SCRIPT_NO, HIST_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectCtScriptHistListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_CT_SCRIPT_HIST A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				SCRIPT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				SCRIPT_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

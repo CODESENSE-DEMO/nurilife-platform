@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 상담이력 처리 (TB_CT_CONSULT) SQL Mapper -->
+<mapper namespace="kr.co.nurilife.ccs.ct.service.impl.CtConsultProcMapper">
+
+	<select id="selectForUpdate" parameterType="string" resultMap="ctConsultDAO.ctConsult">
+		SELECT * FROM TB_CT_CONSULT WHERE CONSULT_NO = #{consultNo} FOR UPDATE
+	</select>
+
+	<update id="updateStatus" parameterType="map">
+		UPDATE TB_CT_CONSULT
+		SET STAT_CD = #{aftStatCd}
+		  , PROC_USER_ID = #{userId}
+		  , UPD_ID = #{userId}
+		  , UPD_DT = SYSDATE
+		WHERE CONSULT_NO = #{consultNo}
+		  AND STAT_CD = #{befStatCd}
+	</update>
+
+	<select id="selectStatusSummary" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+		SELECT STAT_CD, COUNT(*) AS CNT, 0 AS AMT, MIN(CONSULT_DT) AS MIN_DT, MAX(CONSULT_DT) AS MAX_DT
+		FROM TB_CT_CONSULT
+		WHERE 1=1
+		<if test="searchStartDt != null and searchStartDt != ''">
+		  AND CONSULT_DT &gt;= #{searchStartDt}
+		</if>
+		<if test="searchEndDt != null and searchEndDt != ''">
+		  AND CONSULT_DT &lt;= #{searchEndDt}
+		</if>
+		GROUP BY STAT_CD
+		ORDER BY STAT_CD
+	</select>
+
+	<select id="selectOverdue" parameterType="map" resultMap="ctConsultDAO.ctConsult">
+		SELECT * FROM TB_CT_CONSULT
+		WHERE CONSULT_DT &lt; #{limitDt}
+		  AND STAT_CD IN
+		<foreach collection="openStates" item="state" open="(" separator="," close=")">#{state}</foreach>
+		ORDER BY CONSULT_DT, CONSULT_NO
+	</select>
+
+	<select id="selectForExport" parameterType="string" resultMap="ctConsultDAO.ctConsult">
+		SELECT * FROM TB_CT_CONSULT
+		WHERE CONSULT_DT = #{stdDt}
+		  AND STAT_CD NOT IN ('99')
+		ORDER BY CONSULT_NO
+	</select>
+
+	<select id="selectNextHistSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(HIST_SEQ), 0) + 1 FROM TB_CT_CONSULT_HIST WHERE CONSULT_NO = #{consultNo}
+	</select>
+
+	<select id="selectHistory" parameterType="string" resultType="egovMap">
+		SELECT HIST_SEQ, CHG_TYPE_CD, BEF_VALUE_CN, AFT_VALUE_CN, CHG_REASON_CN, CHG_USER_ID, CHG_DT
+		FROM TB_CT_CONSULT_HIST
+		WHERE CONSULT_NO = #{consultNo}
+		ORDER BY HIST_SEQ DESC
+	</select>
+
+	<select id="selectNextNotiSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(NOTI_SEQ), 0) + 1 FROM TB_CT_CONSULT_NOTI WHERE CONSULT_NO = #{consultNo}
+	</select>
+
+</mapper>

@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	개선과제 (TB_VC_REMEDY) SQL Mapper
+	작성자 : 정수진
+-->
+<mapper namespace="vcRemedyDAO">
+
+	<resultMap id="vcRemedy" type="kr.co.nurilife.ccs.vc.service.VcRemedyVO">
+		<result property="remedyNo" column="REMEDY_NO"/>
+		<result property="remedyNm" column="REMEDY_NM"/>
+		<result property="deptCd" column="DEPT_CD"/>
+		<result property="planStartDt" column="PLAN_START_DT"/>
+		<result property="planEndDt" column="PLAN_END_DT"/>
+		<result property="progressRate" column="PROGRESS_RATE"/>
+		<result property="costAmt" column="COST_AMT"/>
+		<result property="effectAmt" column="EFFECT_AMT"/>
+		<result property="gradeCd" column="GRADE_CD"/>
+		<result property="reportYn" column="REPORT_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertVcRemedy" parameterType="kr.co.nurilife.ccs.vc.service.VcRemedyVO">
+
+			INSERT INTO TB_VC_REMEDY
+				( REMEDY_NO
+				  , REMEDY_NM
+				  , DEPT_CD
+				  , PLAN_START_DT
+				  , PLAN_END_DT
+				  , PROGRESS_RATE
+				  , COST_AMT
+				  , EFFECT_AMT
+				  , GRADE_CD
+				  , REPORT_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{remedyNo}
+				  , #{remedyNm}
+				  , #{deptCd}
+				  , #{planStartDt}
+				  , #{planEndDt}
+				  , #{progressRate}
+				  , #{costAmt}
+				  , #{effectAmt}
+				  , #{gradeCd}
+				  , #{reportYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateVcRemedy" parameterType="kr.co.nurilife.ccs.vc.service.VcRemedyVO">
+
+			UPDATE TB_VC_REMEDY
+			SET REMEDY_NM = #{remedyNm},
+			   DEPT_CD = #{deptCd},
+			   PLAN_START_DT = #{planStartDt},
+			   PLAN_END_DT = #{planEndDt},
+			   PROGRESS_RATE = #{progressRate},
+			   COST_AMT = #{costAmt},
+			   EFFECT_AMT = #{effectAmt},
+			   GRADE_CD = #{gradeCd},
+			   REPORT_YN = #{reportYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE REMEDY_NO = #{remedyNo}
+
+	</update>
+
+	<delete id="deleteVcRemedy" parameterType="kr.co.nurilife.ccs.vc.service.VcRemedyVO">
+
+			DELETE FROM TB_VC_REMEDY
+			WHERE REMEDY_NO = #{remedyNo}
+
+	</delete>
+
+	<select id="selectVcRemedy" parameterType="kr.co.nurilife.ccs.vc.service.VcRemedyVO" resultMap="vcRemedy">
+
+			SELECT
+				REMEDY_NO
+				, REMEDY_NM
+				, DEPT_CD
+				, PLAN_START_DT
+				, PLAN_END_DT
+				, PROGRESS_RATE
+				, COST_AMT
+				, EFFECT_AMT
+				, GRADE_CD
+				, REPORT_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_VC_REMEDY
+			WHERE REMEDY_NO = #{remedyNo}
+
+	</select>
+
+	<select id="selectVcRemedyList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.REMEDY_NO,
+						  A.REMEDY_NM,
+						  A.DEPT_CD,
+						  A.PLAN_START_DT,
+						  A.PLAN_END_DT,
+						  A.PROGRESS_RATE,
+						  A.COST_AMT,
+						  A.EFFECT_AMT,
+						  A.GRADE_CD,
+						  A.REPORT_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_VC_REMEDY A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				REMEDY_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				REMEDY_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY REMEDY_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectVcRemedyListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_VC_REMEDY A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				REMEDY_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				REMEDY_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>
