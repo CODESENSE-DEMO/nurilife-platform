@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	설계사실적팩트 (TB_FT_FACT_AGENT) SQL Mapper
+	작성자 : 권혁진
+-->
+<mapper namespace="kr.co.nurilife.dws.ft.service.impl.FtFactAgentMapper">
+
+	<resultMap id="ftFactAgent" type="kr.co.nurilife.dws.ft.service.FtFactAgentVO">
+		<result property="factAgentNo" column="FACT_AGENT_NO"/>
+		<result property="baseDt" column="BASE_DT"/>
+		<result property="agentCd" column="AGENT_CD"/>
+		<result property="agentNm" column="AGENT_NM"/>
+		<result property="orgKey" column="ORG_KEY"/>
+		<result property="newContCnt" column="NEW_CONT_CNT"/>
+		<result property="premAmt" column="PREM_AMT"/>
+		<result property="commAmt" column="COMM_AMT"/>
+		<result property="persistRate" column="PERSIST_RATE"/>
+		<result property="activeYn" column="ACTIVE_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registFtFactAgent" parameterType="kr.co.nurilife.dws.ft.service.FtFactAgentVO">
+
+			INSERT INTO TB_FT_FACT_AGENT
+				( FACT_AGENT_NO
+				  , BASE_DT
+				  , AGENT_CD
+				  , AGENT_NM
+				  , ORG_KEY
+				  , NEW_CONT_CNT
+				  , PREM_AMT
+				  , COMM_AMT
+				  , PERSIST_RATE
+				  , ACTIVE_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{factAgentNo}
+				  , #{baseDt}
+				  , #{agentCd}
+				  , #{agentNm}
+				  , #{orgKey}
+				  , #{newContCnt}
+				  , #{premAmt}
+				  , #{commAmt}
+				  , #{persistRate}
+				  , #{activeYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyFtFactAgent" parameterType="kr.co.nurilife.dws.ft.service.FtFactAgentVO">
+
+			UPDATE TB_FT_FACT_AGENT
+			SET BASE_DT = #{baseDt},
+			   AGENT_CD = #{agentCd},
+			   AGENT_NM = #{agentNm},
+			   ORG_KEY = #{orgKey},
+			   NEW_CONT_CNT = #{newContCnt},
+			   PREM_AMT = #{premAmt},
+			   COMM_AMT = #{commAmt},
+			   PERSIST_RATE = #{persistRate},
+			   ACTIVE_YN = #{activeYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE FACT_AGENT_NO = #{factAgentNo}
+
+	</update>
+
+	<delete id="removeFtFactAgent" parameterType="kr.co.nurilife.dws.ft.service.FtFactAgentVO">
+
+			DELETE FROM TB_FT_FACT_AGENT
+			WHERE FACT_AGENT_NO = #{factAgentNo}
+
+	</delete>
+
+	<select id="retrieveFtFactAgent" parameterType="kr.co.nurilife.dws.ft.service.FtFactAgentVO" resultMap="ftFactAgent">
+
+			SELECT
+				FACT_AGENT_NO
+				, BASE_DT
+				, AGENT_CD
+				, AGENT_NM
+				, ORG_KEY
+				, NEW_CONT_CNT
+				, PREM_AMT
+				, COMM_AMT
+				, PERSIST_RATE
+				, ACTIVE_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_FT_FACT_AGENT
+			WHERE FACT_AGENT_NO = #{factAgentNo}
+
+	</select>
+
+	<select id="retrieveFtFactAgentList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.FACT_AGENT_NO,
+						  A.BASE_DT,
+						  A.AGENT_CD,
+						  A.AGENT_NM,
+						  A.ORG_KEY,
+						  A.NEW_CONT_CNT,
+						  A.PREM_AMT,
+						  A.COMM_AMT,
+						  A.PERSIST_RATE,
+						  A.ACTIVE_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_FT_FACT_AGENT A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				FACT_AGENT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				AGENT_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY FACT_AGENT_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveFtFactAgentListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_FT_FACT_AGENT A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				FACT_AGENT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				AGENT_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

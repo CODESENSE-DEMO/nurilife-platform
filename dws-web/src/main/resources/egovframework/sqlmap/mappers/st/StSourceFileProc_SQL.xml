@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 원천파일 처리 (TB_ST_SOURCE_FILE) SQL Mapper -->
+<mapper namespace="kr.co.nurilife.dws.st.service.impl.StSourceFileProcMapper">
+
+	<select id="selectForUpdate" parameterType="string" resultMap="kr.co.nurilife.dws.st.service.impl.StSourceFileMapper.stSourceFile">
+		SELECT * FROM TB_ST_SOURCE_FILE WHERE SRC_FILE_NO = #{srcFileNo} FOR UPDATE
+	</select>
+
+	<update id="updateStatus" parameterType="map">
+		UPDATE TB_ST_SOURCE_FILE
+		SET STAT_CD = #{aftStatCd}
+		  , PROC_USER_ID = #{userId}
+		  , UPD_ID = #{userId}
+		  , UPD_DT = SYSDATE
+		WHERE SRC_FILE_NO = #{srcFileNo}
+		  AND STAT_CD = #{befStatCd}
+	</update>
+
+	<select id="selectStatusSummary" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+		SELECT STAT_CD, COUNT(*) AS CNT, 0 AS AMT, MIN(RECEIVE_DT) AS MIN_DT, MAX(RECEIVE_DT) AS MAX_DT
+		FROM TB_ST_SOURCE_FILE
+		WHERE 1=1
+		<if test="searchStartDt != null and searchStartDt != ''">
+		  AND RECEIVE_DT &gt;= #{searchStartDt}
+		</if>
+		<if test="searchEndDt != null and searchEndDt != ''">
+		  AND RECEIVE_DT &lt;= #{searchEndDt}
+		</if>
+		GROUP BY STAT_CD
+		ORDER BY STAT_CD
+	</select>
+
+	<select id="selectOverdue" parameterType="map" resultMap="kr.co.nurilife.dws.st.service.impl.StSourceFileMapper.stSourceFile">
+		SELECT * FROM TB_ST_SOURCE_FILE
+		WHERE RECEIVE_DT &lt; #{limitDt}
+		  AND STAT_CD IN
+		<foreach collection="openStates" item="state" open="(" separator="," close=")">#{state}</foreach>
+		ORDER BY RECEIVE_DT, SRC_FILE_NO
+	</select>
+
+	<select id="selectForExport" parameterType="string" resultMap="kr.co.nurilife.dws.st.service.impl.StSourceFileMapper.stSourceFile">
+		SELECT * FROM TB_ST_SOURCE_FILE
+		WHERE RECEIVE_DT = #{stdDt}
+		  AND STAT_CD NOT IN ('09')
+		ORDER BY SRC_FILE_NO
+	</select>
+
+	<select id="selectNextHistSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(HIST_SEQ), 0) + 1 FROM TB_ST_SOURCE_FILE_HIST WHERE SRC_FILE_NO = #{srcFileNo}
+	</select>
+
+	<select id="selectHistory" parameterType="string" resultType="egovMap">
+		SELECT HIST_SEQ, CHG_TYPE_CD, BEF_VALUE_CN, AFT_VALUE_CN, CHG_REASON_CN, CHG_USER_ID, CHG_DT
+		FROM TB_ST_SOURCE_FILE_HIST
+		WHERE SRC_FILE_NO = #{srcFileNo}
+		ORDER BY HIST_SEQ DESC
+	</select>
+
+	<select id="selectDayTotal" parameterType="string" resultType="java.util.HashMap">
+		SELECT COUNT(*) AS CNT, 0 AS AMT FROM TB_ST_SOURCE_FILE WHERE RECEIVE_DT = #{stdDt} AND STAT_CD NOT IN ('09')
+	</select>
+
+	<select id="selectNextReconSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(RECON_SEQ), 0) + 1 FROM TB_ST_SOURCE_FILE_RECON WHERE RECON_DT = #{stdDt}
+	</select>
+
+	<select id="selectNextErrSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(ERR_SEQ), 0) + 1 FROM TB_ST_SOURCE_FILE_ERR WHERE SRC_FILE_NO = #{srcFileNo}
+	</select>
+
+</mapper>

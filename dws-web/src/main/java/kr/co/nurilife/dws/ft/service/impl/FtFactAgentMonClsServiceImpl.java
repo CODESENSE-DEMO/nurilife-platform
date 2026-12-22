@@ -1,0 +1,115 @@
+package kr.co.nurilife.dws.ft.service.impl;
+
+import java.util.List;
+
+import javax.annotation.Resource;
+
+import kr.co.nurilife.dws.ft.service.FtFactAgentMonClsService;
+import kr.co.nurilife.dws.ft.service.FtFactAgentMonClsVO;
+import kr.co.nurilife.common.vo.CmmDefaultVO;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+import egovframework.rte.fdl.cmmn.EgovAbstractServiceImpl;
+
+/**
+ * @Class Name : FtFactAgentMonClsServiceImpl.java
+ * @Description : 설계사실적팩트 월마감 Business Implement Class
+ * @Modification Information
+ * @
+ * @  수정일          수정자         수정내용
+ * @ ------------   --------    ---------------------------
+ * @ 2017.01.26     한승우         최초생성
+ * @ 2023.09.01     오지은         CSR-2023-0327 컬럼 추가에 따른 수정
+ *
+ * @author 누리생명 정보계시스템 개발팀 (한승우)
+ * @since 2017.01.26
+ * @version 1.0
+ * @see
+ *
+ *  Copyright (C) by NURI LIFE INSURANCE All right reserved.
+ */
+@Service("ftFactAgentMonClsService")
+public class FtFactAgentMonClsServiceImpl extends EgovAbstractServiceImpl implements FtFactAgentMonClsService {
+
+	private static final Logger LOGGER = LoggerFactory.getLogger(FtFactAgentMonClsServiceImpl.class);
+
+	/** FtFactAgentMonClsMapper */
+	@Resource(name = "ftFactAgentMonClsMapper")
+	private FtFactAgentMonClsMapper ftFactAgentMonClsMapper;
+
+	/**
+	 * 설계사실적팩트 월마감을(를) 등록한다.
+	 * @param vo - 등록할 정보가 담긴 FtFactAgentMonClsVO
+	 * @return 등록 결과
+	 * @exception Exception
+	 */
+	@Override
+	public String registFtFactAgentMonCls(FtFactAgentMonClsVO vo) throws Exception {
+		LOGGER.debug("등록 요청 : {}", vo.getClass().getSimpleName());
+
+		ftFactAgentMonClsMapper.registFtFactAgentMonCls(vo);
+		return vo.getCloseYm();
+	}
+
+	/**
+	 * 설계사실적팩트 월마감을(를) 수정한다.
+	 * @param vo - 수정할 정보가 담긴 FtFactAgentMonClsVO
+	 * @return void형
+	 * @exception Exception
+	 */
+	@Override
+	public void modifyFtFactAgentMonCls(FtFactAgentMonClsVO vo) throws Exception {
+		ftFactAgentMonClsMapper.modifyFtFactAgentMonCls(vo);
+	}
+
+	/**
+	 * 설계사실적팩트 월마감을(를) 삭제한다.
+	 * @param vo - 삭제할 정보가 담긴 FtFactAgentMonClsVO
+	 * @return void형
+	 * @exception Exception
+	 */
+	@Override
+	public void removeFtFactAgentMonCls(FtFactAgentMonClsVO vo) throws Exception {
+		ftFactAgentMonClsMapper.removeFtFactAgentMonCls(vo);
+	}
+
+	/**
+	 * 설계사실적팩트 월마감을(를) 조회한다.
+	 * @param vo - 조회할 정보가 담긴 FtFactAgentMonClsVO
+	 * @return 조회한 설계사실적팩트 월마감
+	 * @exception Exception
+	 */
+	@Override
+	public FtFactAgentMonClsVO retrieveFtFactAgentMonCls(FtFactAgentMonClsVO vo) throws Exception {
+		FtFactAgentMonClsVO resultVO = ftFactAgentMonClsMapper.retrieveFtFactAgentMonCls(vo);
+		if (resultVO == null)
+			throw processException("info.nodata.msg");
+		return resultVO;
+	}
+
+	/**
+	 * 설계사실적팩트 월마감 목록을 조회한다.
+	 * @param searchVO - 조회할 정보가 담긴 VO
+	 * @return 설계사실적팩트 월마감 목록
+	 * @exception Exception
+	 */
+	@Override
+	public List<?> retrieveFtFactAgentMonClsList(CmmDefaultVO searchVO) throws Exception {
+		return ftFactAgentMonClsMapper.retrieveFtFactAgentMonClsList(searchVO);
+	}
+
+	/**
+	 * 설계사실적팩트 월마감 총 갯수를 조회한다.
+	 * @param searchVO - 조회할 정보가 담긴 VO
+	 * @return 설계사실적팩트 월마감 총 갯수
+	 * @exception
+	 */
+	@Override
+	public int retrieveFtFactAgentMonClsListCnt(CmmDefaultVO searchVO) {
+		return ftFactAgentMonClsMapper.retrieveFtFactAgentMonClsListCnt(searchVO);
+	}
+
+}

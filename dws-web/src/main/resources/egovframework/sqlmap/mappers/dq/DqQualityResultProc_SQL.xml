@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 품질점검결과 처리 (TB_DQ_QUALITY_RESULT) SQL Mapper -->
+<mapper namespace="kr.co.nurilife.dws.dq.service.impl.DqQualityResultProcMapper">
+
+	<select id="selectForUpdate" parameterType="string" resultMap="kr.co.nurilife.dws.dq.service.impl.DqQualityResultMapper.dqQualityResult">
+		SELECT * FROM TB_DQ_QUALITY_RESULT WHERE DQ_RESULT_NO = #{dqResultNo} FOR UPDATE
+	</select>
+
+	<update id="updateStatus" parameterType="map">
+		UPDATE TB_DQ_QUALITY_RESULT
+		SET STAT_CD = #{aftStatCd}
+		  , PROC_USER_ID = #{userId}
+		  , UPD_ID = #{userId}
+		  , UPD_DT = SYSDATE
+		WHERE DQ_RESULT_NO = #{dqResultNo}
+		  AND STAT_CD = #{befStatCd}
+	</update>
+
+	<select id="selectStatusSummary" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+		SELECT STAT_CD, COUNT(*) AS CNT, 0 AS AMT, MIN(CHECK_DT) AS MIN_DT, MAX(CHECK_DT) AS MAX_DT
+		FROM TB_DQ_QUALITY_RESULT
+		WHERE 1=1
+		<if test="searchStartDt != null and searchStartDt != ''">
+		  AND CHECK_DT &gt;= #{searchStartDt}
+		</if>
+		<if test="searchEndDt != null and searchEndDt != ''">
+		  AND CHECK_DT &lt;= #{searchEndDt}
+		</if>
+		GROUP BY STAT_CD
+		ORDER BY STAT_CD
+	</select>
+
+	<select id="selectOverdue" parameterType="map" resultMap="kr.co.nurilife.dws.dq.service.impl.DqQualityResultMapper.dqQualityResult">
+		SELECT * FROM TB_DQ_QUALITY_RESULT
+		WHERE CHECK_DT &lt; #{limitDt}
+		  AND STAT_CD IN
+		<foreach collection="openStates" item="state" open="(" separator="," close=")">#{state}</foreach>
+		ORDER BY CHECK_DT, DQ_RESULT_NO
+	</select>
+
+	<select id="selectForExport" parameterType="string" resultMap="kr.co.nurilife.dws.dq.service.impl.DqQualityResultMapper.dqQualityResult">
+		SELECT * FROM TB_DQ_QUALITY_RESULT
+		WHERE CHECK_DT = #{stdDt}
+		  AND STAT_CD NOT IN ('09')
+		ORDER BY DQ_RESULT_NO
+	</select>
+
+	<select id="selectNextHistSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(HIST_SEQ), 0) + 1 FROM TB_DQ_QUALITY_RESULT_HIST WHERE DQ_RESULT_NO = #{dqResultNo}
+	</select>
+
+	<select id="selectHistory" parameterType="string" resultType="egovMap">
+		SELECT HIST_SEQ, CHG_TYPE_CD, BEF_VALUE_CN, AFT_VALUE_CN, CHG_REASON_CN, CHG_USER_ID, CHG_DT
+		FROM TB_DQ_QUALITY_RESULT_HIST
+		WHERE DQ_RESULT_NO = #{dqResultNo}
+		ORDER BY HIST_SEQ DESC
+	</select>
+
+	<select id="selectNextNotiSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(NOTI_SEQ), 0) + 1 FROM TB_DQ_QUALITY_RESULT_NOTI WHERE DQ_RESULT_NO = #{dqResultNo}
+	</select>
+
+	<select id="selectNextErrSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(ERR_SEQ), 0) + 1 FROM TB_DQ_QUALITY_RESULT_ERR WHERE DQ_RESULT_NO = #{dqResultNo}
+	</select>
+
+</mapper>

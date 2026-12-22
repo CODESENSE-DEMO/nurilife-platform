@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 설계사실적팩트 처리 (TB_FT_FACT_AGENT) SQL Mapper -->
+<mapper namespace="kr.co.nurilife.dws.ft.service.impl.FtFactAgentProcMapper">
+
+	<select id="selectForUpdate" parameterType="string" resultMap="kr.co.nurilife.dws.ft.service.impl.FtFactAgentMapper.ftFactAgent">
+		SELECT * FROM TB_FT_FACT_AGENT WHERE FACT_AGENT_NO = #{factAgentNo} FOR UPDATE
+	</select>
+
+	<update id="updateStatus" parameterType="map">
+		UPDATE TB_FT_FACT_AGENT
+		SET STAT_CD = #{aftStatCd}
+		  , PROC_USER_ID = #{userId}
+		  , UPD_ID = #{userId}
+		  , UPD_DT = SYSDATE
+		WHERE FACT_AGENT_NO = #{factAgentNo}
+		  AND STAT_CD = #{befStatCd}
+	</update>
+
+	<select id="selectStatusSummary" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+		SELECT STAT_CD, COUNT(*) AS CNT, NVL(SUM(PREM_AMT), 0) AS AMT, MIN(BASE_DT) AS MIN_DT, MAX(BASE_DT) AS MAX_DT
+		FROM TB_FT_FACT_AGENT
+		WHERE 1=1
+		<if test="searchStartDt != null and searchStartDt != ''">
+		  AND BASE_DT &gt;= #{searchStartDt}
+		</if>
+		<if test="searchEndDt != null and searchEndDt != ''">
+		  AND BASE_DT &lt;= #{searchEndDt}
+		</if>
+		GROUP BY STAT_CD
+		ORDER BY STAT_CD
+	</select>
+
+	<select id="selectOverdue" parameterType="map" resultMap="kr.co.nurilife.dws.ft.service.impl.FtFactAgentMapper.ftFactAgent">
+		SELECT * FROM TB_FT_FACT_AGENT
+		WHERE BASE_DT &lt; #{limitDt}
+		  AND STAT_CD IN
+		<foreach collection="openStates" item="state" open="(" separator="," close=")">#{state}</foreach>
+		ORDER BY BASE_DT, FACT_AGENT_NO
+	</select>
+
+	<select id="selectForExport" parameterType="string" resultMap="kr.co.nurilife.dws.ft.service.impl.FtFactAgentMapper.ftFactAgent">
+		SELECT * FROM TB_FT_FACT_AGENT
+		WHERE BASE_DT = #{stdDt}
+		  AND STAT_CD NOT IN ('09')
+		ORDER BY FACT_AGENT_NO
+	</select>
+
+	<select id="selectNextHistSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(HIST_SEQ), 0) + 1 FROM TB_FT_FACT_AGENT_HIST WHERE FACT_AGENT_NO = #{factAgentNo}
+	</select>
+
+	<select id="selectHistory" parameterType="string" resultType="egovMap">
+		SELECT HIST_SEQ, CHG_TYPE_CD, BEF_VALUE_CN, AFT_VALUE_CN, CHG_REASON_CN, CHG_USER_ID, CHG_DT
+		FROM TB_FT_FACT_AGENT_HIST
+		WHERE FACT_AGENT_NO = #{factAgentNo}
+		ORDER BY HIST_SEQ DESC
+	</select>
+
+	<delete id="deleteDaySum" parameterType="string">
+		DELETE FROM TB_FT_FACT_AGENT_DAY_SUM WHERE SUM_DT = #{stdDt}
+	</delete>
+
+	<!-- 월초부터 당일까지 읽어 당일/전일/월누계를 한 번에 만든다 -->
+	<insert id="insertDaySum" parameterType="map">
+		INSERT INTO TB_FT_FACT_AGENT_DAY_SUM
+			( SUM_DT, SUM_ORG_CD, SUM_GUBUN_CD, NEW_CNT, DONE_CNT, CANCEL_CNT, SUM_CNT, SUM_AMT
+			, BEF_DAY_CNT, BEF_DAY_AMT, MON_ACCUM_CNT, MON_ACCUM_AMT, JOB_RUN_NO, REG_ID, REG_DT, UPD_ID, UPD_DT )
+		SELECT #{stdDt}, X.ORG_CD, X.GUBUN_CD
+			 , SUM(CASE WHEN X.DT = #{stdDt} AND X.STAT_CD NOT IN ('05', '09') THEN 1 ELSE 0 END)
+			 , SUM(CASE WHEN X.DT = #{stdDt} AND X.STAT_CD = '05' THEN 1 ELSE 0 END)
+			 , SUM(CASE WHEN X.DT = #{stdDt} AND X.STAT_CD IN ('09') THEN 1 ELSE 0 END)
+			 , SUM(CASE WHEN X.DT = #{stdDt} THEN 1 ELSE 0 END)
+			 , SUM(CASE WHEN X.DT = #{stdDt} THEN X.AMT ELSE 0 END)
+			 , SUM(CASE WHEN X.DT = #{befDt} THEN 1 ELSE 0 END)
+			 , SUM(CASE WHEN X.DT = #{befDt} THEN X.AMT ELSE 0 END)
+			 , SUM(CASE WHEN X.DT &gt;= #{monthStartDt} THEN 1 ELSE 0 END)
+			 , SUM(CASE WHEN X.DT &gt;= #{monthStartDt} THEN X.AMT ELSE 0 END)
+			 , #{jobRunNo}, 'BATCH', SYSDATE, 'BATCH', SYSDATE
+		FROM (
+			SELECT A.BASE_DT AS DT, 'ALL' AS ORG_CD, '00' AS GUBUN_CD, A.STAT_CD, NVL(A.PREM_AMT, 0) AS AMT
+			FROM TB_FT_FACT_AGENT A
+			WHERE (A.BASE_DT BETWEEN #{monthStartDt} AND #{stdDt} OR A.BASE_DT = #{befDt})
+		) X
+		GROUP BY X.ORG_CD, X.GUBUN_CD
+	</insert>
+
+	<select id="selectClosedCnt" parameterType="string" resultType="int">
+		SELECT COUNT(*) FROM TB_FT_FACT_AGENT_MON_CLS WHERE CLOSE_YM = #{closeYm} AND CLOSE_YN = 'Y'
+	</select>
+
+	<select id="selectReopenCnt" parameterType="string" resultType="int">
+		SELECT NVL(MAX(REOPEN_CNT), 0) FROM TB_FT_FACT_AGENT_MON_CLS WHERE CLOSE_YM = #{closeYm}
+	</select>
+
+	<delete id="deleteMonCls" parameterType="string">
+		DELETE FROM TB_FT_FACT_AGENT_MON_CLS WHERE CLOSE_YM = #{closeYm}
+	</delete>
+
+	<!-- 당월 발생이 없어도 전월 기말이 있으면 이월되도록 전월 마감과 UNION -->
+	<insert id="insertMonCls" parameterType="map">
+		INSERT INTO TB_FT_FACT_AGENT_MON_CLS
+			( CLOSE_YM, CLOSE_ORG_CD, SUM_GUBUN_CD, OPEN_CNT, OPEN_AMT, INC_AMT, DEC_AMT, CLOSE_CNT, CLOSE_AMT
+			, CLOSE_USER_ID, CLOSE_DT, CLOSE_YN, REOPEN_CNT, REG_ID, REG_DT, UPD_ID, UPD_DT )
+		SELECT #{closeYm}, X.ORG_CD, X.GUBUN_CD
+			 , SUM(X.OPEN_CNT), SUM(X.OPEN_AMT), SUM(X.INC_AMT), SUM(X.DEC_AMT)
+			 , SUM(X.OPEN_CNT + X.INC_CNT - X.DEC_CNT), SUM(X.OPEN_AMT + X.INC_AMT - X.DEC_AMT)
+			 , #{userId}, #{closeDt}, 'Y', #{reopenCnt}, #{userId}, SYSDATE, #{userId}, SYSDATE
+		FROM (
+			SELECT 'ALL' AS ORG_CD, '00' AS GUBUN_CD, 0 AS OPEN_CNT, 0 AS OPEN_AMT
+				 , 1 AS INC_CNT, NVL(A.PREM_AMT, 0) AS INC_AMT
+				 , CASE WHEN A.STAT_CD IN ('09') THEN 1 ELSE 0 END AS DEC_CNT
+				 , CASE WHEN A.STAT_CD IN ('09') THEN NVL(A.PREM_AMT, 0) ELSE 0 END AS DEC_AMT
+			FROM TB_FT_FACT_AGENT A
+			WHERE SUBSTR(A.BASE_DT, 1, 6) = #{closeYm}
+			UNION ALL
+			SELECT P.CLOSE_ORG_CD, P.SUM_GUBUN_CD, P.CLOSE_CNT, P.CLOSE_AMT, 0, 0, 0, 0
+			FROM TB_FT_FACT_AGENT_MON_CLS P
+			WHERE P.CLOSE_YM = #{befYm}
+		) X
+		GROUP BY X.ORG_CD, X.GUBUN_CD
+	</insert>
+
+	<update id="updateMonClsReopen" parameterType="map">
+		UPDATE TB_FT_FACT_AGENT_MON_CLS
+		SET CLOSE_YN = 'N', REOPEN_CNT = NVL(REOPEN_CNT, 0) + 1, UPD_ID = #{userId}, UPD_DT = SYSDATE
+		WHERE CLOSE_YM = #{closeYm} AND CLOSE_YN = 'Y'
+	</update>
+
+	<select id="selectNextCrctSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(CRCT_SEQ), 0) + 1 FROM TB_FT_FACT_AGENT_CRCT WHERE FACT_AGENT_NO = #{factAgentNo}
+	</select>
+
+	<update id="updateCorrectValue" parameterType="map">
+		UPDATE TB_FT_FACT_AGENT SET PREM_AMT = #{aftValue}, UPD_ID = #{userId}, UPD_DT = SYSDATE WHERE FACT_AGENT_NO = #{factAgentNo}
+	</update>
+
+</mapper>

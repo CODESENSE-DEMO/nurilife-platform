@@ -1,0 +1,114 @@
+package kr.co.nurilife.dws.dm.service.impl;
+
+import java.util.List;
+
+import javax.annotation.Resource;
+
+import kr.co.nurilife.dws.dm.service.DmDimCustomerHistService;
+import kr.co.nurilife.dws.dm.service.DmDimCustomerHistVO;
+import kr.co.nurilife.common.vo.CmmDefaultVO;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+import egovframework.rte.fdl.cmmn.EgovAbstractServiceImpl;
+
+/**
+ * @Class Name : DmDimCustomerHistServiceImpl.java
+ * @Description : 고객차원 변경이력 Business Implement Class
+ * @Modification Information
+ * @
+ * @  수정일          수정자         수정내용
+ * @ ------------   --------    ---------------------------
+ * @ 2017.01.19     최동욱         최초생성
+ *
+ * @author 누리생명 정보계시스템 개발팀 (최동욱)
+ * @since 2017.01.19
+ * @version 1.0
+ * @see
+ *
+ *  Copyright (C) by NURI LIFE INSURANCE All right reserved.
+ */
+@Service("dmDimCustomerHistService")
+public class DmDimCustomerHistServiceImpl extends EgovAbstractServiceImpl implements DmDimCustomerHistService {
+
+	private static final Logger LOGGER = LoggerFactory.getLogger(DmDimCustomerHistServiceImpl.class);
+
+	/** DmDimCustomerHistMapper */
+	@Resource(name = "dmDimCustomerHistMapper")
+	private DmDimCustomerHistMapper dmDimCustomerHistMapper;
+
+	/**
+	 * 고객차원 변경이력을(를) 등록한다.
+	 * @param vo - 등록할 정보가 담긴 DmDimCustomerHistVO
+	 * @return 등록 결과
+	 * @exception Exception
+	 */
+	@Override
+	public String registDmDimCustomerHist(DmDimCustomerHistVO vo) throws Exception {
+		LOGGER.debug("등록 요청 : {}", vo.getClass().getSimpleName());
+
+		dmDimCustomerHistMapper.registDmDimCustomerHist(vo);
+		return vo.getCustKey();
+	}
+
+	/**
+	 * 고객차원 변경이력을(를) 수정한다.
+	 * @param vo - 수정할 정보가 담긴 DmDimCustomerHistVO
+	 * @return void형
+	 * @exception Exception
+	 */
+	@Override
+	public void modifyDmDimCustomerHist(DmDimCustomerHistVO vo) throws Exception {
+		dmDimCustomerHistMapper.modifyDmDimCustomerHist(vo);
+	}
+
+	/**
+	 * 고객차원 변경이력을(를) 삭제한다.
+	 * @param vo - 삭제할 정보가 담긴 DmDimCustomerHistVO
+	 * @return void형
+	 * @exception Exception
+	 */
+	@Override
+	public void removeDmDimCustomerHist(DmDimCustomerHistVO vo) throws Exception {
+		dmDimCustomerHistMapper.removeDmDimCustomerHist(vo);
+	}
+
+	/**
+	 * 고객차원 변경이력을(를) 조회한다.
+	 * @param vo - 조회할 정보가 담긴 DmDimCustomerHistVO
+	 * @return 조회한 고객차원 변경이력
+	 * @exception Exception
+	 */
+	@Override
+	public DmDimCustomerHistVO retrieveDmDimCustomerHist(DmDimCustomerHistVO vo) throws Exception {
+		DmDimCustomerHistVO resultVO = dmDimCustomerHistMapper.retrieveDmDimCustomerHist(vo);
+		if (resultVO == null)
+			throw processException("info.nodata.msg");
+		return resultVO;
+	}
+
+	/**
+	 * 고객차원 변경이력 목록을 조회한다.
+	 * @param searchVO - 조회할 정보가 담긴 VO
+	 * @return 고객차원 변경이력 목록
+	 * @exception Exception
+	 */
+	@Override
+	public List<?> retrieveDmDimCustomerHistList(CmmDefaultVO searchVO) throws Exception {
+		return dmDimCustomerHistMapper.retrieveDmDimCustomerHistList(searchVO);
+	}
+
+	/**
+	 * 고객차원 변경이력 총 갯수를 조회한다.
+	 * @param searchVO - 조회할 정보가 담긴 VO
+	 * @return 고객차원 변경이력 총 갯수
+	 * @exception
+	 */
+	@Override
+	public int retrieveDmDimCustomerHistListCnt(CmmDefaultVO searchVO) {
+		return dmDimCustomerHistMapper.retrieveDmDimCustomerHistListCnt(searchVO);
+	}
+
+}

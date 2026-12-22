@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	컬럼메타 첨부 (TB_GV_META_COLUMN_ATCH) SQL Mapper
+	작성자 : 박지영
+-->
+<mapper namespace="kr.co.nurilife.dws.gv.service.impl.GvMetaColumnAtchMapper">
+
+	<resultMap id="gvMetaColumnAtch" type="kr.co.nurilife.dws.gv.service.GvMetaColumnAtchVO">
+		<result property="metaNo" column="META_NO"/>
+		<result property="atchSeq" column="ATCH_SEQ"/>
+		<result property="tableNm" column="TABLE_NM"/>
+		<result property="registDt" column="REGIST_DT"/>
+		<result property="atchTypeCd" column="ATCH_TYPE_CD"/>
+		<result property="atchFileId" column="ATCH_FILE_ID"/>
+		<result property="orignlFileNm" column="ORIGNL_FILE_NM"/>
+		<result property="fileExtsn" column="FILE_EXTSN"/>
+		<result property="fileSize" column="FILE_SIZE"/>
+		<result property="uploadUserId" column="UPLOAD_USER_ID"/>
+		<result property="uploadDt" column="UPLOAD_DT"/>
+		<result property="delYn" column="DEL_YN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registGvMetaColumnAtch" parameterType="kr.co.nurilife.dws.gv.service.GvMetaColumnAtchVO">
+
+			INSERT INTO TB_GV_META_COLUMN_ATCH
+				( META_NO
+				  , ATCH_SEQ
+				  , TABLE_NM
+				  , REGIST_DT
+				  , ATCH_TYPE_CD
+				  , ATCH_FILE_ID
+				  , ORIGNL_FILE_NM
+				  , FILE_EXTSN
+				  , FILE_SIZE
+				  , UPLOAD_USER_ID
+				  , UPLOAD_DT
+				  , DEL_YN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{metaNo}
+				  , #{atchSeq}
+				  , #{tableNm}
+				  , #{registDt}
+				  , #{atchTypeCd}
+				  , #{atchFileId}
+				  , #{orignlFileNm}
+				  , #{fileExtsn}
+				  , #{fileSize}
+				  , #{uploadUserId}
+				  , #{uploadDt}
+				  , #{delYn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyGvMetaColumnAtch" parameterType="kr.co.nurilife.dws.gv.service.GvMetaColumnAtchVO">
+
+			UPDATE TB_GV_META_COLUMN_ATCH
+			SET TABLE_NM = #{tableNm},
+			   REGIST_DT = #{registDt},
+			   ATCH_TYPE_CD = #{atchTypeCd},
+			   ATCH_FILE_ID = #{atchFileId},
+			   ORIGNL_FILE_NM = #{orignlFileNm},
+			   FILE_EXTSN = #{fileExtsn},
+			   FILE_SIZE = #{fileSize},
+			   UPLOAD_USER_ID = #{uploadUserId},
+			   UPLOAD_DT = #{uploadDt},
+			   DEL_YN = #{delYn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE META_NO = #{metaNo}
+		   AND ATCH_SEQ = #{atchSeq}
+
+	</update>
+
+	<delete id="removeGvMetaColumnAtch" parameterType="kr.co.nurilife.dws.gv.service.GvMetaColumnAtchVO">
+
+			DELETE FROM TB_GV_META_COLUMN_ATCH
+			WHERE META_NO = #{metaNo}
+		   AND ATCH_SEQ = #{atchSeq}
+
+	</delete>
+
+	<select id="retrieveGvMetaColumnAtch" parameterType="kr.co.nurilife.dws.gv.service.GvMetaColumnAtchVO" resultMap="gvMetaColumnAtch">
+
+			SELECT
+				META_NO
+				, ATCH_SEQ
+				, TABLE_NM
+				, REGIST_DT
+				, ATCH_TYPE_CD
+				, ATCH_FILE_ID
+				, ORIGNL_FILE_NM
+				, FILE_EXTSN
+				, FILE_SIZE
+				, UPLOAD_USER_ID
+				, UPLOAD_DT
+				, DEL_YN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_GV_META_COLUMN_ATCH
+			WHERE META_NO = #{metaNo}
+		   AND ATCH_SEQ = #{atchSeq}
+
+	</select>
+
+	<select id="retrieveGvMetaColumnAtchList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.META_NO,
+						  A.ATCH_SEQ,
+						  A.TABLE_NM,
+						  A.REGIST_DT,
+						  A.ATCH_TYPE_CD,
+						  A.ATCH_FILE_ID,
+						  A.ORIGNL_FILE_NM,
+						  A.FILE_EXTSN,
+						  A.FILE_SIZE,
+						  A.UPLOAD_USER_ID,
+						  A.UPLOAD_DT,
+						  A.DEL_YN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_GV_META_COLUMN_ATCH A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				META_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				TABLE_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY META_NO, ATCH_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveGvMetaColumnAtchListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_GV_META_COLUMN_ATCH A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				META_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				TABLE_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

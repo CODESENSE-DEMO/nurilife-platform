@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	조직차원 (TB_DM_DIM_ORG) SQL Mapper
+	작성자 : 조은비
+-->
+<mapper namespace="kr.co.nurilife.dws.dm.service.impl.DmDimOrgMapper">
+
+	<resultMap id="dmDimOrg" type="kr.co.nurilife.dws.dm.service.DmDimOrgVO">
+		<result property="orgKey" column="ORG_KEY"/>
+		<result property="orgCd" column="ORG_CD"/>
+		<result property="orgNm" column="ORG_NM"/>
+		<result property="upperOrgCd" column="UPPER_ORG_CD"/>
+		<result property="orgLevel" column="ORG_LEVEL"/>
+		<result property="orgTypeCd" column="ORG_TYPE_CD"/>
+		<result property="validStartDt" column="VALID_START_DT"/>
+		<result property="validEndDt" column="VALID_END_DT"/>
+		<result property="headCnt" column="HEAD_CNT"/>
+		<result property="closeYn" column="CLOSE_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registDmDimOrg" parameterType="kr.co.nurilife.dws.dm.service.DmDimOrgVO">
+
+			INSERT INTO TB_DM_DIM_ORG
+				( ORG_KEY
+				  , ORG_CD
+				  , ORG_NM
+				  , UPPER_ORG_CD
+				  , ORG_LEVEL
+				  , ORG_TYPE_CD
+				  , VALID_START_DT
+				  , VALID_END_DT
+				  , HEAD_CNT
+				  , CLOSE_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{orgKey}
+				  , #{orgCd}
+				  , #{orgNm}
+				  , #{upperOrgCd}
+				  , #{orgLevel}
+				  , #{orgTypeCd}
+				  , #{validStartDt}
+				  , #{validEndDt}
+				  , #{headCnt}
+				  , #{closeYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyDmDimOrg" parameterType="kr.co.nurilife.dws.dm.service.DmDimOrgVO">
+
+			UPDATE TB_DM_DIM_ORG
+			SET ORG_CD = #{orgCd},
+			   ORG_NM = #{orgNm},
+			   UPPER_ORG_CD = #{upperOrgCd},
+			   ORG_LEVEL = #{orgLevel},
+			   ORG_TYPE_CD = #{orgTypeCd},
+			   VALID_START_DT = #{validStartDt},
+			   VALID_END_DT = #{validEndDt},
+			   HEAD_CNT = #{headCnt},
+			   CLOSE_YN = #{closeYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE ORG_KEY = #{orgKey}
+
+	</update>
+
+	<delete id="removeDmDimOrg" parameterType="kr.co.nurilife.dws.dm.service.DmDimOrgVO">
+
+			DELETE FROM TB_DM_DIM_ORG
+			WHERE ORG_KEY = #{orgKey}
+
+	</delete>
+
+	<select id="retrieveDmDimOrg" parameterType="kr.co.nurilife.dws.dm.service.DmDimOrgVO" resultMap="dmDimOrg">
+
+			SELECT
+				ORG_KEY
+				, ORG_CD
+				, ORG_NM
+				, UPPER_ORG_CD
+				, ORG_LEVEL
+				, ORG_TYPE_CD
+				, VALID_START_DT
+				, VALID_END_DT
+				, HEAD_CNT
+				, CLOSE_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_DM_DIM_ORG
+			WHERE ORG_KEY = #{orgKey}
+
+	</select>
+
+	<select id="retrieveDmDimOrgList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.ORG_KEY,
+						  A.ORG_CD,
+						  A.ORG_NM,
+						  A.UPPER_ORG_CD,
+						  A.ORG_LEVEL,
+						  A.ORG_TYPE_CD,
+						  A.VALID_START_DT,
+						  A.VALID_END_DT,
+						  A.HEAD_CNT,
+						  A.CLOSE_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_DM_DIM_ORG A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				ORG_KEY LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				ORG_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY ORG_KEY DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveDmDimOrgListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_DM_DIM_ORG A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				ORG_KEY LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				ORG_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

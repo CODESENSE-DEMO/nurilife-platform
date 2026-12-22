@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	유지율지표 (TB_KP_PERSISTENCY) SQL Mapper
+	작성자 : 정수진
+-->
+<mapper namespace="kr.co.nurilife.dws.kp.service.impl.KpPersistencyMapper">
+
+	<resultMap id="kpPersistency" type="kr.co.nurilife.dws.kp.service.KpPersistencyVO">
+		<result property="persistNo" column="PERSIST_NO"/>
+		<result property="persistNm" column="PERSIST_NM"/>
+		<result property="baseYm" column="BASE_YM"/>
+		<result property="baseDt" column="BASE_DT"/>
+		<result property="termMm" column="TERM_MM"/>
+		<result property="startCnt" column="START_CNT"/>
+		<result property="keepCnt" column="KEEP_CNT"/>
+		<result property="startAmt" column="START_AMT"/>
+		<result property="keepAmt" column="KEEP_AMT"/>
+		<result property="persistRate" column="PERSIST_RATE"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registKpPersistency" parameterType="kr.co.nurilife.dws.kp.service.KpPersistencyVO">
+
+			INSERT INTO TB_KP_PERSISTENCY
+				( PERSIST_NO
+				  , PERSIST_NM
+				  , BASE_YM
+				  , BASE_DT
+				  , TERM_MM
+				  , START_CNT
+				  , KEEP_CNT
+				  , START_AMT
+				  , KEEP_AMT
+				  , PERSIST_RATE
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{persistNo}
+				  , #{persistNm}
+				  , #{baseYm}
+				  , #{baseDt}
+				  , #{termMm}
+				  , #{startCnt}
+				  , #{keepCnt}
+				  , #{startAmt}
+				  , #{keepAmt}
+				  , #{persistRate}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyKpPersistency" parameterType="kr.co.nurilife.dws.kp.service.KpPersistencyVO">
+
+			UPDATE TB_KP_PERSISTENCY
+			SET PERSIST_NM = #{persistNm},
+			   BASE_YM = #{baseYm},
+			   BASE_DT = #{baseDt},
+			   TERM_MM = #{termMm},
+			   START_CNT = #{startCnt},
+			   KEEP_CNT = #{keepCnt},
+			   START_AMT = #{startAmt},
+			   KEEP_AMT = #{keepAmt},
+			   PERSIST_RATE = #{persistRate},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE PERSIST_NO = #{persistNo}
+
+	</update>
+
+	<delete id="removeKpPersistency" parameterType="kr.co.nurilife.dws.kp.service.KpPersistencyVO">
+
+			DELETE FROM TB_KP_PERSISTENCY
+			WHERE PERSIST_NO = #{persistNo}
+
+	</delete>
+
+	<select id="retrieveKpPersistency" parameterType="kr.co.nurilife.dws.kp.service.KpPersistencyVO" resultMap="kpPersistency">
+
+			SELECT
+				PERSIST_NO
+				, PERSIST_NM
+				, BASE_YM
+				, BASE_DT
+				, TERM_MM
+				, START_CNT
+				, KEEP_CNT
+				, START_AMT
+				, KEEP_AMT
+				, PERSIST_RATE
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_KP_PERSISTENCY
+			WHERE PERSIST_NO = #{persistNo}
+
+	</select>
+
+	<select id="retrieveKpPersistencyList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.PERSIST_NO,
+						  A.PERSIST_NM,
+						  A.BASE_YM,
+						  A.BASE_DT,
+						  A.TERM_MM,
+						  A.START_CNT,
+						  A.KEEP_CNT,
+						  A.START_AMT,
+						  A.KEEP_AMT,
+						  A.PERSIST_RATE,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_KP_PERSISTENCY A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				PERSIST_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				PERSIST_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY PERSIST_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveKpPersistencyListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_KP_PERSISTENCY A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				PERSIST_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				PERSIST_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

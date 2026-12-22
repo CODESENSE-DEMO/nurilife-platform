@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	수입보험료팩트 (TB_FT_FACT_PREMIUM) SQL Mapper
+	작성자 : 신미경
+-->
+<mapper namespace="kr.co.nurilife.dws.ft.service.impl.FtFactPremiumMapper">
+
+	<resultMap id="ftFactPremium" type="kr.co.nurilife.dws.ft.service.FtFactPremiumVO">
+		<result property="factPremNo" column="FACT_PREM_NO"/>
+		<result property="baseDt" column="BASE_DT"/>
+		<result property="prodKey" column="PROD_KEY"/>
+		<result property="channelCd" column="CHANNEL_CD"/>
+		<result property="premNm" column="PREM_NM"/>
+		<result property="firstPremAmt" column="FIRST_PREM_AMT"/>
+		<result property="contPremAmt" column="CONT_PREM_AMT"/>
+		<result property="unpaidAmt" column="UNPAID_AMT"/>
+		<result property="payCnt" column="PAY_CNT"/>
+		<result property="adjustYn" column="ADJUST_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registFtFactPremium" parameterType="kr.co.nurilife.dws.ft.service.FtFactPremiumVO">
+
+			INSERT INTO TB_FT_FACT_PREMIUM
+				( FACT_PREM_NO
+				  , BASE_DT
+				  , PROD_KEY
+				  , CHANNEL_CD
+				  , PREM_NM
+				  , FIRST_PREM_AMT
+				  , CONT_PREM_AMT
+				  , UNPAID_AMT
+				  , PAY_CNT
+				  , ADJUST_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{factPremNo}
+				  , #{baseDt}
+				  , #{prodKey}
+				  , #{channelCd}
+				  , #{premNm}
+				  , #{firstPremAmt}
+				  , #{contPremAmt}
+				  , #{unpaidAmt}
+				  , #{payCnt}
+				  , #{adjustYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyFtFactPremium" parameterType="kr.co.nurilife.dws.ft.service.FtFactPremiumVO">
+
+			UPDATE TB_FT_FACT_PREMIUM
+			SET BASE_DT = #{baseDt},
+			   PROD_KEY = #{prodKey},
+			   CHANNEL_CD = #{channelCd},
+			   PREM_NM = #{premNm},
+			   FIRST_PREM_AMT = #{firstPremAmt},
+			   CONT_PREM_AMT = #{contPremAmt},
+			   UNPAID_AMT = #{unpaidAmt},
+			   PAY_CNT = #{payCnt},
+			   ADJUST_YN = #{adjustYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE FACT_PREM_NO = #{factPremNo}
+
+	</update>
+
+	<delete id="removeFtFactPremium" parameterType="kr.co.nurilife.dws.ft.service.FtFactPremiumVO">
+
+			DELETE FROM TB_FT_FACT_PREMIUM
+			WHERE FACT_PREM_NO = #{factPremNo}
+
+	</delete>
+
+	<select id="retrieveFtFactPremium" parameterType="kr.co.nurilife.dws.ft.service.FtFactPremiumVO" resultMap="ftFactPremium">
+
+			SELECT
+				FACT_PREM_NO
+				, BASE_DT
+				, PROD_KEY
+				, CHANNEL_CD
+				, PREM_NM
+				, FIRST_PREM_AMT
+				, CONT_PREM_AMT
+				, UNPAID_AMT
+				, PAY_CNT
+				, ADJUST_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_FT_FACT_PREMIUM
+			WHERE FACT_PREM_NO = #{factPremNo}
+
+	</select>
+
+	<select id="retrieveFtFactPremiumList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.FACT_PREM_NO,
+						  A.BASE_DT,
+						  A.PROD_KEY,
+						  A.CHANNEL_CD,
+						  A.PREM_NM,
+						  A.FIRST_PREM_AMT,
+						  A.CONT_PREM_AMT,
+						  A.UNPAID_AMT,
+						  A.PAY_CNT,
+						  A.ADJUST_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_FT_FACT_PREMIUM A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				FACT_PREM_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				PROD_KEY LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY FACT_PREM_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveFtFactPremiumListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_FT_FACT_PREMIUM A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				FACT_PREM_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				PROD_KEY LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

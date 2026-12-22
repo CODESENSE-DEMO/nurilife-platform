@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	수입보험료팩트 변경이력 (TB_FT_FACT_PREMIUM_HIST) SQL Mapper
+	작성자 : 김성훈
+-->
+<mapper namespace="kr.co.nurilife.dws.ft.service.impl.FtFactPremiumHistMapper">
+
+	<resultMap id="ftFactPremiumHist" type="kr.co.nurilife.dws.ft.service.FtFactPremiumHistVO">
+		<result property="factPremNo" column="FACT_PREM_NO"/>
+		<result property="histSeq" column="HIST_SEQ"/>
+		<result property="premNm" column="PREM_NM"/>
+		<result property="firstPremAmt" column="FIRST_PREM_AMT"/>
+		<result property="chgTypeCd" column="CHG_TYPE_CD"/>
+		<result property="befStatCd" column="BEF_STAT_CD"/>
+		<result property="aftStatCd" column="AFT_STAT_CD"/>
+		<result property="befValueCn" column="BEF_VALUE_CN"/>
+		<result property="aftValueCn" column="AFT_VALUE_CN"/>
+		<result property="chgReasonCn" column="CHG_REASON_CN"/>
+		<result property="chgUserId" column="CHG_USER_ID"/>
+		<result property="chgDt" column="CHG_DT"/>
+		<result property="chgIp" column="CHG_IP"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registFtFactPremiumHist" parameterType="kr.co.nurilife.dws.ft.service.FtFactPremiumHistVO">
+
+			INSERT INTO TB_FT_FACT_PREMIUM_HIST
+				( FACT_PREM_NO
+				  , HIST_SEQ
+				  , PREM_NM
+				  , FIRST_PREM_AMT
+				  , CHG_TYPE_CD
+				  , BEF_STAT_CD
+				  , AFT_STAT_CD
+				  , BEF_VALUE_CN
+				  , AFT_VALUE_CN
+				  , CHG_REASON_CN
+				  , CHG_USER_ID
+				  , CHG_DT
+				  , CHG_IP
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{factPremNo}
+				  , #{histSeq}
+				  , #{premNm}
+				  , #{firstPremAmt}
+				  , #{chgTypeCd}
+				  , #{befStatCd}
+				  , #{aftStatCd}
+				  , #{befValueCn}
+				  , #{aftValueCn}
+				  , #{chgReasonCn}
+				  , #{chgUserId}
+				  , #{chgDt}
+				  , #{chgIp}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyFtFactPremiumHist" parameterType="kr.co.nurilife.dws.ft.service.FtFactPremiumHistVO">
+
+			UPDATE TB_FT_FACT_PREMIUM_HIST
+			SET PREM_NM = #{premNm},
+			   FIRST_PREM_AMT = #{firstPremAmt},
+			   CHG_TYPE_CD = #{chgTypeCd},
+			   BEF_STAT_CD = #{befStatCd},
+			   AFT_STAT_CD = #{aftStatCd},
+			   BEF_VALUE_CN = #{befValueCn},
+			   AFT_VALUE_CN = #{aftValueCn},
+			   CHG_REASON_CN = #{chgReasonCn},
+			   CHG_USER_ID = #{chgUserId},
+			   CHG_DT = #{chgDt},
+			   CHG_IP = #{chgIp}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE FACT_PREM_NO = #{factPremNo}
+		   AND HIST_SEQ = #{histSeq}
+
+	</update>
+
+	<delete id="removeFtFactPremiumHist" parameterType="kr.co.nurilife.dws.ft.service.FtFactPremiumHistVO">
+
+			DELETE FROM TB_FT_FACT_PREMIUM_HIST
+			WHERE FACT_PREM_NO = #{factPremNo}
+		   AND HIST_SEQ = #{histSeq}
+
+	</delete>
+
+	<select id="retrieveFtFactPremiumHist" parameterType="kr.co.nurilife.dws.ft.service.FtFactPremiumHistVO" resultMap="ftFactPremiumHist">
+
+			SELECT
+				FACT_PREM_NO
+				, HIST_SEQ
+				, PREM_NM
+				, FIRST_PREM_AMT
+				, CHG_TYPE_CD
+				, BEF_STAT_CD
+				, AFT_STAT_CD
+				, BEF_VALUE_CN
+				, AFT_VALUE_CN
+				, CHG_REASON_CN
+				, CHG_USER_ID
+				, CHG_DT
+				, CHG_IP
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_FT_FACT_PREMIUM_HIST
+			WHERE FACT_PREM_NO = #{factPremNo}
+		   AND HIST_SEQ = #{histSeq}
+
+	</select>
+
+	<select id="retrieveFtFactPremiumHistList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.FACT_PREM_NO,
+						  A.HIST_SEQ,
+						  A.PREM_NM,
+						  A.FIRST_PREM_AMT,
+						  A.CHG_TYPE_CD,
+						  A.BEF_STAT_CD,
+						  A.AFT_STAT_CD,
+						  A.BEF_VALUE_CN,
+						  A.AFT_VALUE_CN,
+						  A.CHG_REASON_CN,
+						  A.CHG_USER_ID,
+						  A.CHG_DT,
+						  A.CHG_IP,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_FT_FACT_PREMIUM_HIST A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				FACT_PREM_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				PREM_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY FACT_PREM_NO, HIST_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveFtFactPremiumHistListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_FT_FACT_PREMIUM_HIST A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				FACT_PREM_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				PREM_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

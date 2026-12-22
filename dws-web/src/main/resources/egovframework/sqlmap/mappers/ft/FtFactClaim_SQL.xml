@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	보험금팩트 (TB_FT_FACT_CLAIM) SQL Mapper
+	작성자 : 박지영
+-->
+<mapper namespace="kr.co.nurilife.dws.ft.service.impl.FtFactClaimMapper">
+
+	<resultMap id="ftFactClaim" type="kr.co.nurilife.dws.ft.service.FtFactClaimVO">
+		<result property="factClaimNo" column="FACT_CLAIM_NO"/>
+		<result property="baseDt" column="BASE_DT"/>
+		<result property="claimNo" column="CLAIM_NO"/>
+		<result property="prodKey" column="PROD_KEY"/>
+		<result property="claimNm" column="CLAIM_NM"/>
+		<result property="claimCnt" column="CLAIM_CNT"/>
+		<result property="claimAmt" column="CLAIM_AMT"/>
+		<result property="payAmt" column="PAY_AMT"/>
+		<result property="rejectAmt" column="REJECT_AMT"/>
+		<result property="procDays" column="PROC_DAYS"/>
+		<result property="surveyYn" column="SURVEY_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registFtFactClaim" parameterType="kr.co.nurilife.dws.ft.service.FtFactClaimVO">
+
+			INSERT INTO TB_FT_FACT_CLAIM
+				( FACT_CLAIM_NO
+				  , BASE_DT
+				  , CLAIM_NO
+				  , PROD_KEY
+				  , CLAIM_NM
+				  , CLAIM_CNT
+				  , CLAIM_AMT
+				  , PAY_AMT
+				  , REJECT_AMT
+				  , PROC_DAYS
+				  , SURVEY_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{factClaimNo}
+				  , #{baseDt}
+				  , #{claimNo}
+				  , #{prodKey}
+				  , #{claimNm}
+				  , #{claimCnt}
+				  , #{claimAmt}
+				  , #{payAmt}
+				  , #{rejectAmt}
+				  , #{procDays}
+				  , #{surveyYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyFtFactClaim" parameterType="kr.co.nurilife.dws.ft.service.FtFactClaimVO">
+
+			UPDATE TB_FT_FACT_CLAIM
+			SET BASE_DT = #{baseDt},
+			   CLAIM_NO = #{claimNo},
+			   PROD_KEY = #{prodKey},
+			   CLAIM_NM = #{claimNm},
+			   CLAIM_CNT = #{claimCnt},
+			   CLAIM_AMT = #{claimAmt},
+			   PAY_AMT = #{payAmt},
+			   REJECT_AMT = #{rejectAmt},
+			   PROC_DAYS = #{procDays},
+			   SURVEY_YN = #{surveyYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE FACT_CLAIM_NO = #{factClaimNo}
+
+	</update>
+
+	<delete id="removeFtFactClaim" parameterType="kr.co.nurilife.dws.ft.service.FtFactClaimVO">
+
+			DELETE FROM TB_FT_FACT_CLAIM
+			WHERE FACT_CLAIM_NO = #{factClaimNo}
+
+	</delete>
+
+	<select id="retrieveFtFactClaim" parameterType="kr.co.nurilife.dws.ft.service.FtFactClaimVO" resultMap="ftFactClaim">
+
+			SELECT
+				FACT_CLAIM_NO
+				, BASE_DT
+				, CLAIM_NO
+				, PROD_KEY
+				, CLAIM_NM
+				, CLAIM_CNT
+				, CLAIM_AMT
+				, PAY_AMT
+				, REJECT_AMT
+				, PROC_DAYS
+				, SURVEY_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_FT_FACT_CLAIM
+			WHERE FACT_CLAIM_NO = #{factClaimNo}
+
+	</select>
+
+	<select id="retrieveFtFactClaimList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.FACT_CLAIM_NO,
+						  A.BASE_DT,
+						  A.CLAIM_NO,
+						  A.PROD_KEY,
+						  A.CLAIM_NM,
+						  A.CLAIM_CNT,
+						  A.CLAIM_AMT,
+						  A.PAY_AMT,
+						  A.REJECT_AMT,
+						  A.PROC_DAYS,
+						  A.SURVEY_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_FT_FACT_CLAIM A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				FACT_CLAIM_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CLAIM_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY FACT_CLAIM_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveFtFactClaimListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_FT_FACT_CLAIM A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				FACT_CLAIM_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CLAIM_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

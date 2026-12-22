@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	계약팩트 (TB_FT_FACT_CONTRACT) SQL Mapper
+	작성자 : 김성훈
+-->
+<mapper namespace="kr.co.nurilife.dws.ft.service.impl.FtFactContractMapper">
+
+	<resultMap id="ftFactContract" type="kr.co.nurilife.dws.ft.service.FtFactContractVO">
+		<result property="factContNo" column="FACT_CONT_NO"/>
+		<result property="baseDt" column="BASE_DT"/>
+		<result property="contNo" column="CONT_NO"/>
+		<result property="prodKey" column="PROD_KEY"/>
+		<result property="orgKey" column="ORG_KEY"/>
+		<result property="contCnt" column="CONT_CNT"/>
+		<result property="premAmt" column="PREM_AMT"/>
+		<result property="sumAssuredAmt" column="SUM_ASSURED_AMT"/>
+		<result property="persistMm" column="PERSIST_MM"/>
+		<result property="lapseYn" column="LAPSE_YN"/>
+		<result property="contNm" column="CONT_NM"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registFtFactContract" parameterType="kr.co.nurilife.dws.ft.service.FtFactContractVO">
+
+			INSERT INTO TB_FT_FACT_CONTRACT
+				( FACT_CONT_NO
+				  , BASE_DT
+				  , CONT_NO
+				  , PROD_KEY
+				  , ORG_KEY
+				  , CONT_CNT
+				  , PREM_AMT
+				  , SUM_ASSURED_AMT
+				  , PERSIST_MM
+				  , LAPSE_YN
+				  , CONT_NM
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{factContNo}
+				  , #{baseDt}
+				  , #{contNo}
+				  , #{prodKey}
+				  , #{orgKey}
+				  , #{contCnt}
+				  , #{premAmt}
+				  , #{sumAssuredAmt}
+				  , #{persistMm}
+				  , #{lapseYn}
+				  , #{contNm}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyFtFactContract" parameterType="kr.co.nurilife.dws.ft.service.FtFactContractVO">
+
+			UPDATE TB_FT_FACT_CONTRACT
+			SET BASE_DT = #{baseDt},
+			   CONT_NO = #{contNo},
+			   PROD_KEY = #{prodKey},
+			   ORG_KEY = #{orgKey},
+			   CONT_CNT = #{contCnt},
+			   PREM_AMT = #{premAmt},
+			   SUM_ASSURED_AMT = #{sumAssuredAmt},
+			   PERSIST_MM = #{persistMm},
+			   LAPSE_YN = #{lapseYn},
+			   CONT_NM = #{contNm},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE FACT_CONT_NO = #{factContNo}
+
+	</update>
+
+	<delete id="removeFtFactContract" parameterType="kr.co.nurilife.dws.ft.service.FtFactContractVO">
+
+			DELETE FROM TB_FT_FACT_CONTRACT
+			WHERE FACT_CONT_NO = #{factContNo}
+
+	</delete>
+
+	<select id="retrieveFtFactContract" parameterType="kr.co.nurilife.dws.ft.service.FtFactContractVO" resultMap="ftFactContract">
+
+			SELECT
+				FACT_CONT_NO
+				, BASE_DT
+				, CONT_NO
+				, PROD_KEY
+				, ORG_KEY
+				, CONT_CNT
+				, PREM_AMT
+				, SUM_ASSURED_AMT
+				, PERSIST_MM
+				, LAPSE_YN
+				, CONT_NM
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_FT_FACT_CONTRACT
+			WHERE FACT_CONT_NO = #{factContNo}
+
+	</select>
+
+	<select id="retrieveFtFactContractList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.FACT_CONT_NO,
+						  A.BASE_DT,
+						  A.CONT_NO,
+						  A.PROD_KEY,
+						  A.ORG_KEY,
+						  A.CONT_CNT,
+						  A.PREM_AMT,
+						  A.SUM_ASSURED_AMT,
+						  A.PERSIST_MM,
+						  A.LAPSE_YN,
+						  A.CONT_NM,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_FT_FACT_CONTRACT A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				FACT_CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY FACT_CONT_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveFtFactContractListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_FT_FACT_CONTRACT A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				FACT_CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

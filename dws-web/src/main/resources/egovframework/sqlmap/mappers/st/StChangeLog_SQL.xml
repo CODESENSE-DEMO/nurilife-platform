@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	변경분수집 (TB_ST_CHANGE_LOG) SQL Mapper
+	작성자 : 최동욱
+-->
+<mapper namespace="kr.co.nurilife.dws.st.service.impl.StChangeLogMapper">
+
+	<resultMap id="stChangeLog" type="kr.co.nurilife.dws.st.service.StChangeLogVO">
+		<result property="changeLogNo" column="CHANGE_LOG_NO"/>
+		<result property="srcTableNm" column="SRC_TABLE_NM"/>
+		<result property="captureDt" column="CAPTURE_DT"/>
+		<result property="insertCnt" column="INSERT_CNT"/>
+		<result property="updateCnt" column="UPDATE_CNT"/>
+		<result property="deleteCnt" column="DELETE_CNT"/>
+		<result property="lastScnNo" column="LAST_SCN_NO"/>
+		<result property="delaySec" column="DELAY_SEC"/>
+		<result property="fullLoadYn" column="FULL_LOAD_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registStChangeLog" parameterType="kr.co.nurilife.dws.st.service.StChangeLogVO">
+
+			INSERT INTO TB_ST_CHANGE_LOG
+				( CHANGE_LOG_NO
+				  , SRC_TABLE_NM
+				  , CAPTURE_DT
+				  , INSERT_CNT
+				  , UPDATE_CNT
+				  , DELETE_CNT
+				  , LAST_SCN_NO
+				  , DELAY_SEC
+				  , FULL_LOAD_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{changeLogNo}
+				  , #{srcTableNm}
+				  , #{captureDt}
+				  , #{insertCnt}
+				  , #{updateCnt}
+				  , #{deleteCnt}
+				  , #{lastScnNo}
+				  , #{delaySec}
+				  , #{fullLoadYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyStChangeLog" parameterType="kr.co.nurilife.dws.st.service.StChangeLogVO">
+
+			UPDATE TB_ST_CHANGE_LOG
+			SET SRC_TABLE_NM = #{srcTableNm},
+			   CAPTURE_DT = #{captureDt},
+			   INSERT_CNT = #{insertCnt},
+			   UPDATE_CNT = #{updateCnt},
+			   DELETE_CNT = #{deleteCnt},
+			   LAST_SCN_NO = #{lastScnNo},
+			   DELAY_SEC = #{delaySec},
+			   FULL_LOAD_YN = #{fullLoadYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE CHANGE_LOG_NO = #{changeLogNo}
+
+	</update>
+
+	<delete id="removeStChangeLog" parameterType="kr.co.nurilife.dws.st.service.StChangeLogVO">
+
+			DELETE FROM TB_ST_CHANGE_LOG
+			WHERE CHANGE_LOG_NO = #{changeLogNo}
+
+	</delete>
+
+	<select id="retrieveStChangeLog" parameterType="kr.co.nurilife.dws.st.service.StChangeLogVO" resultMap="stChangeLog">
+
+			SELECT
+				CHANGE_LOG_NO
+				, SRC_TABLE_NM
+				, CAPTURE_DT
+				, INSERT_CNT
+				, UPDATE_CNT
+				, DELETE_CNT
+				, LAST_SCN_NO
+				, DELAY_SEC
+				, FULL_LOAD_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_ST_CHANGE_LOG
+			WHERE CHANGE_LOG_NO = #{changeLogNo}
+
+	</select>
+
+	<select id="retrieveStChangeLogList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.CHANGE_LOG_NO,
+						  A.SRC_TABLE_NM,
+						  A.CAPTURE_DT,
+						  A.INSERT_CNT,
+						  A.UPDATE_CNT,
+						  A.DELETE_CNT,
+						  A.LAST_SCN_NO,
+						  A.DELAY_SEC,
+						  A.FULL_LOAD_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_ST_CHANGE_LOG A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CHANGE_LOG_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				SRC_TABLE_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY CHANGE_LOG_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveStChangeLogListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_ST_CHANGE_LOG A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CHANGE_LOG_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				SRC_TABLE_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

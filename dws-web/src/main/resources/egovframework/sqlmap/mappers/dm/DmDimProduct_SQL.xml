@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	상품차원 (TB_DM_DIM_PRODUCT) SQL Mapper
+	작성자 : 강민호
+-->
+<mapper namespace="kr.co.nurilife.dws.dm.service.impl.DmDimProductMapper">
+
+	<resultMap id="dmDimProduct" type="kr.co.nurilife.dws.dm.service.DmDimProductVO">
+		<result property="prodKey" column="PROD_KEY"/>
+		<result property="prodCd" column="PROD_CD"/>
+		<result property="prodNm" column="PROD_NM"/>
+		<result property="prodCatCd" column="PROD_CAT_CD"/>
+		<result property="coverTypeCd" column="COVER_TYPE_CD"/>
+		<result property="saleStartDt" column="SALE_START_DT"/>
+		<result property="saleEndDt" column="SALE_END_DT"/>
+		<result property="basePremAmt" column="BASE_PREM_AMT"/>
+		<result property="versionNo" column="VERSION_NO"/>
+		<result property="saleYn" column="SALE_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registDmDimProduct" parameterType="kr.co.nurilife.dws.dm.service.DmDimProductVO">
+
+			INSERT INTO TB_DM_DIM_PRODUCT
+				( PROD_KEY
+				  , PROD_CD
+				  , PROD_NM
+				  , PROD_CAT_CD
+				  , COVER_TYPE_CD
+				  , SALE_START_DT
+				  , SALE_END_DT
+				  , BASE_PREM_AMT
+				  , VERSION_NO
+				  , SALE_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{prodKey}
+				  , #{prodCd}
+				  , #{prodNm}
+				  , #{prodCatCd}
+				  , #{coverTypeCd}
+				  , #{saleStartDt}
+				  , #{saleEndDt}
+				  , #{basePremAmt}
+				  , #{versionNo}
+				  , #{saleYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyDmDimProduct" parameterType="kr.co.nurilife.dws.dm.service.DmDimProductVO">
+
+			UPDATE TB_DM_DIM_PRODUCT
+			SET PROD_CD = #{prodCd},
+			   PROD_NM = #{prodNm},
+			   PROD_CAT_CD = #{prodCatCd},
+			   COVER_TYPE_CD = #{coverTypeCd},
+			   SALE_START_DT = #{saleStartDt},
+			   SALE_END_DT = #{saleEndDt},
+			   BASE_PREM_AMT = #{basePremAmt},
+			   VERSION_NO = #{versionNo},
+			   SALE_YN = #{saleYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE PROD_KEY = #{prodKey}
+
+	</update>
+
+	<delete id="removeDmDimProduct" parameterType="kr.co.nurilife.dws.dm.service.DmDimProductVO">
+
+			DELETE FROM TB_DM_DIM_PRODUCT
+			WHERE PROD_KEY = #{prodKey}
+
+	</delete>
+
+	<select id="retrieveDmDimProduct" parameterType="kr.co.nurilife.dws.dm.service.DmDimProductVO" resultMap="dmDimProduct">
+
+			SELECT
+				PROD_KEY
+				, PROD_CD
+				, PROD_NM
+				, PROD_CAT_CD
+				, COVER_TYPE_CD
+				, SALE_START_DT
+				, SALE_END_DT
+				, BASE_PREM_AMT
+				, VERSION_NO
+				, SALE_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_DM_DIM_PRODUCT
+			WHERE PROD_KEY = #{prodKey}
+
+	</select>
+
+	<select id="retrieveDmDimProductList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.PROD_KEY,
+						  A.PROD_CD,
+						  A.PROD_NM,
+						  A.PROD_CAT_CD,
+						  A.COVER_TYPE_CD,
+						  A.SALE_START_DT,
+						  A.SALE_END_DT,
+						  A.BASE_PREM_AMT,
+						  A.VERSION_NO,
+						  A.SALE_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_DM_DIM_PRODUCT A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				PROD_KEY LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				PROD_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY PROD_KEY DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveDmDimProductListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_DM_DIM_PRODUCT A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				PROD_KEY LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				PROD_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

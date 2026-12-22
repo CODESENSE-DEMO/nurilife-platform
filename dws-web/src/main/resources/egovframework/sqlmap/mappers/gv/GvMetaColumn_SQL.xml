@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	컬럼메타 (TB_GV_META_COLUMN) SQL Mapper
+	작성자 : 오지은
+-->
+<mapper namespace="kr.co.nurilife.dws.gv.service.impl.GvMetaColumnMapper">
+
+	<resultMap id="gvMetaColumn" type="kr.co.nurilife.dws.gv.service.GvMetaColumnVO">
+		<result property="metaNo" column="META_NO"/>
+		<result property="tableNm" column="TABLE_NM"/>
+		<result property="columnNm" column="COLUMN_NM"/>
+		<result property="columnKorNm" column="COLUMN_KOR_NM"/>
+		<result property="dataTypeCd" column="DATA_TYPE_CD"/>
+		<result property="dataLen" column="DATA_LEN"/>
+		<result property="registDt" column="REGIST_DT"/>
+		<result property="personalYn" column="PERSONAL_YN"/>
+		<result property="encryptYn" column="ENCRYPT_YN"/>
+		<result property="domainNm" column="DOMAIN_NM"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registGvMetaColumn" parameterType="kr.co.nurilife.dws.gv.service.GvMetaColumnVO">
+
+			INSERT INTO TB_GV_META_COLUMN
+				( META_NO
+				  , TABLE_NM
+				  , COLUMN_NM
+				  , COLUMN_KOR_NM
+				  , DATA_TYPE_CD
+				  , DATA_LEN
+				  , REGIST_DT
+				  , PERSONAL_YN
+				  , ENCRYPT_YN
+				  , DOMAIN_NM
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{metaNo}
+				  , #{tableNm}
+				  , #{columnNm}
+				  , #{columnKorNm}
+				  , #{dataTypeCd}
+				  , #{dataLen}
+				  , #{registDt}
+				  , #{personalYn}
+				  , #{encryptYn}
+				  , #{domainNm}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyGvMetaColumn" parameterType="kr.co.nurilife.dws.gv.service.GvMetaColumnVO">
+
+			UPDATE TB_GV_META_COLUMN
+			SET TABLE_NM = #{tableNm},
+			   COLUMN_NM = #{columnNm},
+			   COLUMN_KOR_NM = #{columnKorNm},
+			   DATA_TYPE_CD = #{dataTypeCd},
+			   DATA_LEN = #{dataLen},
+			   REGIST_DT = #{registDt},
+			   PERSONAL_YN = #{personalYn},
+			   ENCRYPT_YN = #{encryptYn},
+			   DOMAIN_NM = #{domainNm},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE META_NO = #{metaNo}
+
+	</update>
+
+	<delete id="removeGvMetaColumn" parameterType="kr.co.nurilife.dws.gv.service.GvMetaColumnVO">
+
+			DELETE FROM TB_GV_META_COLUMN
+			WHERE META_NO = #{metaNo}
+
+	</delete>
+
+	<select id="retrieveGvMetaColumn" parameterType="kr.co.nurilife.dws.gv.service.GvMetaColumnVO" resultMap="gvMetaColumn">
+
+			SELECT
+				META_NO
+				, TABLE_NM
+				, COLUMN_NM
+				, COLUMN_KOR_NM
+				, DATA_TYPE_CD
+				, DATA_LEN
+				, REGIST_DT
+				, PERSONAL_YN
+				, ENCRYPT_YN
+				, DOMAIN_NM
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_GV_META_COLUMN
+			WHERE META_NO = #{metaNo}
+
+	</select>
+
+	<select id="retrieveGvMetaColumnList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.META_NO,
+						  A.TABLE_NM,
+						  A.COLUMN_NM,
+						  A.COLUMN_KOR_NM,
+						  A.DATA_TYPE_CD,
+						  A.DATA_LEN,
+						  A.REGIST_DT,
+						  A.PERSONAL_YN,
+						  A.ENCRYPT_YN,
+						  A.DOMAIN_NM,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_GV_META_COLUMN A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				META_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				TABLE_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY META_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveGvMetaColumnListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_GV_META_COLUMN A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				META_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				TABLE_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

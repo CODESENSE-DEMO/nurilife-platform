@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	핵심지표 (TB_KP_KPI) SQL Mapper
+	작성자 : 황보람
+-->
+<mapper namespace="kr.co.nurilife.dws.kp.service.impl.KpKpiMapper">
+
+	<resultMap id="kpKpi" type="kr.co.nurilife.dws.kp.service.KpKpiVO">
+		<result property="kpiNo" column="KPI_NO"/>
+		<result property="kpiNm" column="KPI_NM"/>
+		<result property="kpiGrpCd" column="KPI_GRP_CD"/>
+		<result property="formulaCn" column="FORMULA_CN"/>
+		<result property="unitCd" column="UNIT_CD"/>
+		<result property="targetVal" column="TARGET_VAL"/>
+		<result property="actualVal" column="ACTUAL_VAL"/>
+		<result property="weightRate" column="WEIGHT_RATE"/>
+		<result property="baseDt" column="BASE_DT"/>
+		<result property="higherBetterYn" column="HIGHER_BETTER_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registKpKpi" parameterType="kr.co.nurilife.dws.kp.service.KpKpiVO">
+
+			INSERT INTO TB_KP_KPI
+				( KPI_NO
+				  , KPI_NM
+				  , KPI_GRP_CD
+				  , FORMULA_CN
+				  , UNIT_CD
+				  , TARGET_VAL
+				  , ACTUAL_VAL
+				  , WEIGHT_RATE
+				  , BASE_DT
+				  , HIGHER_BETTER_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{kpiNo}
+				  , #{kpiNm}
+				  , #{kpiGrpCd}
+				  , #{formulaCn}
+				  , #{unitCd}
+				  , #{targetVal}
+				  , #{actualVal}
+				  , #{weightRate}
+				  , #{baseDt}
+				  , #{higherBetterYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyKpKpi" parameterType="kr.co.nurilife.dws.kp.service.KpKpiVO">
+
+			UPDATE TB_KP_KPI
+			SET KPI_NM = #{kpiNm},
+			   KPI_GRP_CD = #{kpiGrpCd},
+			   FORMULA_CN = #{formulaCn},
+			   UNIT_CD = #{unitCd},
+			   TARGET_VAL = #{targetVal},
+			   ACTUAL_VAL = #{actualVal},
+			   WEIGHT_RATE = #{weightRate},
+			   BASE_DT = #{baseDt},
+			   HIGHER_BETTER_YN = #{higherBetterYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE KPI_NO = #{kpiNo}
+
+	</update>
+
+	<delete id="removeKpKpi" parameterType="kr.co.nurilife.dws.kp.service.KpKpiVO">
+
+			DELETE FROM TB_KP_KPI
+			WHERE KPI_NO = #{kpiNo}
+
+	</delete>
+
+	<select id="retrieveKpKpi" parameterType="kr.co.nurilife.dws.kp.service.KpKpiVO" resultMap="kpKpi">
+
+			SELECT
+				KPI_NO
+				, KPI_NM
+				, KPI_GRP_CD
+				, FORMULA_CN
+				, UNIT_CD
+				, TARGET_VAL
+				, ACTUAL_VAL
+				, WEIGHT_RATE
+				, BASE_DT
+				, HIGHER_BETTER_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_KP_KPI
+			WHERE KPI_NO = #{kpiNo}
+
+	</select>
+
+	<select id="retrieveKpKpiList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.KPI_NO,
+						  A.KPI_NM,
+						  A.KPI_GRP_CD,
+						  A.FORMULA_CN,
+						  A.UNIT_CD,
+						  A.TARGET_VAL,
+						  A.ACTUAL_VAL,
+						  A.WEIGHT_RATE,
+						  A.BASE_DT,
+						  A.HIGHER_BETTER_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_KP_KPI A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				KPI_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				KPI_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY KPI_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveKpKpiListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_KP_KPI A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				KPI_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				KPI_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	적재작업 (TB_ST_ETL_JOB) SQL Mapper
+	작성자 : 강민호
+-->
+<mapper namespace="kr.co.nurilife.dws.st.service.impl.StEtlJobMapper">
+
+	<resultMap id="stEtlJob" type="kr.co.nurilife.dws.st.service.StEtlJobVO">
+		<result property="etlJobNo" column="ETL_JOB_NO"/>
+		<result property="etlJobNm" column="ETL_JOB_NM"/>
+		<result property="srcSysCd" column="SRC_SYS_CD"/>
+		<result property="srcTableNm" column="SRC_TABLE_NM"/>
+		<result property="tgtTableNm" column="TGT_TABLE_NM"/>
+		<result property="cycleCd" column="CYCLE_CD"/>
+		<result property="baseDt" column="BASE_DT"/>
+		<result property="readCnt" column="READ_CNT"/>
+		<result property="writeCnt" column="WRITE_CNT"/>
+		<result property="elapsedSec" column="ELAPSED_SEC"/>
+		<result property="parallelYn" column="PARALLEL_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registStEtlJob" parameterType="kr.co.nurilife.dws.st.service.StEtlJobVO">
+
+			INSERT INTO TB_ST_ETL_JOB
+				( ETL_JOB_NO
+				  , ETL_JOB_NM
+				  , SRC_SYS_CD
+				  , SRC_TABLE_NM
+				  , TGT_TABLE_NM
+				  , CYCLE_CD
+				  , BASE_DT
+				  , READ_CNT
+				  , WRITE_CNT
+				  , ELAPSED_SEC
+				  , PARALLEL_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{etlJobNo}
+				  , #{etlJobNm}
+				  , #{srcSysCd}
+				  , #{srcTableNm}
+				  , #{tgtTableNm}
+				  , #{cycleCd}
+				  , #{baseDt}
+				  , #{readCnt}
+				  , #{writeCnt}
+				  , #{elapsedSec}
+				  , #{parallelYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyStEtlJob" parameterType="kr.co.nurilife.dws.st.service.StEtlJobVO">
+
+			UPDATE TB_ST_ETL_JOB
+			SET ETL_JOB_NM = #{etlJobNm},
+			   SRC_SYS_CD = #{srcSysCd},
+			   SRC_TABLE_NM = #{srcTableNm},
+			   TGT_TABLE_NM = #{tgtTableNm},
+			   CYCLE_CD = #{cycleCd},
+			   BASE_DT = #{baseDt},
+			   READ_CNT = #{readCnt},
+			   WRITE_CNT = #{writeCnt},
+			   ELAPSED_SEC = #{elapsedSec},
+			   PARALLEL_YN = #{parallelYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE ETL_JOB_NO = #{etlJobNo}
+
+	</update>
+
+	<delete id="removeStEtlJob" parameterType="kr.co.nurilife.dws.st.service.StEtlJobVO">
+
+			DELETE FROM TB_ST_ETL_JOB
+			WHERE ETL_JOB_NO = #{etlJobNo}
+
+	</delete>
+
+	<select id="retrieveStEtlJob" parameterType="kr.co.nurilife.dws.st.service.StEtlJobVO" resultMap="stEtlJob">
+
+			SELECT
+				ETL_JOB_NO
+				, ETL_JOB_NM
+				, SRC_SYS_CD
+				, SRC_TABLE_NM
+				, TGT_TABLE_NM
+				, CYCLE_CD
+				, BASE_DT
+				, READ_CNT
+				, WRITE_CNT
+				, ELAPSED_SEC
+				, PARALLEL_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_ST_ETL_JOB
+			WHERE ETL_JOB_NO = #{etlJobNo}
+
+	</select>
+
+	<select id="retrieveStEtlJobList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.ETL_JOB_NO,
+						  A.ETL_JOB_NM,
+						  A.SRC_SYS_CD,
+						  A.SRC_TABLE_NM,
+						  A.TGT_TABLE_NM,
+						  A.CYCLE_CD,
+						  A.BASE_DT,
+						  A.READ_CNT,
+						  A.WRITE_CNT,
+						  A.ELAPSED_SEC,
+						  A.PARALLEL_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_ST_ETL_JOB A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				ETL_JOB_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				ETL_JOB_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY ETL_JOB_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveStEtlJobListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_ST_ETL_JOB A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				ETL_JOB_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				ETL_JOB_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

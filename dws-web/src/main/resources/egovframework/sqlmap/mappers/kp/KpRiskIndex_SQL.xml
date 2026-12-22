@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	리스크지표 (TB_KP_RISK_INDEX) SQL Mapper
+	작성자 : 박지영
+-->
+<mapper namespace="kr.co.nurilife.dws.kp.service.impl.KpRiskIndexMapper">
+
+	<resultMap id="kpRiskIndex" type="kr.co.nurilife.dws.kp.service.KpRiskIndexVO">
+		<result property="riskNo" column="RISK_NO"/>
+		<result property="riskNm" column="RISK_NM"/>
+		<result property="riskTypeCd" column="RISK_TYPE_CD"/>
+		<result property="baseDt" column="BASE_DT"/>
+		<result property="exposureAmt" column="EXPOSURE_AMT"/>
+		<result property="riskAmt" column="RISK_AMT"/>
+		<result property="limitAmt" column="LIMIT_AMT"/>
+		<result property="usageRate" column="USAGE_RATE"/>
+		<result property="confidenceRate" column="CONFIDENCE_RATE"/>
+		<result property="breachYn" column="BREACH_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registKpRiskIndex" parameterType="kr.co.nurilife.dws.kp.service.KpRiskIndexVO">
+
+			INSERT INTO TB_KP_RISK_INDEX
+				( RISK_NO
+				  , RISK_NM
+				  , RISK_TYPE_CD
+				  , BASE_DT
+				  , EXPOSURE_AMT
+				  , RISK_AMT
+				  , LIMIT_AMT
+				  , USAGE_RATE
+				  , CONFIDENCE_RATE
+				  , BREACH_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{riskNo}
+				  , #{riskNm}
+				  , #{riskTypeCd}
+				  , #{baseDt}
+				  , #{exposureAmt}
+				  , #{riskAmt}
+				  , #{limitAmt}
+				  , #{usageRate}
+				  , #{confidenceRate}
+				  , #{breachYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyKpRiskIndex" parameterType="kr.co.nurilife.dws.kp.service.KpRiskIndexVO">
+
+			UPDATE TB_KP_RISK_INDEX
+			SET RISK_NM = #{riskNm},
+			   RISK_TYPE_CD = #{riskTypeCd},
+			   BASE_DT = #{baseDt},
+			   EXPOSURE_AMT = #{exposureAmt},
+			   RISK_AMT = #{riskAmt},
+			   LIMIT_AMT = #{limitAmt},
+			   USAGE_RATE = #{usageRate},
+			   CONFIDENCE_RATE = #{confidenceRate},
+			   BREACH_YN = #{breachYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE RISK_NO = #{riskNo}
+
+	</update>
+
+	<delete id="removeKpRiskIndex" parameterType="kr.co.nurilife.dws.kp.service.KpRiskIndexVO">
+
+			DELETE FROM TB_KP_RISK_INDEX
+			WHERE RISK_NO = #{riskNo}
+
+	</delete>
+
+	<select id="retrieveKpRiskIndex" parameterType="kr.co.nurilife.dws.kp.service.KpRiskIndexVO" resultMap="kpRiskIndex">
+
+			SELECT
+				RISK_NO
+				, RISK_NM
+				, RISK_TYPE_CD
+				, BASE_DT
+				, EXPOSURE_AMT
+				, RISK_AMT
+				, LIMIT_AMT
+				, USAGE_RATE
+				, CONFIDENCE_RATE
+				, BREACH_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_KP_RISK_INDEX
+			WHERE RISK_NO = #{riskNo}
+
+	</select>
+
+	<select id="retrieveKpRiskIndexList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.RISK_NO,
+						  A.RISK_NM,
+						  A.RISK_TYPE_CD,
+						  A.BASE_DT,
+						  A.EXPOSURE_AMT,
+						  A.RISK_AMT,
+						  A.LIMIT_AMT,
+						  A.USAGE_RATE,
+						  A.CONFIDENCE_RATE,
+						  A.BREACH_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_KP_RISK_INDEX A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				RISK_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				RISK_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY RISK_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveKpRiskIndexListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_KP_RISK_INDEX A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				RISK_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				RISK_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

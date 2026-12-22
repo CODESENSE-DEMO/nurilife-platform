@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	정형보고서 변경이력 (TB_RP_REPORT_HIST) SQL Mapper
+	작성자 : 임재현
+-->
+<mapper namespace="kr.co.nurilife.dws.rp.service.impl.RpReportHistMapper">
+
+	<resultMap id="rpReportHist" type="kr.co.nurilife.dws.rp.service.RpReportHistVO">
+		<result property="reportNo" column="REPORT_NO"/>
+		<result property="histSeq" column="HIST_SEQ"/>
+		<result property="reportNm" column="REPORT_NM"/>
+		<result property="publishDt" column="PUBLISH_DT"/>
+		<result property="chgTypeCd" column="CHG_TYPE_CD"/>
+		<result property="befStatCd" column="BEF_STAT_CD"/>
+		<result property="aftStatCd" column="AFT_STAT_CD"/>
+		<result property="befValueCn" column="BEF_VALUE_CN"/>
+		<result property="aftValueCn" column="AFT_VALUE_CN"/>
+		<result property="chgReasonCn" column="CHG_REASON_CN"/>
+		<result property="chgUserId" column="CHG_USER_ID"/>
+		<result property="chgDt" column="CHG_DT"/>
+		<result property="chgIp" column="CHG_IP"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registRpReportHist" parameterType="kr.co.nurilife.dws.rp.service.RpReportHistVO">
+
+			INSERT INTO TB_RP_REPORT_HIST
+				( REPORT_NO
+				  , HIST_SEQ
+				  , REPORT_NM
+				  , PUBLISH_DT
+				  , CHG_TYPE_CD
+				  , BEF_STAT_CD
+				  , AFT_STAT_CD
+				  , BEF_VALUE_CN
+				  , AFT_VALUE_CN
+				  , CHG_REASON_CN
+				  , CHG_USER_ID
+				  , CHG_DT
+				  , CHG_IP
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{reportNo}
+				  , #{histSeq}
+				  , #{reportNm}
+				  , #{publishDt}
+				  , #{chgTypeCd}
+				  , #{befStatCd}
+				  , #{aftStatCd}
+				  , #{befValueCn}
+				  , #{aftValueCn}
+				  , #{chgReasonCn}
+				  , #{chgUserId}
+				  , #{chgDt}
+				  , #{chgIp}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyRpReportHist" parameterType="kr.co.nurilife.dws.rp.service.RpReportHistVO">
+
+			UPDATE TB_RP_REPORT_HIST
+			SET REPORT_NM = #{reportNm},
+			   PUBLISH_DT = #{publishDt},
+			   CHG_TYPE_CD = #{chgTypeCd},
+			   BEF_STAT_CD = #{befStatCd},
+			   AFT_STAT_CD = #{aftStatCd},
+			   BEF_VALUE_CN = #{befValueCn},
+			   AFT_VALUE_CN = #{aftValueCn},
+			   CHG_REASON_CN = #{chgReasonCn},
+			   CHG_USER_ID = #{chgUserId},
+			   CHG_DT = #{chgDt},
+			   CHG_IP = #{chgIp}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE REPORT_NO = #{reportNo}
+		   AND HIST_SEQ = #{histSeq}
+
+	</update>
+
+	<delete id="removeRpReportHist" parameterType="kr.co.nurilife.dws.rp.service.RpReportHistVO">
+
+			DELETE FROM TB_RP_REPORT_HIST
+			WHERE REPORT_NO = #{reportNo}
+		   AND HIST_SEQ = #{histSeq}
+
+	</delete>
+
+	<select id="retrieveRpReportHist" parameterType="kr.co.nurilife.dws.rp.service.RpReportHistVO" resultMap="rpReportHist">
+
+			SELECT
+				REPORT_NO
+				, HIST_SEQ
+				, REPORT_NM
+				, PUBLISH_DT
+				, CHG_TYPE_CD
+				, BEF_STAT_CD
+				, AFT_STAT_CD
+				, BEF_VALUE_CN
+				, AFT_VALUE_CN
+				, CHG_REASON_CN
+				, CHG_USER_ID
+				, CHG_DT
+				, CHG_IP
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_RP_REPORT_HIST
+			WHERE REPORT_NO = #{reportNo}
+		   AND HIST_SEQ = #{histSeq}
+
+	</select>
+
+	<select id="retrieveRpReportHistList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.REPORT_NO,
+						  A.HIST_SEQ,
+						  A.REPORT_NM,
+						  A.PUBLISH_DT,
+						  A.CHG_TYPE_CD,
+						  A.BEF_STAT_CD,
+						  A.AFT_STAT_CD,
+						  A.BEF_VALUE_CN,
+						  A.AFT_VALUE_CN,
+						  A.CHG_REASON_CN,
+						  A.CHG_USER_ID,
+						  A.CHG_DT,
+						  A.CHG_IP,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_RP_REPORT_HIST A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				REPORT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				REPORT_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY REPORT_NO, HIST_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveRpReportHistListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_RP_REPORT_HIST A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				REPORT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				REPORT_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

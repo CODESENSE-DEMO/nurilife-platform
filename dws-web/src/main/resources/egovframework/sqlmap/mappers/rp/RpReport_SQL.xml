@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	정형보고서 (TB_RP_REPORT) SQL Mapper
+	작성자 : 김성훈
+-->
+<mapper namespace="kr.co.nurilife.dws.rp.service.impl.RpReportMapper">
+
+	<resultMap id="rpReport" type="kr.co.nurilife.dws.rp.service.RpReportVO">
+		<result property="reportNo" column="REPORT_NO"/>
+		<result property="reportNm" column="REPORT_NM"/>
+		<result property="reportTypeCd" column="REPORT_TYPE_CD"/>
+		<result property="ownerDeptCd" column="OWNER_DEPT_CD"/>
+		<result property="cycleCd" column="CYCLE_CD"/>
+		<result property="publishDt" column="PUBLISH_DT"/>
+		<result property="pageCnt" column="PAGE_CNT"/>
+		<result property="viewCnt" column="VIEW_CNT"/>
+		<result property="templatePathNm" column="TEMPLATE_PATH_NM"/>
+		<result property="securityYn" column="SECURITY_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registRpReport" parameterType="kr.co.nurilife.dws.rp.service.RpReportVO">
+
+			INSERT INTO TB_RP_REPORT
+				( REPORT_NO
+				  , REPORT_NM
+				  , REPORT_TYPE_CD
+				  , OWNER_DEPT_CD
+				  , CYCLE_CD
+				  , PUBLISH_DT
+				  , PAGE_CNT
+				  , VIEW_CNT
+				  , TEMPLATE_PATH_NM
+				  , SECURITY_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{reportNo}
+				  , #{reportNm}
+				  , #{reportTypeCd}
+				  , #{ownerDeptCd}
+				  , #{cycleCd}
+				  , #{publishDt}
+				  , #{pageCnt}
+				  , #{viewCnt}
+				  , #{templatePathNm}
+				  , #{securityYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyRpReport" parameterType="kr.co.nurilife.dws.rp.service.RpReportVO">
+
+			UPDATE TB_RP_REPORT
+			SET REPORT_NM = #{reportNm},
+			   REPORT_TYPE_CD = #{reportTypeCd},
+			   OWNER_DEPT_CD = #{ownerDeptCd},
+			   CYCLE_CD = #{cycleCd},
+			   PUBLISH_DT = #{publishDt},
+			   PAGE_CNT = #{pageCnt},
+			   VIEW_CNT = #{viewCnt},
+			   TEMPLATE_PATH_NM = #{templatePathNm},
+			   SECURITY_YN = #{securityYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE REPORT_NO = #{reportNo}
+
+	</update>
+
+	<delete id="removeRpReport" parameterType="kr.co.nurilife.dws.rp.service.RpReportVO">
+
+			DELETE FROM TB_RP_REPORT
+			WHERE REPORT_NO = #{reportNo}
+
+	</delete>
+
+	<select id="retrieveRpReport" parameterType="kr.co.nurilife.dws.rp.service.RpReportVO" resultMap="rpReport">
+
+			SELECT
+				REPORT_NO
+				, REPORT_NM
+				, REPORT_TYPE_CD
+				, OWNER_DEPT_CD
+				, CYCLE_CD
+				, PUBLISH_DT
+				, PAGE_CNT
+				, VIEW_CNT
+				, TEMPLATE_PATH_NM
+				, SECURITY_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_RP_REPORT
+			WHERE REPORT_NO = #{reportNo}
+
+	</select>
+
+	<select id="retrieveRpReportList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.REPORT_NO,
+						  A.REPORT_NM,
+						  A.REPORT_TYPE_CD,
+						  A.OWNER_DEPT_CD,
+						  A.CYCLE_CD,
+						  A.PUBLISH_DT,
+						  A.PAGE_CNT,
+						  A.VIEW_CNT,
+						  A.TEMPLATE_PATH_NM,
+						  A.SECURITY_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_RP_REPORT A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				REPORT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				REPORT_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY REPORT_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveRpReportListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_RP_REPORT A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				REPORT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				REPORT_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

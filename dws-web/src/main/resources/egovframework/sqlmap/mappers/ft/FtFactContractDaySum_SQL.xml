@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	계약팩트 일집계 (TB_FT_FACT_CONTRACT_DAY_SUM) SQL Mapper
+	작성자 : 임재현
+-->
+<mapper namespace="kr.co.nurilife.dws.ft.service.impl.FtFactContractDaySumMapper">
+
+	<resultMap id="ftFactContractDaySum" type="kr.co.nurilife.dws.ft.service.FtFactContractDaySumVO">
+		<result property="sumDt" column="SUM_DT"/>
+		<result property="sumOrgCd" column="SUM_ORG_CD"/>
+		<result property="sumGubunCd" column="SUM_GUBUN_CD"/>
+		<result property="newCnt" column="NEW_CNT"/>
+		<result property="doneCnt" column="DONE_CNT"/>
+		<result property="cancelCnt" column="CANCEL_CNT"/>
+		<result property="sumCnt" column="SUM_CNT"/>
+		<result property="sumAmt" column="SUM_AMT"/>
+		<result property="befDayCnt" column="BEF_DAY_CNT"/>
+		<result property="befDayAmt" column="BEF_DAY_AMT"/>
+		<result property="monAccumCnt" column="MON_ACCUM_CNT"/>
+		<result property="monAccumAmt" column="MON_ACCUM_AMT"/>
+		<result property="jobRunNo" column="JOB_RUN_NO"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registFtFactContractDaySum" parameterType="kr.co.nurilife.dws.ft.service.FtFactContractDaySumVO">
+
+			INSERT INTO TB_FT_FACT_CONTRACT_DAY_SUM
+				( SUM_DT
+				  , SUM_ORG_CD
+				  , SUM_GUBUN_CD
+				  , NEW_CNT
+				  , DONE_CNT
+				  , CANCEL_CNT
+				  , SUM_CNT
+				  , SUM_AMT
+				  , BEF_DAY_CNT
+				  , BEF_DAY_AMT
+				  , MON_ACCUM_CNT
+				  , MON_ACCUM_AMT
+				  , JOB_RUN_NO
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{sumDt}
+				  , #{sumOrgCd}
+				  , #{sumGubunCd}
+				  , #{newCnt}
+				  , #{doneCnt}
+				  , #{cancelCnt}
+				  , #{sumCnt}
+				  , #{sumAmt}
+				  , #{befDayCnt}
+				  , #{befDayAmt}
+				  , #{monAccumCnt}
+				  , #{monAccumAmt}
+				  , #{jobRunNo}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyFtFactContractDaySum" parameterType="kr.co.nurilife.dws.ft.service.FtFactContractDaySumVO">
+
+			UPDATE TB_FT_FACT_CONTRACT_DAY_SUM
+			SET NEW_CNT = #{newCnt},
+			   DONE_CNT = #{doneCnt},
+			   CANCEL_CNT = #{cancelCnt},
+			   SUM_CNT = #{sumCnt},
+			   SUM_AMT = #{sumAmt},
+			   BEF_DAY_CNT = #{befDayCnt},
+			   BEF_DAY_AMT = #{befDayAmt},
+			   MON_ACCUM_CNT = #{monAccumCnt},
+			   MON_ACCUM_AMT = #{monAccumAmt},
+			   JOB_RUN_NO = #{jobRunNo}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE SUM_DT = #{sumDt}
+		   AND SUM_ORG_CD = #{sumOrgCd}
+		   AND SUM_GUBUN_CD = #{sumGubunCd}
+
+	</update>
+
+	<delete id="removeFtFactContractDaySum" parameterType="kr.co.nurilife.dws.ft.service.FtFactContractDaySumVO">
+
+			DELETE FROM TB_FT_FACT_CONTRACT_DAY_SUM
+			WHERE SUM_DT = #{sumDt}
+		   AND SUM_ORG_CD = #{sumOrgCd}
+		   AND SUM_GUBUN_CD = #{sumGubunCd}
+
+	</delete>
+
+	<select id="retrieveFtFactContractDaySum" parameterType="kr.co.nurilife.dws.ft.service.FtFactContractDaySumVO" resultMap="ftFactContractDaySum">
+
+			SELECT
+				SUM_DT
+				, SUM_ORG_CD
+				, SUM_GUBUN_CD
+				, NEW_CNT
+				, DONE_CNT
+				, CANCEL_CNT
+				, SUM_CNT
+				, SUM_AMT
+				, BEF_DAY_CNT
+				, BEF_DAY_AMT
+				, MON_ACCUM_CNT
+				, MON_ACCUM_AMT
+				, JOB_RUN_NO
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_FT_FACT_CONTRACT_DAY_SUM
+			WHERE SUM_DT = #{sumDt}
+		   AND SUM_ORG_CD = #{sumOrgCd}
+		   AND SUM_GUBUN_CD = #{sumGubunCd}
+
+	</select>
+
+	<select id="retrieveFtFactContractDaySumList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.SUM_DT,
+						  A.SUM_ORG_CD,
+						  A.SUM_GUBUN_CD,
+						  A.NEW_CNT,
+						  A.DONE_CNT,
+						  A.CANCEL_CNT,
+						  A.SUM_CNT,
+						  A.SUM_AMT,
+						  A.BEF_DAY_CNT,
+						  A.BEF_DAY_AMT,
+						  A.MON_ACCUM_CNT,
+						  A.MON_ACCUM_AMT,
+						  A.JOB_RUN_NO,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_FT_FACT_CONTRACT_DAY_SUM A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				SUM_DT LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				JOB_RUN_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY SUM_DT, SUM_ORG_CD, SUM_GUBUN_CD DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveFtFactContractDaySumListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_FT_FACT_CONTRACT_DAY_SUM A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				SUM_DT LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				JOB_RUN_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

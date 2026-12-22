@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	조직차원 변경이력 (TB_DM_DIM_ORG_HIST) SQL Mapper
+	작성자 : 최동욱
+-->
+<mapper namespace="kr.co.nurilife.dws.dm.service.impl.DmDimOrgHistMapper">
+
+	<resultMap id="dmDimOrgHist" type="kr.co.nurilife.dws.dm.service.DmDimOrgHistVO">
+		<result property="orgKey" column="ORG_KEY"/>
+		<result property="histSeq" column="HIST_SEQ"/>
+		<result property="orgNm" column="ORG_NM"/>
+		<result property="validStartDt" column="VALID_START_DT"/>
+		<result property="chgTypeCd" column="CHG_TYPE_CD"/>
+		<result property="befStatCd" column="BEF_STAT_CD"/>
+		<result property="aftStatCd" column="AFT_STAT_CD"/>
+		<result property="befValueCn" column="BEF_VALUE_CN"/>
+		<result property="aftValueCn" column="AFT_VALUE_CN"/>
+		<result property="chgReasonCn" column="CHG_REASON_CN"/>
+		<result property="chgUserId" column="CHG_USER_ID"/>
+		<result property="chgDt" column="CHG_DT"/>
+		<result property="chgIp" column="CHG_IP"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registDmDimOrgHist" parameterType="kr.co.nurilife.dws.dm.service.DmDimOrgHistVO">
+
+			INSERT INTO TB_DM_DIM_ORG_HIST
+				( ORG_KEY
+				  , HIST_SEQ
+				  , ORG_NM
+				  , VALID_START_DT
+				  , CHG_TYPE_CD
+				  , BEF_STAT_CD
+				  , AFT_STAT_CD
+				  , BEF_VALUE_CN
+				  , AFT_VALUE_CN
+				  , CHG_REASON_CN
+				  , CHG_USER_ID
+				  , CHG_DT
+				  , CHG_IP
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{orgKey}
+				  , #{histSeq}
+				  , #{orgNm}
+				  , #{validStartDt}
+				  , #{chgTypeCd}
+				  , #{befStatCd}
+				  , #{aftStatCd}
+				  , #{befValueCn}
+				  , #{aftValueCn}
+				  , #{chgReasonCn}
+				  , #{chgUserId}
+				  , #{chgDt}
+				  , #{chgIp}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyDmDimOrgHist" parameterType="kr.co.nurilife.dws.dm.service.DmDimOrgHistVO">
+
+			UPDATE TB_DM_DIM_ORG_HIST
+			SET ORG_NM = #{orgNm},
+			   VALID_START_DT = #{validStartDt},
+			   CHG_TYPE_CD = #{chgTypeCd},
+			   BEF_STAT_CD = #{befStatCd},
+			   AFT_STAT_CD = #{aftStatCd},
+			   BEF_VALUE_CN = #{befValueCn},
+			   AFT_VALUE_CN = #{aftValueCn},
+			   CHG_REASON_CN = #{chgReasonCn},
+			   CHG_USER_ID = #{chgUserId},
+			   CHG_DT = #{chgDt},
+			   CHG_IP = #{chgIp}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE ORG_KEY = #{orgKey}
+		   AND HIST_SEQ = #{histSeq}
+
+	</update>
+
+	<delete id="removeDmDimOrgHist" parameterType="kr.co.nurilife.dws.dm.service.DmDimOrgHistVO">
+
+			DELETE FROM TB_DM_DIM_ORG_HIST
+			WHERE ORG_KEY = #{orgKey}
+		   AND HIST_SEQ = #{histSeq}
+
+	</delete>
+
+	<select id="retrieveDmDimOrgHist" parameterType="kr.co.nurilife.dws.dm.service.DmDimOrgHistVO" resultMap="dmDimOrgHist">
+
+			SELECT
+				ORG_KEY
+				, HIST_SEQ
+				, ORG_NM
+				, VALID_START_DT
+				, CHG_TYPE_CD
+				, BEF_STAT_CD
+				, AFT_STAT_CD
+				, BEF_VALUE_CN
+				, AFT_VALUE_CN
+				, CHG_REASON_CN
+				, CHG_USER_ID
+				, CHG_DT
+				, CHG_IP
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_DM_DIM_ORG_HIST
+			WHERE ORG_KEY = #{orgKey}
+		   AND HIST_SEQ = #{histSeq}
+
+	</select>
+
+	<select id="retrieveDmDimOrgHistList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.ORG_KEY,
+						  A.HIST_SEQ,
+						  A.ORG_NM,
+						  A.VALID_START_DT,
+						  A.CHG_TYPE_CD,
+						  A.BEF_STAT_CD,
+						  A.AFT_STAT_CD,
+						  A.BEF_VALUE_CN,
+						  A.AFT_VALUE_CN,
+						  A.CHG_REASON_CN,
+						  A.CHG_USER_ID,
+						  A.CHG_DT,
+						  A.CHG_IP,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_DM_DIM_ORG_HIST A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				ORG_KEY LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				ORG_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY ORG_KEY, HIST_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveDmDimOrgHistListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_DM_DIM_ORG_HIST A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				ORG_KEY LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				ORG_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

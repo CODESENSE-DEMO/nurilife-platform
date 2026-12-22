@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 데이터권한 처리 (TB_GV_ACCESS_GRANT) SQL Mapper -->
+<mapper namespace="kr.co.nurilife.dws.gv.service.impl.GvAccessGrantProcMapper">
+
+	<select id="selectForUpdate" parameterType="string" resultMap="kr.co.nurilife.dws.gv.service.impl.GvAccessGrantMapper.gvAccessGrant">
+		SELECT * FROM TB_GV_ACCESS_GRANT WHERE GRANT_NO = #{grantNo} FOR UPDATE
+	</select>
+
+	<update id="updateStatus" parameterType="map">
+		UPDATE TB_GV_ACCESS_GRANT
+		SET STAT_CD = #{aftStatCd}
+		  , PROC_USER_ID = #{userId}
+		  , UPD_ID = #{userId}
+		  , UPD_DT = SYSDATE
+		WHERE GRANT_NO = #{grantNo}
+		  AND STAT_CD = #{befStatCd}
+	</update>
+
+	<select id="selectStatusSummary" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+		SELECT STAT_CD, COUNT(*) AS CNT, 0 AS AMT, MIN(REQ_DT) AS MIN_DT, MAX(REQ_DT) AS MAX_DT
+		FROM TB_GV_ACCESS_GRANT
+		WHERE 1=1
+		<if test="searchStartDt != null and searchStartDt != ''">
+		  AND REQ_DT &gt;= #{searchStartDt}
+		</if>
+		<if test="searchEndDt != null and searchEndDt != ''">
+		  AND REQ_DT &lt;= #{searchEndDt}
+		</if>
+		GROUP BY STAT_CD
+		ORDER BY STAT_CD
+	</select>
+
+	<select id="selectOverdue" parameterType="map" resultMap="kr.co.nurilife.dws.gv.service.impl.GvAccessGrantMapper.gvAccessGrant">
+		SELECT * FROM TB_GV_ACCESS_GRANT
+		WHERE REQ_DT &lt; #{limitDt}
+		  AND STAT_CD IN
+		<foreach collection="openStates" item="state" open="(" separator="," close=")">#{state}</foreach>
+		ORDER BY REQ_DT, GRANT_NO
+	</select>
+
+	<select id="selectForExport" parameterType="string" resultMap="kr.co.nurilife.dws.gv.service.impl.GvAccessGrantMapper.gvAccessGrant">
+		SELECT * FROM TB_GV_ACCESS_GRANT
+		WHERE REQ_DT = #{stdDt}
+		  AND STAT_CD NOT IN ('09')
+		ORDER BY GRANT_NO
+	</select>
+
+	<select id="selectNextHistSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(HIST_SEQ), 0) + 1 FROM TB_GV_ACCESS_GRANT_HIST WHERE GRANT_NO = #{grantNo}
+	</select>
+
+	<select id="selectHistory" parameterType="string" resultType="egovMap">
+		SELECT HIST_SEQ, CHG_TYPE_CD, BEF_VALUE_CN, AFT_VALUE_CN, CHG_REASON_CN, CHG_USER_ID, CHG_DT
+		FROM TB_GV_ACCESS_GRANT_HIST
+		WHERE GRANT_NO = #{grantNo}
+		ORDER BY HIST_SEQ DESC
+	</select>
+
+	<select id="selectNextNotiSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(NOTI_SEQ), 0) + 1 FROM TB_GV_ACCESS_GRANT_NOTI WHERE GRANT_NO = #{grantNo}
+	</select>
+
+	<select id="selectNextAprvSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(APRV_SEQ), 0) + 1 FROM TB_GV_ACCESS_GRANT_APRV WHERE GRANT_NO = #{grantNo}
+	</select>
+
+	<update id="updateApproval" parameterType="map">
+		UPDATE TB_GV_ACCESS_GRANT_APRV
+		SET APRV_STAT_CD = #{aprvStatCd}
+		  , APRV_USER_ID = #{userId}
+		  , APRV_USER_NM = #{userNm}
+		  , APRV_DT = #{aprvDt}
+		  , APRV_OPINION_CN = #{opinionCn}
+		  , UPD_ID = #{userId}
+		  , UPD_DT = SYSDATE
+		WHERE GRANT_NO = #{grantNo}
+		  AND APRV_STAT_CD = '01'
+	</update>
+
+	<select id="selectPendingAprvCnt" parameterType="string" resultType="int">
+		SELECT COUNT(*) FROM TB_GV_ACCESS_GRANT_APRV WHERE GRANT_NO = #{grantNo} AND APRV_STAT_CD = '01'
+	</select>
+
+	<select id="selectAprvRequester" parameterType="string" resultType="string">
+		SELECT MAX(REQ_USER_ID) FROM TB_GV_ACCESS_GRANT_APRV WHERE GRANT_NO = #{grantNo} AND APRV_STAT_CD = '01'
+	</select>
+
+	<delete id="deleteOpenTrgt" parameterType="string">
+		DELETE FROM TB_GV_ACCESS_GRANT_TRGT WHERE EXTR_DT = #{extrDt} AND PROC_YN = 'N'
+	</delete>
+
+	<insert id="insertTrgt" parameterType="map">
+		INSERT INTO TB_GV_ACCESS_GRANT_TRGT
+			( EXTR_DT, TRGT_SEQ, EXTR_COND_CD, TRGT_NO, TRGT_NM, TRGT_AMT, PROC_YN, RETRY_CNT, EXCLUDE_YN
+			, REG_ID, REG_DT, UPD_ID, UPD_DT )
+		SELECT #{extrDt}, (SELECT NVL(MAX(T.TRGT_SEQ), 0) FROM TB_GV_ACCESS_GRANT_TRGT T WHERE T.EXTR_DT = #{extrDt}) + ROWNUM
+			 , '01', A.GRANT_NO, SUBSTR(A.USER_NM, 1, 100), 0, 'N', 0, 'N'
+			 , #{userId}, SYSDATE, #{userId}, SYSDATE
+		FROM TB_GV_ACCESS_GRANT A
+		WHERE A.STAT_CD = '01'
+		  AND A.REQ_DT &lt;= #{extrDt}
+		  AND NOT EXISTS (SELECT 1 FROM TB_GV_ACCESS_GRANT_TRGT T WHERE T.EXTR_DT = #{extrDt} AND T.TRGT_NO = A.GRANT_NO)
+	</insert>
+
+	<select id="selectOpenTrgt" parameterType="string" resultType="kr.co.nurilife.dws.gv.service.GvAccessGrantTrgtVO">
+		SELECT EXTR_DT, TRGT_SEQ, TRGT_NO, TRGT_NM, TRGT_AMT, RETRY_CNT
+		FROM TB_GV_ACCESS_GRANT_TRGT
+		WHERE EXTR_DT = #{extrDt} AND PROC_YN = 'N' AND EXCLUDE_YN = 'N'
+		ORDER BY TRGT_SEQ
+	</select>
+
+	<update id="updateTrgtResult" parameterType="map">
+		UPDATE TB_GV_ACCESS_GRANT_TRGT
+		SET PROC_YN = #{procYn}
+		  , TRGT_PROC_DT = #{procDt}
+		  , PROC_RESULT_CD = #{procResultCd}
+		  , EXCLUDE_REASON_CN = #{reasonCn}
+		  , RETRY_CNT = RETRY_CNT + CASE WHEN #{procYn} = 'N' THEN 1 ELSE 0 END
+		  , UPD_DT = SYSDATE
+		WHERE EXTR_DT = #{extrDt} AND TRGT_SEQ = #{trgtSeq}
+	</update>
+
+</mapper>
