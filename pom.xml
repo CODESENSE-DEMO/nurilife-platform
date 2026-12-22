@@ -13,5 +13,11 @@
 		<module>nbs-web</module>
 		<module>nbs-batch</module>
 		<module>nbs-if</module>
+		<module>nls-common</module>
+		<module>fis-web</module>
+		<module>sfa-web</module>
+		<module>ccs-web</module>
+		<module>cpt-web</module>
+		<module>dws-web</module>
 	</modules>
 </project>
