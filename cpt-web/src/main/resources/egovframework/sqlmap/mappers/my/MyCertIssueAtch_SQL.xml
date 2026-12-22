@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	증명서발급 첨부 (TB_MY_CERT_ISSUE_ATCH) SQL Mapper
+	작성자 : 정수진
+-->
+<mapper namespace="kr.co.nurilife.cpt.my.service.impl.MyCertIssueAtchMapper">
+
+	<resultMap id="myCertIssueAtch" type="kr.co.nurilife.cpt.my.service.MyCertIssueAtchVO">
+		<result property="certNo" column="CERT_NO"/>
+		<result property="atchSeq" column="ATCH_SEQ"/>
+		<result property="memberNm" column="MEMBER_NM"/>
+		<result property="feeAmt" column="FEE_AMT"/>
+		<result property="atchTypeCd" column="ATCH_TYPE_CD"/>
+		<result property="atchFileId" column="ATCH_FILE_ID"/>
+		<result property="orignlFileNm" column="ORIGNL_FILE_NM"/>
+		<result property="fileExtsn" column="FILE_EXTSN"/>
+		<result property="fileSize" column="FILE_SIZE"/>
+		<result property="uploadUserId" column="UPLOAD_USER_ID"/>
+		<result property="uploadDt" column="UPLOAD_DT"/>
+		<result property="delYn" column="DEL_YN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registMyCertIssueAtch" parameterType="kr.co.nurilife.cpt.my.service.MyCertIssueAtchVO">
+
+			INSERT INTO TB_MY_CERT_ISSUE_ATCH
+				( CERT_NO
+				  , ATCH_SEQ
+				  , MEMBER_NM
+				  , FEE_AMT
+				  , ATCH_TYPE_CD
+				  , ATCH_FILE_ID
+				  , ORIGNL_FILE_NM
+				  , FILE_EXTSN
+				  , FILE_SIZE
+				  , UPLOAD_USER_ID
+				  , UPLOAD_DT
+				  , DEL_YN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{certNo}
+				  , #{atchSeq}
+				  , #{memberNm}
+				  , #{feeAmt}
+				  , #{atchTypeCd}
+				  , #{atchFileId}
+				  , #{orignlFileNm}
+				  , #{fileExtsn}
+				  , #{fileSize}
+				  , #{uploadUserId}
+				  , #{uploadDt}
+				  , #{delYn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyMyCertIssueAtch" parameterType="kr.co.nurilife.cpt.my.service.MyCertIssueAtchVO">
+
+			UPDATE TB_MY_CERT_ISSUE_ATCH
+			SET MEMBER_NM = #{memberNm},
+			   FEE_AMT = #{feeAmt},
+			   ATCH_TYPE_CD = #{atchTypeCd},
+			   ATCH_FILE_ID = #{atchFileId},
+			   ORIGNL_FILE_NM = #{orignlFileNm},
+			   FILE_EXTSN = #{fileExtsn},
+			   FILE_SIZE = #{fileSize},
+			   UPLOAD_USER_ID = #{uploadUserId},
+			   UPLOAD_DT = #{uploadDt},
+			   DEL_YN = #{delYn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE CERT_NO = #{certNo}
+		   AND ATCH_SEQ = #{atchSeq}
+
+	</update>
+
+	<delete id="removeMyCertIssueAtch" parameterType="kr.co.nurilife.cpt.my.service.MyCertIssueAtchVO">
+
+			DELETE FROM TB_MY_CERT_ISSUE_ATCH
+			WHERE CERT_NO = #{certNo}
+		   AND ATCH_SEQ = #{atchSeq}
+
+	</delete>
+
+	<select id="retrieveMyCertIssueAtch" parameterType="kr.co.nurilife.cpt.my.service.MyCertIssueAtchVO" resultMap="myCertIssueAtch">
+
+			SELECT
+				CERT_NO
+				, ATCH_SEQ
+				, MEMBER_NM
+				, FEE_AMT
+				, ATCH_TYPE_CD
+				, ATCH_FILE_ID
+				, ORIGNL_FILE_NM
+				, FILE_EXTSN
+				, FILE_SIZE
+				, UPLOAD_USER_ID
+				, UPLOAD_DT
+				, DEL_YN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_MY_CERT_ISSUE_ATCH
+			WHERE CERT_NO = #{certNo}
+		   AND ATCH_SEQ = #{atchSeq}
+
+	</select>
+
+	<select id="retrieveMyCertIssueAtchList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.CERT_NO,
+						  A.ATCH_SEQ,
+						  A.MEMBER_NM,
+						  A.FEE_AMT,
+						  A.ATCH_TYPE_CD,
+						  A.ATCH_FILE_ID,
+						  A.ORIGNL_FILE_NM,
+						  A.FILE_EXTSN,
+						  A.FILE_SIZE,
+						  A.UPLOAD_USER_ID,
+						  A.UPLOAD_DT,
+						  A.DEL_YN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_MY_CERT_ISSUE_ATCH A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CERT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				MEMBER_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY CERT_NO, ATCH_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveMyCertIssueAtchListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_MY_CERT_ISSUE_ATCH A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CERT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				MEMBER_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

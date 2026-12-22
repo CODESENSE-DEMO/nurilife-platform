@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	배너 (TB_BD_BANNER) SQL Mapper
+	작성자 : 강민호
+-->
+<mapper namespace="kr.co.nurilife.cpt.bd.service.impl.BdBannerMapper">
+
+	<resultMap id="bdBanner" type="kr.co.nurilife.cpt.bd.service.BdBannerVO">
+		<result property="bannerNo" column="BANNER_NO"/>
+		<result property="bannerNm" column="BANNER_NM"/>
+		<result property="positionCd" column="POSITION_CD"/>
+		<result property="imgFileNm" column="IMG_FILE_NM"/>
+		<result property="linkUrl" column="LINK_URL"/>
+		<result property="startDt" column="START_DT"/>
+		<result property="endDt" column="END_DT"/>
+		<result property="clickCnt" column="CLICK_CNT"/>
+		<result property="exposeCnt" column="EXPOSE_CNT"/>
+		<result property="newWindowYn" column="NEW_WINDOW_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registBdBanner" parameterType="kr.co.nurilife.cpt.bd.service.BdBannerVO">
+
+			INSERT INTO TB_BD_BANNER
+				( BANNER_NO
+				  , BANNER_NM
+				  , POSITION_CD
+				  , IMG_FILE_NM
+				  , LINK_URL
+				  , START_DT
+				  , END_DT
+				  , CLICK_CNT
+				  , EXPOSE_CNT
+				  , NEW_WINDOW_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{bannerNo}
+				  , #{bannerNm}
+				  , #{positionCd}
+				  , #{imgFileNm}
+				  , #{linkUrl}
+				  , #{startDt}
+				  , #{endDt}
+				  , #{clickCnt}
+				  , #{exposeCnt}
+				  , #{newWindowYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyBdBanner" parameterType="kr.co.nurilife.cpt.bd.service.BdBannerVO">
+
+			UPDATE TB_BD_BANNER
+			SET BANNER_NM = #{bannerNm},
+			   POSITION_CD = #{positionCd},
+			   IMG_FILE_NM = #{imgFileNm},
+			   LINK_URL = #{linkUrl},
+			   START_DT = #{startDt},
+			   END_DT = #{endDt},
+			   CLICK_CNT = #{clickCnt},
+			   EXPOSE_CNT = #{exposeCnt},
+			   NEW_WINDOW_YN = #{newWindowYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE BANNER_NO = #{bannerNo}
+
+	</update>
+
+	<delete id="removeBdBanner" parameterType="kr.co.nurilife.cpt.bd.service.BdBannerVO">
+
+			DELETE FROM TB_BD_BANNER
+			WHERE BANNER_NO = #{bannerNo}
+
+	</delete>
+
+	<select id="retrieveBdBanner" parameterType="kr.co.nurilife.cpt.bd.service.BdBannerVO" resultMap="bdBanner">
+
+			SELECT
+				BANNER_NO
+				, BANNER_NM
+				, POSITION_CD
+				, IMG_FILE_NM
+				, LINK_URL
+				, START_DT
+				, END_DT
+				, CLICK_CNT
+				, EXPOSE_CNT
+				, NEW_WINDOW_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_BD_BANNER
+			WHERE BANNER_NO = #{bannerNo}
+
+	</select>
+
+	<select id="retrieveBdBannerList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.BANNER_NO,
+						  A.BANNER_NM,
+						  A.POSITION_CD,
+						  A.IMG_FILE_NM,
+						  A.LINK_URL,
+						  A.START_DT,
+						  A.END_DT,
+						  A.CLICK_CNT,
+						  A.EXPOSE_CNT,
+						  A.NEW_WINDOW_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_BD_BANNER A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				BANNER_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				BANNER_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY BANNER_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveBdBannerListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_BD_BANNER A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				BANNER_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				BANNER_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

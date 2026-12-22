@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 계약정보변경 처리 (TB_MY_CONT_INFO_CHG) SQL Mapper -->
+<mapper namespace="kr.co.nurilife.cpt.my.service.impl.MyContInfoChgProcMapper">
+
+	<select id="selectForUpdate" parameterType="string" resultMap="kr.co.nurilife.cpt.my.service.impl.MyContInfoChgMapper.myContInfoChg">
+		SELECT * FROM TB_MY_CONT_INFO_CHG WHERE CHG_REQ_NO = #{chgReqNo} FOR UPDATE
+	</select>
+
+	<update id="updateStatus" parameterType="map">
+		UPDATE TB_MY_CONT_INFO_CHG
+		SET STAT_CD = #{aftStatCd}
+		  , PROC_USER_ID = #{userId}
+		  , UPD_ID = #{userId}
+		  , UPD_DT = SYSDATE
+		WHERE CHG_REQ_NO = #{chgReqNo}
+		  AND STAT_CD = #{befStatCd}
+	</update>
+
+	<select id="selectStatusSummary" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+		SELECT STAT_CD, COUNT(*) AS CNT, 0 AS AMT, MIN(REQ_DT) AS MIN_DT, MAX(REQ_DT) AS MAX_DT
+		FROM TB_MY_CONT_INFO_CHG
+		WHERE 1=1
+		<if test="searchStartDt != null and searchStartDt != ''">
+		  AND REQ_DT &gt;= #{searchStartDt}
+		</if>
+		<if test="searchEndDt != null and searchEndDt != ''">
+		  AND REQ_DT &lt;= #{searchEndDt}
+		</if>
+		GROUP BY STAT_CD
+		ORDER BY STAT_CD
+	</select>
+
+	<select id="selectOverdue" parameterType="map" resultMap="kr.co.nurilife.cpt.my.service.impl.MyContInfoChgMapper.myContInfoChg">
+		SELECT * FROM TB_MY_CONT_INFO_CHG
+		WHERE REQ_DT &lt; #{limitDt}
+		  AND STAT_CD IN
+		<foreach collection="openStates" item="state" open="(" separator="," close=")">#{state}</foreach>
+		ORDER BY REQ_DT, CHG_REQ_NO
+	</select>
+
+	<select id="selectForExport" parameterType="string" resultMap="kr.co.nurilife.cpt.my.service.impl.MyContInfoChgMapper.myContInfoChg">
+		SELECT * FROM TB_MY_CONT_INFO_CHG
+		WHERE REQ_DT = #{stdDt}
+		  AND STAT_CD NOT IN ('99')
+		ORDER BY CHG_REQ_NO
+	</select>
+
+	<select id="selectNextHistSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(HIST_SEQ), 0) + 1 FROM TB_MY_CONT_INFO_CHG_HIST WHERE CHG_REQ_NO = #{chgReqNo}
+	</select>
+
+	<select id="selectHistory" parameterType="string" resultType="egovMap">
+		SELECT HIST_SEQ, CHG_TYPE_CD, BEF_VALUE_CN, AFT_VALUE_CN, CHG_REASON_CN, CHG_USER_ID, CHG_DT
+		FROM TB_MY_CONT_INFO_CHG_HIST
+		WHERE CHG_REQ_NO = #{chgReqNo}
+		ORDER BY HIST_SEQ DESC
+	</select>
+
+	<select id="selectNextNotiSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(NOTI_SEQ), 0) + 1 FROM TB_MY_CONT_INFO_CHG_NOTI WHERE CHG_REQ_NO = #{chgReqNo}
+	</select>
+
+	<select id="selectNextCrctSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(CRCT_SEQ), 0) + 1 FROM TB_MY_CONT_INFO_CHG_CRCT WHERE CHG_REQ_NO = #{chgReqNo}
+	</select>
+
+	<update id="updateCorrectValue" parameterType="map">
+		UPDATE TB_MY_CONT_INFO_CHG SET CONTRACTOR_NM = #{aftValue}, UPD_ID = #{userId}, UPD_DT = SYSDATE WHERE CHG_REQ_NO = #{chgReqNo}
+	</update>
+
+</mapper>

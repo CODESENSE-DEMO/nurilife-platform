@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	인증번호발급 (TB_SC_OTP_ISSUE) SQL Mapper
+	작성자 : 조은비
+-->
+<mapper namespace="kr.co.nurilife.cpt.sc.service.impl.ScOtpIssueMapper">
+
+	<resultMap id="scOtpIssue" type="kr.co.nurilife.cpt.sc.service.ScOtpIssueVO">
+		<result property="otpNo" column="OTP_NO"/>
+		<result property="memberNo" column="MEMBER_NO"/>
+		<result property="memberNm" column="MEMBER_NM"/>
+		<result property="mobileNo" column="MOBILE_NO"/>
+		<result property="purposeCd" column="PURPOSE_CD"/>
+		<result property="issueDt" column="ISSUE_DT"/>
+		<result property="expireSec" column="EXPIRE_SEC"/>
+		<result property="tryCnt" column="TRY_CNT"/>
+		<result property="verifyYn" column="VERIFY_YN"/>
+		<result property="otpHash" column="OTP_HASH"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registScOtpIssue" parameterType="kr.co.nurilife.cpt.sc.service.ScOtpIssueVO">
+
+			INSERT INTO TB_SC_OTP_ISSUE
+				( OTP_NO
+				  , MEMBER_NO
+				  , MEMBER_NM
+				  , MOBILE_NO
+				  , PURPOSE_CD
+				  , ISSUE_DT
+				  , EXPIRE_SEC
+				  , TRY_CNT
+				  , VERIFY_YN
+				  , OTP_HASH
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{otpNo}
+				  , #{memberNo}
+				  , #{memberNm}
+				  , #{mobileNo}
+				  , #{purposeCd}
+				  , #{issueDt}
+				  , #{expireSec}
+				  , #{tryCnt}
+				  , #{verifyYn}
+				  , #{otpHash}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyScOtpIssue" parameterType="kr.co.nurilife.cpt.sc.service.ScOtpIssueVO">
+
+			UPDATE TB_SC_OTP_ISSUE
+			SET MEMBER_NO = #{memberNo},
+			   MEMBER_NM = #{memberNm},
+			   MOBILE_NO = #{mobileNo},
+			   PURPOSE_CD = #{purposeCd},
+			   ISSUE_DT = #{issueDt},
+			   EXPIRE_SEC = #{expireSec},
+			   TRY_CNT = #{tryCnt},
+			   VERIFY_YN = #{verifyYn},
+			   OTP_HASH = #{otpHash},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE OTP_NO = #{otpNo}
+
+	</update>
+
+	<delete id="removeScOtpIssue" parameterType="kr.co.nurilife.cpt.sc.service.ScOtpIssueVO">
+
+			DELETE FROM TB_SC_OTP_ISSUE
+			WHERE OTP_NO = #{otpNo}
+
+	</delete>
+
+	<select id="retrieveScOtpIssue" parameterType="kr.co.nurilife.cpt.sc.service.ScOtpIssueVO" resultMap="scOtpIssue">
+
+			SELECT
+				OTP_NO
+				, MEMBER_NO
+				, MEMBER_NM
+				, MOBILE_NO
+				, PURPOSE_CD
+				, ISSUE_DT
+				, EXPIRE_SEC
+				, TRY_CNT
+				, VERIFY_YN
+				, OTP_HASH
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_SC_OTP_ISSUE
+			WHERE OTP_NO = #{otpNo}
+
+	</select>
+
+	<select id="retrieveScOtpIssueList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.OTP_NO,
+						  A.MEMBER_NO,
+						  A.MEMBER_NM,
+						  A.MOBILE_NO,
+						  A.PURPOSE_CD,
+						  A.ISSUE_DT,
+						  A.EXPIRE_SEC,
+						  A.TRY_CNT,
+						  A.VERIFY_YN,
+						  A.OTP_HASH,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_SC_OTP_ISSUE A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				OTP_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				MEMBER_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY OTP_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveScOtpIssueListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_SC_OTP_ISSUE A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				OTP_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				MEMBER_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

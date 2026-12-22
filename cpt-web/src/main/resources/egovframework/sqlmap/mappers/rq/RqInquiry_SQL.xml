@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	온라인문의 (TB_RQ_INQUIRY) SQL Mapper
+	작성자 : 박지영
+-->
+<mapper namespace="kr.co.nurilife.cpt.rq.service.impl.RqInquiryMapper">
+
+	<resultMap id="rqInquiry" type="kr.co.nurilife.cpt.rq.service.RqInquiryVO">
+		<result property="inquiryNo" column="INQUIRY_NO"/>
+		<result property="memberNo" column="MEMBER_NO"/>
+		<result property="memberNm" column="MEMBER_NM"/>
+		<result property="inquiryTypeCd" column="INQUIRY_TYPE_CD"/>
+		<result property="inquiryNm" column="INQUIRY_NM"/>
+		<result property="inquiryCn" column="INQUIRY_CN"/>
+		<result property="inquiryDt" column="INQUIRY_DT"/>
+		<result property="answerDt" column="ANSWER_DT"/>
+		<result property="answerCn" column="ANSWER_CN"/>
+		<result property="satisfyScore" column="SATISFY_SCORE"/>
+		<result property="secretYn" column="SECRET_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registRqInquiry" parameterType="kr.co.nurilife.cpt.rq.service.RqInquiryVO">
+
+			INSERT INTO TB_RQ_INQUIRY
+				( INQUIRY_NO
+				  , MEMBER_NO
+				  , MEMBER_NM
+				  , INQUIRY_TYPE_CD
+				  , INQUIRY_NM
+				  , INQUIRY_CN
+				  , INQUIRY_DT
+				  , ANSWER_DT
+				  , ANSWER_CN
+				  , SATISFY_SCORE
+				  , SECRET_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{inquiryNo}
+				  , #{memberNo}
+				  , #{memberNm}
+				  , #{inquiryTypeCd}
+				  , #{inquiryNm}
+				  , #{inquiryCn}
+				  , #{inquiryDt}
+				  , #{answerDt}
+				  , #{answerCn}
+				  , #{satisfyScore}
+				  , #{secretYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyRqInquiry" parameterType="kr.co.nurilife.cpt.rq.service.RqInquiryVO">
+
+			UPDATE TB_RQ_INQUIRY
+			SET MEMBER_NO = #{memberNo},
+			   MEMBER_NM = #{memberNm},
+			   INQUIRY_TYPE_CD = #{inquiryTypeCd},
+			   INQUIRY_NM = #{inquiryNm},
+			   INQUIRY_CN = #{inquiryCn},
+			   INQUIRY_DT = #{inquiryDt},
+			   ANSWER_DT = #{answerDt},
+			   ANSWER_CN = #{answerCn},
+			   SATISFY_SCORE = #{satisfyScore},
+			   SECRET_YN = #{secretYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE INQUIRY_NO = #{inquiryNo}
+
+	</update>
+
+	<delete id="removeRqInquiry" parameterType="kr.co.nurilife.cpt.rq.service.RqInquiryVO">
+
+			DELETE FROM TB_RQ_INQUIRY
+			WHERE INQUIRY_NO = #{inquiryNo}
+
+	</delete>
+
+	<select id="retrieveRqInquiry" parameterType="kr.co.nurilife.cpt.rq.service.RqInquiryVO" resultMap="rqInquiry">
+
+			SELECT
+				INQUIRY_NO
+				, MEMBER_NO
+				, MEMBER_NM
+				, INQUIRY_TYPE_CD
+				, INQUIRY_NM
+				, INQUIRY_CN
+				, INQUIRY_DT
+				, ANSWER_DT
+				, ANSWER_CN
+				, SATISFY_SCORE
+				, SECRET_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_RQ_INQUIRY
+			WHERE INQUIRY_NO = #{inquiryNo}
+
+	</select>
+
+	<select id="retrieveRqInquiryList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.INQUIRY_NO,
+						  A.MEMBER_NO,
+						  A.MEMBER_NM,
+						  A.INQUIRY_TYPE_CD,
+						  A.INQUIRY_NM,
+						  A.INQUIRY_CN,
+						  A.INQUIRY_DT,
+						  A.ANSWER_DT,
+						  A.ANSWER_CN,
+						  A.SATISFY_SCORE,
+						  A.SECRET_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_RQ_INQUIRY A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				INQUIRY_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				MEMBER_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY INQUIRY_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveRqInquiryListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_RQ_INQUIRY A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				INQUIRY_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				MEMBER_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

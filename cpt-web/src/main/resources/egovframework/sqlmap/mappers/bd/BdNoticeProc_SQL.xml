@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 공지사항 처리 (TB_BD_NOTICE) SQL Mapper -->
+<mapper namespace="kr.co.nurilife.cpt.bd.service.impl.BdNoticeProcMapper">
+
+	<select id="selectForUpdate" parameterType="string" resultMap="kr.co.nurilife.cpt.bd.service.impl.BdNoticeMapper.bdNotice">
+		SELECT * FROM TB_BD_NOTICE WHERE NOTICE_NO = #{noticeNo} FOR UPDATE
+	</select>
+
+	<update id="updateStatus" parameterType="map">
+		UPDATE TB_BD_NOTICE
+		SET STAT_CD = #{aftStatCd}
+		  , PROC_USER_ID = #{userId}
+		  , UPD_ID = #{userId}
+		  , UPD_DT = SYSDATE
+		WHERE NOTICE_NO = #{noticeNo}
+		  AND STAT_CD = #{befStatCd}
+	</update>
+
+	<select id="selectStatusSummary" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+		SELECT STAT_CD, COUNT(*) AS CNT, 0 AS AMT, MIN(START_DT) AS MIN_DT, MAX(START_DT) AS MAX_DT
+		FROM TB_BD_NOTICE
+		WHERE 1=1
+		<if test="searchStartDt != null and searchStartDt != ''">
+		  AND START_DT &gt;= #{searchStartDt}
+		</if>
+		<if test="searchEndDt != null and searchEndDt != ''">
+		  AND START_DT &lt;= #{searchEndDt}
+		</if>
+		GROUP BY STAT_CD
+		ORDER BY STAT_CD
+	</select>
+
+	<select id="selectOverdue" parameterType="map" resultMap="kr.co.nurilife.cpt.bd.service.impl.BdNoticeMapper.bdNotice">
+		SELECT * FROM TB_BD_NOTICE
+		WHERE START_DT &lt; #{limitDt}
+		  AND STAT_CD IN
+		<foreach collection="openStates" item="state" open="(" separator="," close=")">#{state}</foreach>
+		ORDER BY START_DT, NOTICE_NO
+	</select>
+
+	<select id="selectForExport" parameterType="string" resultMap="kr.co.nurilife.cpt.bd.service.impl.BdNoticeMapper.bdNotice">
+		SELECT * FROM TB_BD_NOTICE
+		WHERE START_DT = #{stdDt}
+		  AND STAT_CD NOT IN ('99')
+		ORDER BY NOTICE_NO
+	</select>
+
+	<select id="selectNextHistSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(HIST_SEQ), 0) + 1 FROM TB_BD_NOTICE_HIST WHERE NOTICE_NO = #{noticeNo}
+	</select>
+
+	<select id="selectHistory" parameterType="string" resultType="egovMap">
+		SELECT HIST_SEQ, CHG_TYPE_CD, BEF_VALUE_CN, AFT_VALUE_CN, CHG_REASON_CN, CHG_USER_ID, CHG_DT
+		FROM TB_BD_NOTICE_HIST
+		WHERE NOTICE_NO = #{noticeNo}
+		ORDER BY HIST_SEQ DESC
+	</select>
+
+	<select id="selectNextAprvSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(APRV_SEQ), 0) + 1 FROM TB_BD_NOTICE_APRV WHERE NOTICE_NO = #{noticeNo}
+	</select>
+
+	<update id="updateApproval" parameterType="map">
+		UPDATE TB_BD_NOTICE_APRV
+		SET APRV_STAT_CD = #{aprvStatCd}
+		  , APRV_USER_ID = #{userId}
+		  , APRV_USER_NM = #{userNm}
+		  , APRV_DT = #{aprvDt}
+		  , APRV_OPINION_CN = #{opinionCn}
+		  , UPD_ID = #{userId}
+		  , UPD_DT = SYSDATE
+		WHERE NOTICE_NO = #{noticeNo}
+		  AND APRV_STAT_CD = '01'
+	</update>
+
+	<select id="selectPendingAprvCnt" parameterType="string" resultType="int">
+		SELECT COUNT(*) FROM TB_BD_NOTICE_APRV WHERE NOTICE_NO = #{noticeNo} AND APRV_STAT_CD = '01'
+	</select>
+
+	<select id="selectAprvRequester" parameterType="string" resultType="string">
+		SELECT MAX(REQ_USER_ID) FROM TB_BD_NOTICE_APRV WHERE NOTICE_NO = #{noticeNo} AND APRV_STAT_CD = '01'
+	</select>
+
+	<select id="selectNextCrctSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(CRCT_SEQ), 0) + 1 FROM TB_BD_NOTICE_CRCT WHERE NOTICE_NO = #{noticeNo}
+	</select>
+
+	<update id="updateCorrectValue" parameterType="map">
+		UPDATE TB_BD_NOTICE SET NOTICE_NM = #{aftValue}, UPD_ID = #{userId}, UPD_DT = SYSDATE WHERE NOTICE_NO = #{noticeNo}
+	</update>
+
+</mapper>

@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	포털회원 (TB_MB_MEMBER) SQL Mapper
+	작성자 : 강민호
+-->
+<mapper namespace="kr.co.nurilife.cpt.mb.service.impl.MbMemberMapper">
+
+	<resultMap id="mbMember" type="kr.co.nurilife.cpt.mb.service.MbMemberVO">
+		<result property="memberNo" column="MEMBER_NO"/>
+		<result property="loginId" column="LOGIN_ID"/>
+		<result property="memberNm" column="MEMBER_NM"/>
+		<result property="birthDt" column="BIRTH_DT"/>
+		<result property="mobileNo" column="MOBILE_NO"/>
+		<result property="emailAddr" column="EMAIL_ADDR"/>
+		<result property="joinDt" column="JOIN_DT"/>
+		<result property="lastLoginDt" column="LAST_LOGIN_DT"/>
+		<result property="pwdFailCnt" column="PWD_FAIL_CNT"/>
+		<result property="dormantYn" column="DORMANT_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registMbMember" parameterType="kr.co.nurilife.cpt.mb.service.MbMemberVO">
+
+			INSERT INTO TB_MB_MEMBER
+				( MEMBER_NO
+				  , LOGIN_ID
+				  , MEMBER_NM
+				  , BIRTH_DT
+				  , MOBILE_NO
+				  , EMAIL_ADDR
+				  , JOIN_DT
+				  , LAST_LOGIN_DT
+				  , PWD_FAIL_CNT
+				  , DORMANT_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{memberNo}
+				  , #{loginId}
+				  , #{memberNm}
+				  , #{birthDt}
+				  , #{mobileNo}
+				  , #{emailAddr}
+				  , #{joinDt}
+				  , #{lastLoginDt}
+				  , #{pwdFailCnt}
+				  , #{dormantYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyMbMember" parameterType="kr.co.nurilife.cpt.mb.service.MbMemberVO">
+
+			UPDATE TB_MB_MEMBER
+			SET LOGIN_ID = #{loginId},
+			   MEMBER_NM = #{memberNm},
+			   BIRTH_DT = #{birthDt},
+			   MOBILE_NO = #{mobileNo},
+			   EMAIL_ADDR = #{emailAddr},
+			   JOIN_DT = #{joinDt},
+			   LAST_LOGIN_DT = #{lastLoginDt},
+			   PWD_FAIL_CNT = #{pwdFailCnt},
+			   DORMANT_YN = #{dormantYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE MEMBER_NO = #{memberNo}
+
+	</update>
+
+	<delete id="removeMbMember" parameterType="kr.co.nurilife.cpt.mb.service.MbMemberVO">
+
+			DELETE FROM TB_MB_MEMBER
+			WHERE MEMBER_NO = #{memberNo}
+
+	</delete>
+
+	<select id="retrieveMbMember" parameterType="kr.co.nurilife.cpt.mb.service.MbMemberVO" resultMap="mbMember">
+
+			SELECT
+				MEMBER_NO
+				, LOGIN_ID
+				, MEMBER_NM
+				, BIRTH_DT
+				, MOBILE_NO
+				, EMAIL_ADDR
+				, JOIN_DT
+				, LAST_LOGIN_DT
+				, PWD_FAIL_CNT
+				, DORMANT_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_MB_MEMBER
+			WHERE MEMBER_NO = #{memberNo}
+
+	</select>
+
+	<select id="retrieveMbMemberList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.MEMBER_NO,
+						  A.LOGIN_ID,
+						  A.MEMBER_NM,
+						  A.BIRTH_DT,
+						  A.MOBILE_NO,
+						  A.EMAIL_ADDR,
+						  A.JOIN_DT,
+						  A.LAST_LOGIN_DT,
+						  A.PWD_FAIL_CNT,
+						  A.DORMANT_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_MB_MEMBER A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				MEMBER_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				LOGIN_ID LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY MEMBER_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveMbMemberListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_MB_MEMBER A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				MEMBER_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				LOGIN_ID LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	공지사항 (TB_BD_NOTICE) SQL Mapper
+	작성자 : 정수진
+-->
+<mapper namespace="kr.co.nurilife.cpt.bd.service.impl.BdNoticeMapper">
+
+	<resultMap id="bdNotice" type="kr.co.nurilife.cpt.bd.service.BdNoticeVO">
+		<result property="noticeNo" column="NOTICE_NO"/>
+		<result property="noticeNm" column="NOTICE_NM"/>
+		<result property="noticeCn" column="NOTICE_CN"/>
+		<result property="noticeTypeCd" column="NOTICE_TYPE_CD"/>
+		<result property="startDt" column="START_DT"/>
+		<result property="endDt" column="END_DT"/>
+		<result property="viewCnt" column="VIEW_CNT"/>
+		<result property="topYn" column="TOP_YN"/>
+		<result property="popupYn" column="POPUP_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registBdNotice" parameterType="kr.co.nurilife.cpt.bd.service.BdNoticeVO">
+
+			INSERT INTO TB_BD_NOTICE
+				( NOTICE_NO
+				  , NOTICE_NM
+				  , NOTICE_CN
+				  , NOTICE_TYPE_CD
+				  , START_DT
+				  , END_DT
+				  , VIEW_CNT
+				  , TOP_YN
+				  , POPUP_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{noticeNo}
+				  , #{noticeNm}
+				  , #{noticeCn}
+				  , #{noticeTypeCd}
+				  , #{startDt}
+				  , #{endDt}
+				  , #{viewCnt}
+				  , #{topYn}
+				  , #{popupYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyBdNotice" parameterType="kr.co.nurilife.cpt.bd.service.BdNoticeVO">
+
+			UPDATE TB_BD_NOTICE
+			SET NOTICE_NM = #{noticeNm},
+			   NOTICE_CN = #{noticeCn},
+			   NOTICE_TYPE_CD = #{noticeTypeCd},
+			   START_DT = #{startDt},
+			   END_DT = #{endDt},
+			   VIEW_CNT = #{viewCnt},
+			   TOP_YN = #{topYn},
+			   POPUP_YN = #{popupYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE NOTICE_NO = #{noticeNo}
+
+	</update>
+
+	<delete id="removeBdNotice" parameterType="kr.co.nurilife.cpt.bd.service.BdNoticeVO">
+
+			DELETE FROM TB_BD_NOTICE
+			WHERE NOTICE_NO = #{noticeNo}
+
+	</delete>
+
+	<select id="retrieveBdNotice" parameterType="kr.co.nurilife.cpt.bd.service.BdNoticeVO" resultMap="bdNotice">
+
+			SELECT
+				NOTICE_NO
+				, NOTICE_NM
+				, NOTICE_CN
+				, NOTICE_TYPE_CD
+				, START_DT
+				, END_DT
+				, VIEW_CNT
+				, TOP_YN
+				, POPUP_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_BD_NOTICE
+			WHERE NOTICE_NO = #{noticeNo}
+
+	</select>
+
+	<select id="retrieveBdNoticeList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.NOTICE_NO,
+						  A.NOTICE_NM,
+						  A.NOTICE_CN,
+						  A.NOTICE_TYPE_CD,
+						  A.START_DT,
+						  A.END_DT,
+						  A.VIEW_CNT,
+						  A.TOP_YN,
+						  A.POPUP_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_BD_NOTICE A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				NOTICE_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				NOTICE_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY NOTICE_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveBdNoticeListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_BD_NOTICE A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				NOTICE_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				NOTICE_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	온라인납입 (TB_PY_ONLINE_PAY) SQL Mapper
+	작성자 : 강민호
+-->
+<mapper namespace="kr.co.nurilife.cpt.py.service.impl.PyOnlinePayMapper">
+
+	<resultMap id="pyOnlinePay" type="kr.co.nurilife.cpt.py.service.PyOnlinePayVO">
+		<result property="onlinePayNo" column="ONLINE_PAY_NO"/>
+		<result property="contNo" column="CONT_NO"/>
+		<result property="memberNm" column="MEMBER_NM"/>
+		<result property="payDt" column="PAY_DT"/>
+		<result property="payMethodCd" column="PAY_METHOD_CD"/>
+		<result property="payTimes" column="PAY_TIMES"/>
+		<result property="premAmt" column="PREM_AMT"/>
+		<result property="discAmt" column="DISC_AMT"/>
+		<result property="payAmt" column="PAY_AMT"/>
+		<result property="pgTranNo" column="PG_TRAN_NO"/>
+		<result property="cancelYn" column="CANCEL_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registPyOnlinePay" parameterType="kr.co.nurilife.cpt.py.service.PyOnlinePayVO">
+
+			INSERT INTO TB_PY_ONLINE_PAY
+				( ONLINE_PAY_NO
+				  , CONT_NO
+				  , MEMBER_NM
+				  , PAY_DT
+				  , PAY_METHOD_CD
+				  , PAY_TIMES
+				  , PREM_AMT
+				  , DISC_AMT
+				  , PAY_AMT
+				  , PG_TRAN_NO
+				  , CANCEL_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{onlinePayNo}
+				  , #{contNo}
+				  , #{memberNm}
+				  , #{payDt}
+				  , #{payMethodCd}
+				  , #{payTimes}
+				  , #{premAmt}
+				  , #{discAmt}
+				  , #{payAmt}
+				  , #{pgTranNo}
+				  , #{cancelYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyPyOnlinePay" parameterType="kr.co.nurilife.cpt.py.service.PyOnlinePayVO">
+
+			UPDATE TB_PY_ONLINE_PAY
+			SET CONT_NO = #{contNo},
+			   MEMBER_NM = #{memberNm},
+			   PAY_DT = #{payDt},
+			   PAY_METHOD_CD = #{payMethodCd},
+			   PAY_TIMES = #{payTimes},
+			   PREM_AMT = #{premAmt},
+			   DISC_AMT = #{discAmt},
+			   PAY_AMT = #{payAmt},
+			   PG_TRAN_NO = #{pgTranNo},
+			   CANCEL_YN = #{cancelYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE ONLINE_PAY_NO = #{onlinePayNo}
+
+	</update>
+
+	<delete id="removePyOnlinePay" parameterType="kr.co.nurilife.cpt.py.service.PyOnlinePayVO">
+
+			DELETE FROM TB_PY_ONLINE_PAY
+			WHERE ONLINE_PAY_NO = #{onlinePayNo}
+
+	</delete>
+
+	<select id="retrievePyOnlinePay" parameterType="kr.co.nurilife.cpt.py.service.PyOnlinePayVO" resultMap="pyOnlinePay">
+
+			SELECT
+				ONLINE_PAY_NO
+				, CONT_NO
+				, MEMBER_NM
+				, PAY_DT
+				, PAY_METHOD_CD
+				, PAY_TIMES
+				, PREM_AMT
+				, DISC_AMT
+				, PAY_AMT
+				, PG_TRAN_NO
+				, CANCEL_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_PY_ONLINE_PAY
+			WHERE ONLINE_PAY_NO = #{onlinePayNo}
+
+	</select>
+
+	<select id="retrievePyOnlinePayList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.ONLINE_PAY_NO,
+						  A.CONT_NO,
+						  A.MEMBER_NM,
+						  A.PAY_DT,
+						  A.PAY_METHOD_CD,
+						  A.PAY_TIMES,
+						  A.PREM_AMT,
+						  A.DISC_AMT,
+						  A.PAY_AMT,
+						  A.PG_TRAN_NO,
+						  A.CANCEL_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_PY_ONLINE_PAY A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				ONLINE_PAY_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY ONLINE_PAY_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrievePyOnlinePayListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_PY_ONLINE_PAY A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				ONLINE_PAY_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

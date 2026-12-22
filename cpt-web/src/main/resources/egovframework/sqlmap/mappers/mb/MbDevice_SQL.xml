@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	등록기기 (TB_MB_DEVICE) SQL Mapper
+	작성자 : 윤태식
+-->
+<mapper namespace="kr.co.nurilife.cpt.mb.service.impl.MbDeviceMapper">
+
+	<resultMap id="mbDevice" type="kr.co.nurilife.cpt.mb.service.MbDeviceVO">
+		<result property="deviceNo" column="DEVICE_NO"/>
+		<result property="memberNo" column="MEMBER_NO"/>
+		<result property="deviceNm" column="DEVICE_NM"/>
+		<result property="osTypeCd" column="OS_TYPE_CD"/>
+		<result property="appVer" column="APP_VER"/>
+		<result property="registDt" column="REGIST_DT"/>
+		<result property="lastUseDt" column="LAST_USE_DT"/>
+		<result property="pushYn" column="PUSH_YN"/>
+		<result property="bioYn" column="BIO_YN"/>
+		<result property="failCnt" column="FAIL_CNT"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registMbDevice" parameterType="kr.co.nurilife.cpt.mb.service.MbDeviceVO">
+
+			INSERT INTO TB_MB_DEVICE
+				( DEVICE_NO
+				  , MEMBER_NO
+				  , DEVICE_NM
+				  , OS_TYPE_CD
+				  , APP_VER
+				  , REGIST_DT
+				  , LAST_USE_DT
+				  , PUSH_YN
+				  , BIO_YN
+				  , FAIL_CNT
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{deviceNo}
+				  , #{memberNo}
+				  , #{deviceNm}
+				  , #{osTypeCd}
+				  , #{appVer}
+				  , #{registDt}
+				  , #{lastUseDt}
+				  , #{pushYn}
+				  , #{bioYn}
+				  , #{failCnt}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyMbDevice" parameterType="kr.co.nurilife.cpt.mb.service.MbDeviceVO">
+
+			UPDATE TB_MB_DEVICE
+			SET MEMBER_NO = #{memberNo},
+			   DEVICE_NM = #{deviceNm},
+			   OS_TYPE_CD = #{osTypeCd},
+			   APP_VER = #{appVer},
+			   REGIST_DT = #{registDt},
+			   LAST_USE_DT = #{lastUseDt},
+			   PUSH_YN = #{pushYn},
+			   BIO_YN = #{bioYn},
+			   FAIL_CNT = #{failCnt},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE DEVICE_NO = #{deviceNo}
+
+	</update>
+
+	<delete id="removeMbDevice" parameterType="kr.co.nurilife.cpt.mb.service.MbDeviceVO">
+
+			DELETE FROM TB_MB_DEVICE
+			WHERE DEVICE_NO = #{deviceNo}
+
+	</delete>
+
+	<select id="retrieveMbDevice" parameterType="kr.co.nurilife.cpt.mb.service.MbDeviceVO" resultMap="mbDevice">
+
+			SELECT
+				DEVICE_NO
+				, MEMBER_NO
+				, DEVICE_NM
+				, OS_TYPE_CD
+				, APP_VER
+				, REGIST_DT
+				, LAST_USE_DT
+				, PUSH_YN
+				, BIO_YN
+				, FAIL_CNT
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_MB_DEVICE
+			WHERE DEVICE_NO = #{deviceNo}
+
+	</select>
+
+	<select id="retrieveMbDeviceList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.DEVICE_NO,
+						  A.MEMBER_NO,
+						  A.DEVICE_NM,
+						  A.OS_TYPE_CD,
+						  A.APP_VER,
+						  A.REGIST_DT,
+						  A.LAST_USE_DT,
+						  A.PUSH_YN,
+						  A.BIO_YN,
+						  A.FAIL_CNT,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_MB_DEVICE A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				DEVICE_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				MEMBER_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY DEVICE_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveMbDeviceListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_MB_DEVICE A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				DEVICE_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				MEMBER_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

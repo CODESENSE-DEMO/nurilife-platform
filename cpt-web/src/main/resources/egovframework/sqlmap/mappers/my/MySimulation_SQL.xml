@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	해약환급금조회 (TB_MY_SIMULATION) SQL Mapper
+	작성자 : 최동욱
+-->
+<mapper namespace="kr.co.nurilife.cpt.my.service.impl.MySimulationMapper">
+
+	<resultMap id="mySimulation" type="kr.co.nurilife.cpt.my.service.MySimulationVO">
+		<result property="simulNo" column="SIMUL_NO"/>
+		<result property="contNo" column="CONT_NO"/>
+		<result property="memberNm" column="MEMBER_NM"/>
+		<result property="baseDt" column="BASE_DT"/>
+		<result property="paidPremAmt" column="PAID_PREM_AMT"/>
+		<result property="reserveAmt" column="RESERVE_AMT"/>
+		<result property="surrenderAmt" column="SURRENDER_AMT"/>
+		<result property="loanAmt" column="LOAN_AMT"/>
+		<result property="netAmt" column="NET_AMT"/>
+		<result property="returnRate" column="RETURN_RATE"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registMySimulation" parameterType="kr.co.nurilife.cpt.my.service.MySimulationVO">
+
+			INSERT INTO TB_MY_SIMULATION
+				( SIMUL_NO
+				  , CONT_NO
+				  , MEMBER_NM
+				  , BASE_DT
+				  , PAID_PREM_AMT
+				  , RESERVE_AMT
+				  , SURRENDER_AMT
+				  , LOAN_AMT
+				  , NET_AMT
+				  , RETURN_RATE
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{simulNo}
+				  , #{contNo}
+				  , #{memberNm}
+				  , #{baseDt}
+				  , #{paidPremAmt}
+				  , #{reserveAmt}
+				  , #{surrenderAmt}
+				  , #{loanAmt}
+				  , #{netAmt}
+				  , #{returnRate}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyMySimulation" parameterType="kr.co.nurilife.cpt.my.service.MySimulationVO">
+
+			UPDATE TB_MY_SIMULATION
+			SET CONT_NO = #{contNo},
+			   MEMBER_NM = #{memberNm},
+			   BASE_DT = #{baseDt},
+			   PAID_PREM_AMT = #{paidPremAmt},
+			   RESERVE_AMT = #{reserveAmt},
+			   SURRENDER_AMT = #{surrenderAmt},
+			   LOAN_AMT = #{loanAmt},
+			   NET_AMT = #{netAmt},
+			   RETURN_RATE = #{returnRate},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE SIMUL_NO = #{simulNo}
+
+	</update>
+
+	<delete id="removeMySimulation" parameterType="kr.co.nurilife.cpt.my.service.MySimulationVO">
+
+			DELETE FROM TB_MY_SIMULATION
+			WHERE SIMUL_NO = #{simulNo}
+
+	</delete>
+
+	<select id="retrieveMySimulation" parameterType="kr.co.nurilife.cpt.my.service.MySimulationVO" resultMap="mySimulation">
+
+			SELECT
+				SIMUL_NO
+				, CONT_NO
+				, MEMBER_NM
+				, BASE_DT
+				, PAID_PREM_AMT
+				, RESERVE_AMT
+				, SURRENDER_AMT
+				, LOAN_AMT
+				, NET_AMT
+				, RETURN_RATE
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_MY_SIMULATION
+			WHERE SIMUL_NO = #{simulNo}
+
+	</select>
+
+	<select id="retrieveMySimulationList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.SIMUL_NO,
+						  A.CONT_NO,
+						  A.MEMBER_NM,
+						  A.BASE_DT,
+						  A.PAID_PREM_AMT,
+						  A.RESERVE_AMT,
+						  A.SURRENDER_AMT,
+						  A.LOAN_AMT,
+						  A.NET_AMT,
+						  A.RETURN_RATE,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_MY_SIMULATION A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				SIMUL_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY SIMUL_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveMySimulationListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_MY_SIMULATION A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				SIMUL_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	해약환급금조회 상세 (TB_MY_SIMULATION_DTL) SQL Mapper
+	작성자 : 한승우
+-->
+<mapper namespace="kr.co.nurilife.cpt.my.service.impl.MySimulationDtlMapper">
+
+	<resultMap id="mySimulationDtl" type="kr.co.nurilife.cpt.my.service.MySimulationDtlVO">
+		<result property="simulNo" column="SIMUL_NO"/>
+		<result property="dtlSeq" column="DTL_SEQ"/>
+		<result property="memberNm" column="MEMBER_NM"/>
+		<result property="paidPremAmt" column="PAID_PREM_AMT"/>
+		<result property="itemCd" column="ITEM_CD"/>
+		<result property="itemNm" column="ITEM_NM"/>
+		<result property="itemTypeCd" column="ITEM_TYPE_CD"/>
+		<result property="itemQty" column="ITEM_QTY"/>
+		<result property="unitAmt" column="UNIT_AMT"/>
+		<result property="dtlAmt" column="DTL_AMT"/>
+		<result property="mgmtNo" column="MGMT_NO"/>
+		<result property="sortOrdr" column="SORT_ORDR"/>
+		<result property="dtlRmkCn" column="DTL_RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registMySimulationDtl" parameterType="kr.co.nurilife.cpt.my.service.MySimulationDtlVO">
+
+			INSERT INTO TB_MY_SIMULATION_DTL
+				( SIMUL_NO
+				  , DTL_SEQ
+				  , MEMBER_NM
+				  , PAID_PREM_AMT
+				  , ITEM_CD
+				  , ITEM_NM
+				  , ITEM_TYPE_CD
+				  , ITEM_QTY
+				  , UNIT_AMT
+				  , DTL_AMT
+				  , MGMT_NO
+				  , SORT_ORDR
+				  , DTL_RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{simulNo}
+				  , #{dtlSeq}
+				  , #{memberNm}
+				  , #{paidPremAmt}
+				  , #{itemCd}
+				  , #{itemNm}
+				  , #{itemTypeCd}
+				  , #{itemQty}
+				  , #{unitAmt}
+				  , #{dtlAmt}
+				  , #{mgmtNo}
+				  , #{sortOrdr}
+				  , #{dtlRmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyMySimulationDtl" parameterType="kr.co.nurilife.cpt.my.service.MySimulationDtlVO">
+
+			UPDATE TB_MY_SIMULATION_DTL
+			SET MEMBER_NM = #{memberNm},
+			   PAID_PREM_AMT = #{paidPremAmt},
+			   ITEM_CD = #{itemCd},
+			   ITEM_NM = #{itemNm},
+			   ITEM_TYPE_CD = #{itemTypeCd},
+			   ITEM_QTY = #{itemQty},
+			   UNIT_AMT = #{unitAmt},
+			   DTL_AMT = #{dtlAmt},
+			   MGMT_NO = #{mgmtNo},
+			   SORT_ORDR = #{sortOrdr},
+			   DTL_RMK_CN = #{dtlRmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE SIMUL_NO = #{simulNo}
+		   AND DTL_SEQ = #{dtlSeq}
+
+	</update>
+
+	<delete id="removeMySimulationDtl" parameterType="kr.co.nurilife.cpt.my.service.MySimulationDtlVO">
+
+			DELETE FROM TB_MY_SIMULATION_DTL
+			WHERE SIMUL_NO = #{simulNo}
+		   AND DTL_SEQ = #{dtlSeq}
+
+	</delete>
+
+	<select id="retrieveMySimulationDtl" parameterType="kr.co.nurilife.cpt.my.service.MySimulationDtlVO" resultMap="mySimulationDtl">
+
+			SELECT
+				SIMUL_NO
+				, DTL_SEQ
+				, MEMBER_NM
+				, PAID_PREM_AMT
+				, ITEM_CD
+				, ITEM_NM
+				, ITEM_TYPE_CD
+				, ITEM_QTY
+				, UNIT_AMT
+				, DTL_AMT
+				, MGMT_NO
+				, SORT_ORDR
+				, DTL_RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_MY_SIMULATION_DTL
+			WHERE SIMUL_NO = #{simulNo}
+		   AND DTL_SEQ = #{dtlSeq}
+
+	</select>
+
+	<select id="retrieveMySimulationDtlList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.SIMUL_NO,
+						  A.DTL_SEQ,
+						  A.MEMBER_NM,
+						  A.PAID_PREM_AMT,
+						  A.ITEM_CD,
+						  A.ITEM_NM,
+						  A.ITEM_TYPE_CD,
+						  A.ITEM_QTY,
+						  A.UNIT_AMT,
+						  A.DTL_AMT,
+						  A.MGMT_NO,
+						  A.SORT_ORDR,
+						  A.DTL_RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_MY_SIMULATION_DTL A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				SIMUL_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				MEMBER_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY SIMUL_NO, DTL_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveMySimulationDtlListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_MY_SIMULATION_DTL A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				SIMUL_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				MEMBER_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

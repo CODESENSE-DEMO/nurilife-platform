@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	이상거래탐지 (TB_SC_FRAUD_ALERT) SQL Mapper
+	작성자 : 신미경
+-->
+<mapper namespace="kr.co.nurilife.cpt.sc.service.impl.ScFraudAlertMapper">
+
+	<resultMap id="scFraudAlert" type="kr.co.nurilife.cpt.sc.service.ScFraudAlertVO">
+		<result property="alertNo" column="ALERT_NO"/>
+		<result property="memberNo" column="MEMBER_NO"/>
+		<result property="memberNm" column="MEMBER_NM"/>
+		<result property="detectDt" column="DETECT_DT"/>
+		<result property="ruleCd" column="RULE_CD"/>
+		<result property="riskScore" column="RISK_SCORE"/>
+		<result property="tranAmt" column="TRAN_AMT"/>
+		<result property="accessIp" column="ACCESS_IP"/>
+		<result property="blockYn" column="BLOCK_YN"/>
+		<result property="releaseDt" column="RELEASE_DT"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registScFraudAlert" parameterType="kr.co.nurilife.cpt.sc.service.ScFraudAlertVO">
+
+			INSERT INTO TB_SC_FRAUD_ALERT
+				( ALERT_NO
+				  , MEMBER_NO
+				  , MEMBER_NM
+				  , DETECT_DT
+				  , RULE_CD
+				  , RISK_SCORE
+				  , TRAN_AMT
+				  , ACCESS_IP
+				  , BLOCK_YN
+				  , RELEASE_DT
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{alertNo}
+				  , #{memberNo}
+				  , #{memberNm}
+				  , #{detectDt}
+				  , #{ruleCd}
+				  , #{riskScore}
+				  , #{tranAmt}
+				  , #{accessIp}
+				  , #{blockYn}
+				  , #{releaseDt}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyScFraudAlert" parameterType="kr.co.nurilife.cpt.sc.service.ScFraudAlertVO">
+
+			UPDATE TB_SC_FRAUD_ALERT
+			SET MEMBER_NO = #{memberNo},
+			   MEMBER_NM = #{memberNm},
+			   DETECT_DT = #{detectDt},
+			   RULE_CD = #{ruleCd},
+			   RISK_SCORE = #{riskScore},
+			   TRAN_AMT = #{tranAmt},
+			   ACCESS_IP = #{accessIp},
+			   BLOCK_YN = #{blockYn},
+			   RELEASE_DT = #{releaseDt},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE ALERT_NO = #{alertNo}
+
+	</update>
+
+	<delete id="removeScFraudAlert" parameterType="kr.co.nurilife.cpt.sc.service.ScFraudAlertVO">
+
+			DELETE FROM TB_SC_FRAUD_ALERT
+			WHERE ALERT_NO = #{alertNo}
+
+	</delete>
+
+	<select id="retrieveScFraudAlert" parameterType="kr.co.nurilife.cpt.sc.service.ScFraudAlertVO" resultMap="scFraudAlert">
+
+			SELECT
+				ALERT_NO
+				, MEMBER_NO
+				, MEMBER_NM
+				, DETECT_DT
+				, RULE_CD
+				, RISK_SCORE
+				, TRAN_AMT
+				, ACCESS_IP
+				, BLOCK_YN
+				, RELEASE_DT
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_SC_FRAUD_ALERT
+			WHERE ALERT_NO = #{alertNo}
+
+	</select>
+
+	<select id="retrieveScFraudAlertList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.ALERT_NO,
+						  A.MEMBER_NO,
+						  A.MEMBER_NM,
+						  A.DETECT_DT,
+						  A.RULE_CD,
+						  A.RISK_SCORE,
+						  A.TRAN_AMT,
+						  A.ACCESS_IP,
+						  A.BLOCK_YN,
+						  A.RELEASE_DT,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_SC_FRAUD_ALERT A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				ALERT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				MEMBER_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY ALERT_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveScFraudAlertListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_SC_FRAUD_ALERT A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				ALERT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				MEMBER_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

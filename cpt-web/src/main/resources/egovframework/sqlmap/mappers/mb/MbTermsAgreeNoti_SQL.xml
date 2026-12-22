@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	약관동의 통지 (TB_MB_TERMS_AGREE_NOTI) SQL Mapper
+	작성자 : 윤태식
+-->
+<mapper namespace="kr.co.nurilife.cpt.mb.service.impl.MbTermsAgreeNotiMapper">
+
+	<resultMap id="mbTermsAgreeNoti" type="kr.co.nurilife.cpt.mb.service.MbTermsAgreeNotiVO">
+		<result property="agreeNo" column="AGREE_NO"/>
+		<result property="notiSeq" column="NOTI_SEQ"/>
+		<result property="memberNm" column="MEMBER_NM"/>
+		<result property="agreeDt" column="AGREE_DT"/>
+		<result property="notiChannelCd" column="NOTI_CHANNEL_CD"/>
+		<result property="notiTypeCd" column="NOTI_TYPE_CD"/>
+		<result property="recvUserId" column="RECV_USER_ID"/>
+		<result property="recvNm" column="RECV_NM"/>
+		<result property="recvAddr" column="RECV_ADDR"/>
+		<result property="notiTitleNm" column="NOTI_TITLE_NM"/>
+		<result property="notiCn" column="NOTI_CN"/>
+		<result property="sendDt" column="SEND_DT"/>
+		<result property="readYn" column="READ_YN"/>
+		<result property="sendResultCd" column="SEND_RESULT_CD"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registMbTermsAgreeNoti" parameterType="kr.co.nurilife.cpt.mb.service.MbTermsAgreeNotiVO">
+
+			INSERT INTO TB_MB_TERMS_AGREE_NOTI
+				( AGREE_NO
+				  , NOTI_SEQ
+				  , MEMBER_NM
+				  , AGREE_DT
+				  , NOTI_CHANNEL_CD
+				  , NOTI_TYPE_CD
+				  , RECV_USER_ID
+				  , RECV_NM
+				  , RECV_ADDR
+				  , NOTI_TITLE_NM
+				  , NOTI_CN
+				  , SEND_DT
+				  , READ_YN
+				  , SEND_RESULT_CD
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{agreeNo}
+				  , #{notiSeq}
+				  , #{memberNm}
+				  , #{agreeDt}
+				  , #{notiChannelCd}
+				  , #{notiTypeCd}
+				  , #{recvUserId}
+				  , #{recvNm}
+				  , #{recvAddr}
+				  , #{notiTitleNm}
+				  , #{notiCn}
+				  , #{sendDt}
+				  , #{readYn}
+				  , #{sendResultCd}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyMbTermsAgreeNoti" parameterType="kr.co.nurilife.cpt.mb.service.MbTermsAgreeNotiVO">
+
+			UPDATE TB_MB_TERMS_AGREE_NOTI
+			SET MEMBER_NM = #{memberNm},
+			   AGREE_DT = #{agreeDt},
+			   NOTI_CHANNEL_CD = #{notiChannelCd},
+			   NOTI_TYPE_CD = #{notiTypeCd},
+			   RECV_USER_ID = #{recvUserId},
+			   RECV_NM = #{recvNm},
+			   RECV_ADDR = #{recvAddr},
+			   NOTI_TITLE_NM = #{notiTitleNm},
+			   NOTI_CN = #{notiCn},
+			   SEND_DT = #{sendDt},
+			   READ_YN = #{readYn},
+			   SEND_RESULT_CD = #{sendResultCd}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE AGREE_NO = #{agreeNo}
+		   AND NOTI_SEQ = #{notiSeq}
+
+	</update>
+
+	<delete id="removeMbTermsAgreeNoti" parameterType="kr.co.nurilife.cpt.mb.service.MbTermsAgreeNotiVO">
+
+			DELETE FROM TB_MB_TERMS_AGREE_NOTI
+			WHERE AGREE_NO = #{agreeNo}
+		   AND NOTI_SEQ = #{notiSeq}
+
+	</delete>
+
+	<select id="retrieveMbTermsAgreeNoti" parameterType="kr.co.nurilife.cpt.mb.service.MbTermsAgreeNotiVO" resultMap="mbTermsAgreeNoti">
+
+			SELECT
+				AGREE_NO
+				, NOTI_SEQ
+				, MEMBER_NM
+				, AGREE_DT
+				, NOTI_CHANNEL_CD
+				, NOTI_TYPE_CD
+				, RECV_USER_ID
+				, RECV_NM
+				, RECV_ADDR
+				, NOTI_TITLE_NM
+				, NOTI_CN
+				, SEND_DT
+				, READ_YN
+				, SEND_RESULT_CD
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_MB_TERMS_AGREE_NOTI
+			WHERE AGREE_NO = #{agreeNo}
+		   AND NOTI_SEQ = #{notiSeq}
+
+	</select>
+
+	<select id="retrieveMbTermsAgreeNotiList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.AGREE_NO,
+						  A.NOTI_SEQ,
+						  A.MEMBER_NM,
+						  A.AGREE_DT,
+						  A.NOTI_CHANNEL_CD,
+						  A.NOTI_TYPE_CD,
+						  A.RECV_USER_ID,
+						  A.RECV_NM,
+						  A.RECV_ADDR,
+						  A.NOTI_TITLE_NM,
+						  A.NOTI_CN,
+						  A.SEND_DT,
+						  A.READ_YN,
+						  A.SEND_RESULT_CD,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_MB_TERMS_AGREE_NOTI A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				AGREE_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				MEMBER_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY AGREE_NO, NOTI_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveMbTermsAgreeNotiListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_MB_TERMS_AGREE_NOTI A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				AGREE_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				MEMBER_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

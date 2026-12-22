@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	해약신청 (TB_RQ_SURRENDER_REQ) SQL Mapper
+	작성자 : 오지은
+-->
+<mapper namespace="kr.co.nurilife.cpt.rq.service.impl.RqSurrenderReqMapper">
+
+	<resultMap id="rqSurrenderReq" type="kr.co.nurilife.cpt.rq.service.RqSurrenderReqVO">
+		<result property="surrReqNo" column="SURR_REQ_NO"/>
+		<result property="contNo" column="CONT_NO"/>
+		<result property="memberNm" column="MEMBER_NM"/>
+		<result property="reqDt" column="REQ_DT"/>
+		<result property="surrTypeCd" column="SURR_TYPE_CD"/>
+		<result property="reasonCd" column="REASON_CD"/>
+		<result property="surrenderAmt" column="SURRENDER_AMT"/>
+		<result property="taxAmt" column="TAX_AMT"/>
+		<result property="payDueDt" column="PAY_DUE_DT"/>
+		<result property="retentionYn" column="RETENTION_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registRqSurrenderReq" parameterType="kr.co.nurilife.cpt.rq.service.RqSurrenderReqVO">
+
+			INSERT INTO TB_RQ_SURRENDER_REQ
+				( SURR_REQ_NO
+				  , CONT_NO
+				  , MEMBER_NM
+				  , REQ_DT
+				  , SURR_TYPE_CD
+				  , REASON_CD
+				  , SURRENDER_AMT
+				  , TAX_AMT
+				  , PAY_DUE_DT
+				  , RETENTION_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{surrReqNo}
+				  , #{contNo}
+				  , #{memberNm}
+				  , #{reqDt}
+				  , #{surrTypeCd}
+				  , #{reasonCd}
+				  , #{surrenderAmt}
+				  , #{taxAmt}
+				  , #{payDueDt}
+				  , #{retentionYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyRqSurrenderReq" parameterType="kr.co.nurilife.cpt.rq.service.RqSurrenderReqVO">
+
+			UPDATE TB_RQ_SURRENDER_REQ
+			SET CONT_NO = #{contNo},
+			   MEMBER_NM = #{memberNm},
+			   REQ_DT = #{reqDt},
+			   SURR_TYPE_CD = #{surrTypeCd},
+			   REASON_CD = #{reasonCd},
+			   SURRENDER_AMT = #{surrenderAmt},
+			   TAX_AMT = #{taxAmt},
+			   PAY_DUE_DT = #{payDueDt},
+			   RETENTION_YN = #{retentionYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE SURR_REQ_NO = #{surrReqNo}
+
+	</update>
+
+	<delete id="removeRqSurrenderReq" parameterType="kr.co.nurilife.cpt.rq.service.RqSurrenderReqVO">
+
+			DELETE FROM TB_RQ_SURRENDER_REQ
+			WHERE SURR_REQ_NO = #{surrReqNo}
+
+	</delete>
+
+	<select id="retrieveRqSurrenderReq" parameterType="kr.co.nurilife.cpt.rq.service.RqSurrenderReqVO" resultMap="rqSurrenderReq">
+
+			SELECT
+				SURR_REQ_NO
+				, CONT_NO
+				, MEMBER_NM
+				, REQ_DT
+				, SURR_TYPE_CD
+				, REASON_CD
+				, SURRENDER_AMT
+				, TAX_AMT
+				, PAY_DUE_DT
+				, RETENTION_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_RQ_SURRENDER_REQ
+			WHERE SURR_REQ_NO = #{surrReqNo}
+
+	</select>
+
+	<select id="retrieveRqSurrenderReqList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.SURR_REQ_NO,
+						  A.CONT_NO,
+						  A.MEMBER_NM,
+						  A.REQ_DT,
+						  A.SURR_TYPE_CD,
+						  A.REASON_CD,
+						  A.SURRENDER_AMT,
+						  A.TAX_AMT,
+						  A.PAY_DUE_DT,
+						  A.RETENTION_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_RQ_SURRENDER_REQ A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				SURR_REQ_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY SURR_REQ_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveRqSurrenderReqListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_RQ_SURRENDER_REQ A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				SURR_REQ_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

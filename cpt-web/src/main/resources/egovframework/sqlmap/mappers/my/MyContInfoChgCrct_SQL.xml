@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	계약정보변경 정정 (TB_MY_CONT_INFO_CHG_CRCT) SQL Mapper
+	작성자 : 이정민
+-->
+<mapper namespace="kr.co.nurilife.cpt.my.service.impl.MyContInfoChgCrctMapper">
+
+	<resultMap id="myContInfoChgCrct" type="kr.co.nurilife.cpt.my.service.MyContInfoChgCrctVO">
+		<result property="chgReqNo" column="CHG_REQ_NO"/>
+		<result property="crctSeq" column="CRCT_SEQ"/>
+		<result property="contractorNm" column="CONTRACTOR_NM"/>
+		<result property="reqDt" column="REQ_DT"/>
+		<result property="crctTypeCd" column="CRCT_TYPE_CD"/>
+		<result property="crctItemNm" column="CRCT_ITEM_NM"/>
+		<result property="befCrctCn" column="BEF_CRCT_CN"/>
+		<result property="aftCrctCn" column="AFT_CRCT_CN"/>
+		<result property="befCrctAmt" column="BEF_CRCT_AMT"/>
+		<result property="aftCrctAmt" column="AFT_CRCT_AMT"/>
+		<result property="crctReasonCn" column="CRCT_REASON_CN"/>
+		<result property="crctUserId" column="CRCT_USER_ID"/>
+		<result property="crctDt" column="CRCT_DT"/>
+		<result property="aprvYn" column="APRV_YN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registMyContInfoChgCrct" parameterType="kr.co.nurilife.cpt.my.service.MyContInfoChgCrctVO">
+
+			INSERT INTO TB_MY_CONT_INFO_CHG_CRCT
+				( CHG_REQ_NO
+				  , CRCT_SEQ
+				  , CONTRACTOR_NM
+				  , REQ_DT
+				  , CRCT_TYPE_CD
+				  , CRCT_ITEM_NM
+				  , BEF_CRCT_CN
+				  , AFT_CRCT_CN
+				  , BEF_CRCT_AMT
+				  , AFT_CRCT_AMT
+				  , CRCT_REASON_CN
+				  , CRCT_USER_ID
+				  , CRCT_DT
+				  , APRV_YN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{chgReqNo}
+				  , #{crctSeq}
+				  , #{contractorNm}
+				  , #{reqDt}
+				  , #{crctTypeCd}
+				  , #{crctItemNm}
+				  , #{befCrctCn}
+				  , #{aftCrctCn}
+				  , #{befCrctAmt}
+				  , #{aftCrctAmt}
+				  , #{crctReasonCn}
+				  , #{crctUserId}
+				  , #{crctDt}
+				  , #{aprvYn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyMyContInfoChgCrct" parameterType="kr.co.nurilife.cpt.my.service.MyContInfoChgCrctVO">
+
+			UPDATE TB_MY_CONT_INFO_CHG_CRCT
+			SET CONTRACTOR_NM = #{contractorNm},
+			   REQ_DT = #{reqDt},
+			   CRCT_TYPE_CD = #{crctTypeCd},
+			   CRCT_ITEM_NM = #{crctItemNm},
+			   BEF_CRCT_CN = #{befCrctCn},
+			   AFT_CRCT_CN = #{aftCrctCn},
+			   BEF_CRCT_AMT = #{befCrctAmt},
+			   AFT_CRCT_AMT = #{aftCrctAmt},
+			   CRCT_REASON_CN = #{crctReasonCn},
+			   CRCT_USER_ID = #{crctUserId},
+			   CRCT_DT = #{crctDt},
+			   APRV_YN = #{aprvYn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE CHG_REQ_NO = #{chgReqNo}
+		   AND CRCT_SEQ = #{crctSeq}
+
+	</update>
+
+	<delete id="removeMyContInfoChgCrct" parameterType="kr.co.nurilife.cpt.my.service.MyContInfoChgCrctVO">
+
+			DELETE FROM TB_MY_CONT_INFO_CHG_CRCT
+			WHERE CHG_REQ_NO = #{chgReqNo}
+		   AND CRCT_SEQ = #{crctSeq}
+
+	</delete>
+
+	<select id="retrieveMyContInfoChgCrct" parameterType="kr.co.nurilife.cpt.my.service.MyContInfoChgCrctVO" resultMap="myContInfoChgCrct">
+
+			SELECT
+				CHG_REQ_NO
+				, CRCT_SEQ
+				, CONTRACTOR_NM
+				, REQ_DT
+				, CRCT_TYPE_CD
+				, CRCT_ITEM_NM
+				, BEF_CRCT_CN
+				, AFT_CRCT_CN
+				, BEF_CRCT_AMT
+				, AFT_CRCT_AMT
+				, CRCT_REASON_CN
+				, CRCT_USER_ID
+				, CRCT_DT
+				, APRV_YN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_MY_CONT_INFO_CHG_CRCT
+			WHERE CHG_REQ_NO = #{chgReqNo}
+		   AND CRCT_SEQ = #{crctSeq}
+
+	</select>
+
+	<select id="retrieveMyContInfoChgCrctList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.CHG_REQ_NO,
+						  A.CRCT_SEQ,
+						  A.CONTRACTOR_NM,
+						  A.REQ_DT,
+						  A.CRCT_TYPE_CD,
+						  A.CRCT_ITEM_NM,
+						  A.BEF_CRCT_CN,
+						  A.AFT_CRCT_CN,
+						  A.BEF_CRCT_AMT,
+						  A.AFT_CRCT_AMT,
+						  A.CRCT_REASON_CN,
+						  A.CRCT_USER_ID,
+						  A.CRCT_DT,
+						  A.APRV_YN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_MY_CONT_INFO_CHG_CRCT A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CHG_REQ_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CONTRACTOR_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY CHG_REQ_NO, CRCT_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveMyContInfoChgCrctListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_MY_CONT_INFO_CHG_CRCT A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CHG_REQ_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CONTRACTOR_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

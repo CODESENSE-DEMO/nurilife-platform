@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	로그인기록 (TB_SC_LOGIN_LOG) SQL Mapper
+	작성자 : 한승우
+-->
+<mapper namespace="kr.co.nurilife.cpt.sc.service.impl.ScLoginLogMapper">
+
+	<resultMap id="scLoginLog" type="kr.co.nurilife.cpt.sc.service.ScLoginLogVO">
+		<result property="loginLogNo" column="LOGIN_LOG_NO"/>
+		<result property="memberNo" column="MEMBER_NO"/>
+		<result property="loginId" column="LOGIN_ID"/>
+		<result property="memberNm" column="MEMBER_NM"/>
+		<result property="loginDt" column="LOGIN_DT"/>
+		<result property="loginTm" column="LOGIN_TM"/>
+		<result property="loginIp" column="LOGIN_IP"/>
+		<result property="authTypeCd" column="AUTH_TYPE_CD"/>
+		<result property="failCnt" column="FAIL_CNT"/>
+		<result property="successYn" column="SUCCESS_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registScLoginLog" parameterType="kr.co.nurilife.cpt.sc.service.ScLoginLogVO">
+
+			INSERT INTO TB_SC_LOGIN_LOG
+				( LOGIN_LOG_NO
+				  , MEMBER_NO
+				  , LOGIN_ID
+				  , MEMBER_NM
+				  , LOGIN_DT
+				  , LOGIN_TM
+				  , LOGIN_IP
+				  , AUTH_TYPE_CD
+				  , FAIL_CNT
+				  , SUCCESS_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{loginLogNo}
+				  , #{memberNo}
+				  , #{loginId}
+				  , #{memberNm}
+				  , #{loginDt}
+				  , #{loginTm}
+				  , #{loginIp}
+				  , #{authTypeCd}
+				  , #{failCnt}
+				  , #{successYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyScLoginLog" parameterType="kr.co.nurilife.cpt.sc.service.ScLoginLogVO">
+
+			UPDATE TB_SC_LOGIN_LOG
+			SET MEMBER_NO = #{memberNo},
+			   LOGIN_ID = #{loginId},
+			   MEMBER_NM = #{memberNm},
+			   LOGIN_DT = #{loginDt},
+			   LOGIN_TM = #{loginTm},
+			   LOGIN_IP = #{loginIp},
+			   AUTH_TYPE_CD = #{authTypeCd},
+			   FAIL_CNT = #{failCnt},
+			   SUCCESS_YN = #{successYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE LOGIN_LOG_NO = #{loginLogNo}
+
+	</update>
+
+	<delete id="removeScLoginLog" parameterType="kr.co.nurilife.cpt.sc.service.ScLoginLogVO">
+
+			DELETE FROM TB_SC_LOGIN_LOG
+			WHERE LOGIN_LOG_NO = #{loginLogNo}
+
+	</delete>
+
+	<select id="retrieveScLoginLog" parameterType="kr.co.nurilife.cpt.sc.service.ScLoginLogVO" resultMap="scLoginLog">
+
+			SELECT
+				LOGIN_LOG_NO
+				, MEMBER_NO
+				, LOGIN_ID
+				, MEMBER_NM
+				, LOGIN_DT
+				, LOGIN_TM
+				, LOGIN_IP
+				, AUTH_TYPE_CD
+				, FAIL_CNT
+				, SUCCESS_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_SC_LOGIN_LOG
+			WHERE LOGIN_LOG_NO = #{loginLogNo}
+
+	</select>
+
+	<select id="retrieveScLoginLogList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.LOGIN_LOG_NO,
+						  A.MEMBER_NO,
+						  A.LOGIN_ID,
+						  A.MEMBER_NM,
+						  A.LOGIN_DT,
+						  A.LOGIN_TM,
+						  A.LOGIN_IP,
+						  A.AUTH_TYPE_CD,
+						  A.FAIL_CNT,
+						  A.SUCCESS_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_SC_LOGIN_LOG A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				LOGIN_LOG_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				MEMBER_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY LOGIN_LOG_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveScLoginLogListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_SC_LOGIN_LOG A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				LOGIN_LOG_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				MEMBER_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

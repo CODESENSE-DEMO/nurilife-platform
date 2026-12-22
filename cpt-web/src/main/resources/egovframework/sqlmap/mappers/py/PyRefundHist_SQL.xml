@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	환급금지급 변경이력 (TB_PY_REFUND_HIST) SQL Mapper
+	작성자 : 최동욱
+-->
+<mapper namespace="kr.co.nurilife.cpt.py.service.impl.PyRefundHistMapper">
+
+	<resultMap id="pyRefundHist" type="kr.co.nurilife.cpt.py.service.PyRefundHistVO">
+		<result property="refundNo" column="REFUND_NO"/>
+		<result property="histSeq" column="HIST_SEQ"/>
+		<result property="memberNm" column="MEMBER_NM"/>
+		<result property="refundAmt" column="REFUND_AMT"/>
+		<result property="chgTypeCd" column="CHG_TYPE_CD"/>
+		<result property="befStatCd" column="BEF_STAT_CD"/>
+		<result property="aftStatCd" column="AFT_STAT_CD"/>
+		<result property="befValueCn" column="BEF_VALUE_CN"/>
+		<result property="aftValueCn" column="AFT_VALUE_CN"/>
+		<result property="chgReasonCn" column="CHG_REASON_CN"/>
+		<result property="chgUserId" column="CHG_USER_ID"/>
+		<result property="chgDt" column="CHG_DT"/>
+		<result property="chgIp" column="CHG_IP"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registPyRefundHist" parameterType="kr.co.nurilife.cpt.py.service.PyRefundHistVO">
+
+			INSERT INTO TB_PY_REFUND_HIST
+				( REFUND_NO
+				  , HIST_SEQ
+				  , MEMBER_NM
+				  , REFUND_AMT
+				  , CHG_TYPE_CD
+				  , BEF_STAT_CD
+				  , AFT_STAT_CD
+				  , BEF_VALUE_CN
+				  , AFT_VALUE_CN
+				  , CHG_REASON_CN
+				  , CHG_USER_ID
+				  , CHG_DT
+				  , CHG_IP
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{refundNo}
+				  , #{histSeq}
+				  , #{memberNm}
+				  , #{refundAmt}
+				  , #{chgTypeCd}
+				  , #{befStatCd}
+				  , #{aftStatCd}
+				  , #{befValueCn}
+				  , #{aftValueCn}
+				  , #{chgReasonCn}
+				  , #{chgUserId}
+				  , #{chgDt}
+				  , #{chgIp}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyPyRefundHist" parameterType="kr.co.nurilife.cpt.py.service.PyRefundHistVO">
+
+			UPDATE TB_PY_REFUND_HIST
+			SET MEMBER_NM = #{memberNm},
+			   REFUND_AMT = #{refundAmt},
+			   CHG_TYPE_CD = #{chgTypeCd},
+			   BEF_STAT_CD = #{befStatCd},
+			   AFT_STAT_CD = #{aftStatCd},
+			   BEF_VALUE_CN = #{befValueCn},
+			   AFT_VALUE_CN = #{aftValueCn},
+			   CHG_REASON_CN = #{chgReasonCn},
+			   CHG_USER_ID = #{chgUserId},
+			   CHG_DT = #{chgDt},
+			   CHG_IP = #{chgIp}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE REFUND_NO = #{refundNo}
+		   AND HIST_SEQ = #{histSeq}
+
+	</update>
+
+	<delete id="removePyRefundHist" parameterType="kr.co.nurilife.cpt.py.service.PyRefundHistVO">
+
+			DELETE FROM TB_PY_REFUND_HIST
+			WHERE REFUND_NO = #{refundNo}
+		   AND HIST_SEQ = #{histSeq}
+
+	</delete>
+
+	<select id="retrievePyRefundHist" parameterType="kr.co.nurilife.cpt.py.service.PyRefundHistVO" resultMap="pyRefundHist">
+
+			SELECT
+				REFUND_NO
+				, HIST_SEQ
+				, MEMBER_NM
+				, REFUND_AMT
+				, CHG_TYPE_CD
+				, BEF_STAT_CD
+				, AFT_STAT_CD
+				, BEF_VALUE_CN
+				, AFT_VALUE_CN
+				, CHG_REASON_CN
+				, CHG_USER_ID
+				, CHG_DT
+				, CHG_IP
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_PY_REFUND_HIST
+			WHERE REFUND_NO = #{refundNo}
+		   AND HIST_SEQ = #{histSeq}
+
+	</select>
+
+	<select id="retrievePyRefundHistList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.REFUND_NO,
+						  A.HIST_SEQ,
+						  A.MEMBER_NM,
+						  A.REFUND_AMT,
+						  A.CHG_TYPE_CD,
+						  A.BEF_STAT_CD,
+						  A.AFT_STAT_CD,
+						  A.BEF_VALUE_CN,
+						  A.AFT_VALUE_CN,
+						  A.CHG_REASON_CN,
+						  A.CHG_USER_ID,
+						  A.CHG_DT,
+						  A.CHG_IP,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_PY_REFUND_HIST A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				REFUND_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				MEMBER_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY REFUND_NO, HIST_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrievePyRefundHistListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_PY_REFUND_HIST A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				REFUND_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				MEMBER_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

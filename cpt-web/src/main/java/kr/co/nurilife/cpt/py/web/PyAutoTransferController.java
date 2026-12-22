@@ -1,0 +1,199 @@
+package kr.co.nurilife.cpt.py.web;
+
+import java.util.List;
+
+import javax.annotation.Resource;
+import javax.servlet.http.HttpSession;
+
+import kr.co.nurilife.cpt.py.service.PyAutoTransferService;
+import kr.co.nurilife.cpt.py.service.PyAutoTransferVO;
+import kr.co.nurilife.common.vo.CmmDefaultVO;
+import kr.co.nurilife.common.vo.LoginVO;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.ui.ModelMap;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.support.SessionStatus;
+
+import egovframework.rte.fdl.property.EgovPropertyService;
+import egovframework.rte.ptl.mvc.tags.ui.pagination.PaginationInfo;
+
+/**
+ * @Class Name : PyAutoTransferController.java
+ * @Description : 자동이체신청 Controller Class
+ * @Modification Information
+ * @
+ * @  수정일          수정자         수정내용
+ * @ ------------   --------    ---------------------------
+ * @ 2018.03.11     윤태식         최초생성
+ *
+ * @author 누리생명 고객포털 개발팀 (윤태식)
+ * @since 2018.03.11
+ * @version 1.0
+ * @see
+ *
+ *  Copyright (C) by NURI LIFE INSURANCE All right reserved.
+ */
+@Controller
+public class PyAutoTransferController {
+
+	private static final Logger LOGGER = LoggerFactory.getLogger(PyAutoTransferController.class);
+
+	/** PyAutoTransferService */
+	@Resource(name = "pyAutoTransferService")
+	private PyAutoTransferService pyAutoTransferService;
+
+	/** EgovPropertyService */
+	@Resource(name = "propertiesService")
+	protected EgovPropertyService propertiesService;
+
+	/**
+	 * 자동이체신청 목록을 조회한다. (pageing)
+	 * @param searchVO - 조회할 정보가 담긴 CmmDefaultVO
+	 * @param model
+	 * @return "py/pyAutoTransfer/list"
+	 * @exception Exception
+	 */
+	@RequestMapping(value = "/py/pyAutoTransfer/list.do")
+	public String retrievePyAutoTransferList(@ModelAttribute("searchVO") CmmDefaultVO searchVO, ModelMap model) throws Exception {
+
+		/** EgovPropertyService */
+		searchVO.setPageUnit(propertiesService.getInt("pageUnit"));
+		searchVO.setPageSize(propertiesService.getInt("pageSize"));
+
+		/** pageing setting */
+		PaginationInfo paginationInfo = new PaginationInfo();
+		paginationInfo.setCurrentPageNo(searchVO.getPageIndex());
+		paginationInfo.setRecordCountPerPage(searchVO.getPageUnit());
+		paginationInfo.setPageSize(searchVO.getPageSize());
+
+		searchVO.setFirstIndex(paginationInfo.getFirstRecordIndex());
+		searchVO.setLastIndex(paginationInfo.getLastRecordIndex());
+		searchVO.setRecordCountPerPage(paginationInfo.getRecordCountPerPage());
+
+		List<?> resultList = pyAutoTransferService.retrievePyAutoTransferList(searchVO);
+		model.addAttribute("resultList", resultList);
+
+		int totCnt = pyAutoTransferService.retrievePyAutoTransferListCnt(searchVO);
+		paginationInfo.setTotalRecordCount(totCnt);
+		model.addAttribute("paginationInfo", paginationInfo);
+
+		return "py/pyAutoTransfer/list";
+	}
+
+	/**
+	 * 자동이체신청 등록 화면을 조회한다.
+	 * @param searchVO - 목록 조회조건 정보가 담긴 VO
+	 * @param model
+	 * @return "py/pyAutoTransfer/form"
+	 * @exception Exception
+	 */
+	@RequestMapping("/py/pyAutoTransfer/form.do")
+	public String addPyAutoTransferView(@ModelAttribute("searchVO") CmmDefaultVO searchVO, Model model) throws Exception {
+		model.addAttribute("pyAutoTransferVO", new PyAutoTransferVO());
+		return "py/pyAutoTransfer/form";
+	}
+
+	/**
+	 * 자동이체신청을(를) 등록한다.
+	 * @param vo - 등록할 정보가 담긴 VO
+	 * @param searchVO - 목록 조회조건 정보가 담긴 VO
+	 * @param status
+	 * @return "forward:/py/pyAutoTransfer/list.do"
+	 * @exception Exception
+	 */
+	@RequestMapping(value = "/py/pyAutoTransfer/regist.do", method = RequestMethod.POST)
+	public String addPyAutoTransfer(@ModelAttribute("searchVO") CmmDefaultVO searchVO, PyAutoTransferVO pyAutoTransferVO, BindingResult bindingResult, Model model,
+			SessionStatus status, HttpSession session) throws Exception {
+
+		if (bindingResult.hasErrors()) {
+			model.addAttribute("pyAutoTransferVO", pyAutoTransferVO);
+			return "py/pyAutoTransfer/form";
+		}
+
+		LoginVO loginVO = (LoginVO) session.getAttribute("loginVO");
+		pyAutoTransferVO.setRegId(loginVO.getUserId());
+		pyAutoTransferVO.setUpdId(loginVO.getUserId());
+
+		pyAutoTransferService.registPyAutoTransfer(pyAutoTransferVO);
+		status.setComplete();
+		return "forward:/py/pyAutoTransfer/list.do";
+	}
+
+	/**
+	 * 자동이체신청 수정화면을 조회한다.
+	 * @param searchVO - 목록 조회조건 정보가 담긴 VO
+	 * @param model
+	 * @return "py/pyAutoTransfer/form"
+	 * @exception Exception
+	 */
+	@RequestMapping("/py/pyAutoTransfer/detail.do")
+	public String updatePyAutoTransferView(@RequestParam("sel_autoTransferNo") String autoTransferNo, @ModelAttribute("searchVO") CmmDefaultVO searchVO, Model model)
+			throws Exception {
+		PyAutoTransferVO vo = new PyAutoTransferVO();
+		vo.setAutoTransferNo(autoTransferNo);
+		// 변수명은 CoC 에 따라 pyAutoTransferVO
+		model.addAttribute(retrievePyAutoTransfer(vo, searchVO));
+		return "py/pyAutoTransfer/form";
+	}
+
+	/**
+	 * 자동이체신청을(를) 조회한다.
+	 * @param vo - 조회할 정보가 담긴 PyAutoTransferVO
+	 * @param searchVO - 목록 조회조건 정보가 담긴 VO
+	 * @return @ModelAttribute("pyAutoTransferVO") - 조회한 정보
+	 * @exception Exception
+	 */
+	public PyAutoTransferVO retrievePyAutoTransfer(PyAutoTransferVO vo, @ModelAttribute("searchVO") CmmDefaultVO searchVO) throws Exception {
+		return pyAutoTransferService.retrievePyAutoTransfer(vo);
+	}
+
+	/**
+	 * 자동이체신청을(를) 수정한다.
+	 * @param vo - 수정할 정보가 담긴 VO
+	 * @param searchVO - 목록 조회조건 정보가 담긴 VO
+	 * @param status
+	 * @return "forward:/py/pyAutoTransfer/list.do"
+	 * @exception Exception
+	 */
+	@RequestMapping("/py/pyAutoTransfer/modify.do")
+	public String updatePyAutoTransfer(@ModelAttribute("searchVO") CmmDefaultVO searchVO, PyAutoTransferVO pyAutoTransferVO, BindingResult bindingResult, Model model,
+			SessionStatus status, HttpSession session) throws Exception {
+
+		if (bindingResult.hasErrors()) {
+			model.addAttribute("pyAutoTransferVO", pyAutoTransferVO);
+			return "py/pyAutoTransfer/form";
+		}
+
+		LoginVO loginVO = (LoginVO) session.getAttribute("loginVO");
+		pyAutoTransferVO.setUpdId(loginVO.getUserId());
+
+		pyAutoTransferService.modifyPyAutoTransfer(pyAutoTransferVO);
+		status.setComplete();
+		return "forward:/py/pyAutoTransfer/list.do";
+	}
+
+	/**
+	 * 자동이체신청을(를) 삭제한다.
+	 * @param vo - 삭제할 정보가 담긴 VO
+	 * @param searchVO - 목록 조회조건 정보가 담긴 VO
+	 * @param status
+	 * @return "forward:/py/pyAutoTransfer/list.do"
+	 * @exception Exception
+	 */
+	@RequestMapping("/py/pyAutoTransfer/remove.do")
+	public String deletePyAutoTransfer(PyAutoTransferVO pyAutoTransferVO, @ModelAttribute("searchVO") CmmDefaultVO searchVO, SessionStatus status) throws Exception {
+		LOGGER.info("delete PyAutoTransfer : " + pyAutoTransferVO.getAutoTransferNo());
+		pyAutoTransferService.removePyAutoTransfer(pyAutoTransferVO);
+		status.setComplete();
+		return "forward:/py/pyAutoTransfer/list.do";
+	}
+
+}

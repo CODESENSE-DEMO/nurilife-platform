@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	보험금청구 (TB_RQ_CLAIM_REQ) SQL Mapper
+	작성자 : 임재현
+-->
+<mapper namespace="kr.co.nurilife.cpt.rq.service.impl.RqClaimReqMapper">
+
+	<resultMap id="rqClaimReq" type="kr.co.nurilife.cpt.rq.service.RqClaimReqVO">
+		<result property="claimReqNo" column="CLAIM_REQ_NO"/>
+		<result property="contNo" column="CONT_NO"/>
+		<result property="memberNo" column="MEMBER_NO"/>
+		<result property="insuredNm" column="INSURED_NM"/>
+		<result property="accidentDt" column="ACCIDENT_DT"/>
+		<result property="claimTypeCd" column="CLAIM_TYPE_CD"/>
+		<result property="hospitalNm" column="HOSPITAL_NM"/>
+		<result property="diseaseCd" column="DISEASE_CD"/>
+		<result property="claimAmt" column="CLAIM_AMT"/>
+		<result property="receiveDt" column="RECEIVE_DT"/>
+		<result property="bankCd" column="BANK_CD"/>
+		<result property="acctNo" column="ACCT_NO"/>
+		<result property="simpleYn" column="SIMPLE_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registRqClaimReq" parameterType="kr.co.nurilife.cpt.rq.service.RqClaimReqVO">
+
+			INSERT INTO TB_RQ_CLAIM_REQ
+				( CLAIM_REQ_NO
+				  , CONT_NO
+				  , MEMBER_NO
+				  , INSURED_NM
+				  , ACCIDENT_DT
+				  , CLAIM_TYPE_CD
+				  , HOSPITAL_NM
+				  , DISEASE_CD
+				  , CLAIM_AMT
+				  , RECEIVE_DT
+				  , BANK_CD
+				  , ACCT_NO
+				  , SIMPLE_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{claimReqNo}
+				  , #{contNo}
+				  , #{memberNo}
+				  , #{insuredNm}
+				  , #{accidentDt}
+				  , #{claimTypeCd}
+				  , #{hospitalNm}
+				  , #{diseaseCd}
+				  , #{claimAmt}
+				  , #{receiveDt}
+				  , #{bankCd}
+				  , #{acctNo}
+				  , #{simpleYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyRqClaimReq" parameterType="kr.co.nurilife.cpt.rq.service.RqClaimReqVO">
+
+			UPDATE TB_RQ_CLAIM_REQ
+			SET CONT_NO = #{contNo},
+			   MEMBER_NO = #{memberNo},
+			   INSURED_NM = #{insuredNm},
+			   ACCIDENT_DT = #{accidentDt},
+			   CLAIM_TYPE_CD = #{claimTypeCd},
+			   HOSPITAL_NM = #{hospitalNm},
+			   DISEASE_CD = #{diseaseCd},
+			   CLAIM_AMT = #{claimAmt},
+			   RECEIVE_DT = #{receiveDt},
+			   BANK_CD = #{bankCd},
+			   ACCT_NO = #{acctNo},
+			   SIMPLE_YN = #{simpleYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE CLAIM_REQ_NO = #{claimReqNo}
+
+	</update>
+
+	<delete id="removeRqClaimReq" parameterType="kr.co.nurilife.cpt.rq.service.RqClaimReqVO">
+
+			DELETE FROM TB_RQ_CLAIM_REQ
+			WHERE CLAIM_REQ_NO = #{claimReqNo}
+
+	</delete>
+
+	<select id="retrieveRqClaimReq" parameterType="kr.co.nurilife.cpt.rq.service.RqClaimReqVO" resultMap="rqClaimReq">
+
+			SELECT
+				CLAIM_REQ_NO
+				, CONT_NO
+				, MEMBER_NO
+				, INSURED_NM
+				, ACCIDENT_DT
+				, CLAIM_TYPE_CD
+				, HOSPITAL_NM
+				, DISEASE_CD
+				, CLAIM_AMT
+				, RECEIVE_DT
+				, BANK_CD
+				, ACCT_NO
+				, SIMPLE_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_RQ_CLAIM_REQ
+			WHERE CLAIM_REQ_NO = #{claimReqNo}
+
+	</select>
+
+	<select id="retrieveRqClaimReqList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.CLAIM_REQ_NO,
+						  A.CONT_NO,
+						  A.MEMBER_NO,
+						  A.INSURED_NM,
+						  A.ACCIDENT_DT,
+						  A.CLAIM_TYPE_CD,
+						  A.HOSPITAL_NM,
+						  A.DISEASE_CD,
+						  A.CLAIM_AMT,
+						  A.RECEIVE_DT,
+						  A.BANK_CD,
+						  A.ACCT_NO,
+						  A.SIMPLE_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_RQ_CLAIM_REQ A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CLAIM_REQ_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY CLAIM_REQ_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveRqClaimReqListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_RQ_CLAIM_REQ A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CLAIM_REQ_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

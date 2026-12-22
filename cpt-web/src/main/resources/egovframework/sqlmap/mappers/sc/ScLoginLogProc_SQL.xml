@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 로그인기록 처리 (TB_SC_LOGIN_LOG) SQL Mapper -->
+<mapper namespace="kr.co.nurilife.cpt.sc.service.impl.ScLoginLogProcMapper">
+
+	<select id="selectForUpdate" parameterType="string" resultMap="kr.co.nurilife.cpt.sc.service.impl.ScLoginLogMapper.scLoginLog">
+		SELECT * FROM TB_SC_LOGIN_LOG WHERE LOGIN_LOG_NO = #{loginLogNo} FOR UPDATE
+	</select>
+
+	<update id="updateStatus" parameterType="map">
+		UPDATE TB_SC_LOGIN_LOG
+		SET STAT_CD = #{aftStatCd}
+		  , PROC_USER_ID = #{userId}
+		  , UPD_ID = #{userId}
+		  , UPD_DT = SYSDATE
+		WHERE LOGIN_LOG_NO = #{loginLogNo}
+		  AND STAT_CD = #{befStatCd}
+	</update>
+
+	<select id="selectStatusSummary" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+		SELECT STAT_CD, COUNT(*) AS CNT, 0 AS AMT, MIN(LOGIN_DT) AS MIN_DT, MAX(LOGIN_DT) AS MAX_DT
+		FROM TB_SC_LOGIN_LOG
+		WHERE 1=1
+		<if test="searchStartDt != null and searchStartDt != ''">
+		  AND LOGIN_DT &gt;= #{searchStartDt}
+		</if>
+		<if test="searchEndDt != null and searchEndDt != ''">
+		  AND LOGIN_DT &lt;= #{searchEndDt}
+		</if>
+		GROUP BY STAT_CD
+		ORDER BY STAT_CD
+	</select>
+
+	<select id="selectOverdue" parameterType="map" resultMap="kr.co.nurilife.cpt.sc.service.impl.ScLoginLogMapper.scLoginLog">
+		SELECT * FROM TB_SC_LOGIN_LOG
+		WHERE LOGIN_DT &lt; #{limitDt}
+		  AND STAT_CD IN
+		<foreach collection="openStates" item="state" open="(" separator="," close=")">#{state}</foreach>
+		ORDER BY LOGIN_DT, LOGIN_LOG_NO
+	</select>
+
+	<select id="selectForExport" parameterType="string" resultMap="kr.co.nurilife.cpt.sc.service.impl.ScLoginLogMapper.scLoginLog">
+		SELECT * FROM TB_SC_LOGIN_LOG
+		WHERE LOGIN_DT = #{stdDt}
+		  AND STAT_CD NOT IN ('99')
+		ORDER BY LOGIN_LOG_NO
+	</select>
+
+	<select id="selectNextHistSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(HIST_SEQ), 0) + 1 FROM TB_SC_LOGIN_LOG_HIST WHERE LOGIN_LOG_NO = #{loginLogNo}
+	</select>
+
+	<select id="selectHistory" parameterType="string" resultType="egovMap">
+		SELECT HIST_SEQ, CHG_TYPE_CD, BEF_VALUE_CN, AFT_VALUE_CN, CHG_REASON_CN, CHG_USER_ID, CHG_DT
+		FROM TB_SC_LOGIN_LOG_HIST
+		WHERE LOGIN_LOG_NO = #{loginLogNo}
+		ORDER BY HIST_SEQ DESC
+	</select>
+
+	<delete id="deleteDaySum" parameterType="string">
+		DELETE FROM TB_SC_LOGIN_LOG_DAY_SUM WHERE SUM_DT = #{stdDt}
+	</delete>
+
+	<!-- 월초부터 당일까지 읽어 당일/전일/월누계를 한 번에 만든다 -->
+	<insert id="insertDaySum" parameterType="map">
+		INSERT INTO TB_SC_LOGIN_LOG_DAY_SUM
+			( SUM_DT, SUM_ORG_CD, AUTH_TYPE_CD, NEW_CNT, DONE_CNT, CANCEL_CNT, SUM_CNT, SUM_AMT
+			, BEF_DAY_CNT, BEF_DAY_AMT, MON_ACCUM_CNT, MON_ACCUM_AMT, JOB_RUN_NO, REG_ID, REG_DT, UPD_ID, UPD_DT )
+		SELECT #{stdDt}, X.ORG_CD, X.GUBUN_CD
+			 , SUM(CASE WHEN X.DT = #{stdDt} AND X.STAT_CD NOT IN ('04', '99') THEN 1 ELSE 0 END)
+			 , SUM(CASE WHEN X.DT = #{stdDt} AND X.STAT_CD = '04' THEN 1 ELSE 0 END)
+			 , SUM(CASE WHEN X.DT = #{stdDt} AND X.STAT_CD IN ('99') THEN 1 ELSE 0 END)
+			 , SUM(CASE WHEN X.DT = #{stdDt} THEN 1 ELSE 0 END)
+			 , SUM(CASE WHEN X.DT = #{stdDt} THEN X.AMT ELSE 0 END)
+			 , SUM(CASE WHEN X.DT = #{befDt} THEN 1 ELSE 0 END)
+			 , SUM(CASE WHEN X.DT = #{befDt} THEN X.AMT ELSE 0 END)
+			 , SUM(CASE WHEN X.DT &gt;= #{monthStartDt} THEN 1 ELSE 0 END)
+			 , SUM(CASE WHEN X.DT &gt;= #{monthStartDt} THEN X.AMT ELSE 0 END)
+			 , #{jobRunNo}, 'BATCH', SYSDATE, 'BATCH', SYSDATE
+		FROM (
+			SELECT A.LOGIN_DT AS DT, 'ALL' AS ORG_CD, NVL(A.AUTH_TYPE_CD, '00') AS GUBUN_CD, A.STAT_CD, 0 AS AMT
+			FROM TB_SC_LOGIN_LOG A
+			WHERE (A.LOGIN_DT BETWEEN #{monthStartDt} AND #{stdDt} OR A.LOGIN_DT = #{befDt})
+		) X
+		GROUP BY X.ORG_CD, X.GUBUN_CD
+	</insert>
+
+	<delete id="deleteOpenTrgt" parameterType="string">
+		DELETE FROM TB_SC_LOGIN_LOG_TRGT WHERE EXTR_DT = #{extrDt} AND PROC_YN = 'N'
+	</delete>
+
+	<insert id="insertTrgt" parameterType="map">
+		INSERT INTO TB_SC_LOGIN_LOG_TRGT
+			( EXTR_DT, TRGT_SEQ, EXTR_COND_CD, TRGT_NO, TRGT_NM, TRGT_AMT, PROC_YN, RETRY_CNT, EXCLUDE_YN
+			, REG_ID, REG_DT, UPD_ID, UPD_DT )
+		SELECT #{extrDt}, (SELECT NVL(MAX(T.TRGT_SEQ), 0) FROM TB_SC_LOGIN_LOG_TRGT T WHERE T.EXTR_DT = #{extrDt}) + ROWNUM
+			 , '01', A.LOGIN_LOG_NO, SUBSTR(A.MEMBER_NM, 1, 100), 0, 'N', 0, 'N'
+			 , #{userId}, SYSDATE, #{userId}, SYSDATE
+		FROM TB_SC_LOGIN_LOG A
+		WHERE A.STAT_CD = '01'
+		  AND A.LOGIN_DT &lt;= #{extrDt}
+		  AND NOT EXISTS (SELECT 1 FROM TB_SC_LOGIN_LOG_TRGT T WHERE T.EXTR_DT = #{extrDt} AND T.TRGT_NO = A.LOGIN_LOG_NO)
+	</insert>
+
+	<select id="selectOpenTrgt" parameterType="string" resultType="kr.co.nurilife.cpt.sc.service.ScLoginLogTrgtVO">
+		SELECT EXTR_DT, TRGT_SEQ, TRGT_NO, TRGT_NM, TRGT_AMT, RETRY_CNT
+		FROM TB_SC_LOGIN_LOG_TRGT
+		WHERE EXTR_DT = #{extrDt} AND PROC_YN = 'N' AND EXCLUDE_YN = 'N'
+		ORDER BY TRGT_SEQ
+	</select>
+
+	<update id="updateTrgtResult" parameterType="map">
+		UPDATE TB_SC_LOGIN_LOG_TRGT
+		SET PROC_YN = #{procYn}
+		  , TRGT_PROC_DT = #{procDt}
+		  , PROC_RESULT_CD = #{procResultCd}
+		  , EXCLUDE_REASON_CN = #{reasonCn}
+		  , RETRY_CNT = RETRY_CNT + CASE WHEN #{procYn} = 'N' THEN 1 ELSE 0 END
+		  , UPD_DT = SYSDATE
+		WHERE EXTR_DT = #{extrDt} AND TRGT_SEQ = #{trgtSeq}
+	</update>
+
+	<select id="selectNextErrSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(ERR_SEQ), 0) + 1 FROM TB_SC_LOGIN_LOG_ERR WHERE LOGIN_LOG_NO = #{loginLogNo}
+	</select>
+
+</mapper>

@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	계약정보변경 (TB_MY_CONT_INFO_CHG) SQL Mapper
+	작성자 : 박지영
+-->
+<mapper namespace="kr.co.nurilife.cpt.my.service.impl.MyContInfoChgMapper">
+
+	<resultMap id="myContInfoChg" type="kr.co.nurilife.cpt.my.service.MyContInfoChgVO">
+		<result property="chgReqNo" column="CHG_REQ_NO"/>
+		<result property="contNo" column="CONT_NO"/>
+		<result property="memberNo" column="MEMBER_NO"/>
+		<result property="contractorNm" column="CONTRACTOR_NM"/>
+		<result property="chgItemCd" column="CHG_ITEM_CD"/>
+		<result property="befValueCn" column="BEF_VALUE_CN"/>
+		<result property="aftValueCn" column="AFT_VALUE_CN"/>
+		<result property="reqDt" column="REQ_DT"/>
+		<result property="applyDt" column="APPLY_DT"/>
+		<result property="docNeedYn" column="DOC_NEED_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registMyContInfoChg" parameterType="kr.co.nurilife.cpt.my.service.MyContInfoChgVO">
+
+			INSERT INTO TB_MY_CONT_INFO_CHG
+				( CHG_REQ_NO
+				  , CONT_NO
+				  , MEMBER_NO
+				  , CONTRACTOR_NM
+				  , CHG_ITEM_CD
+				  , BEF_VALUE_CN
+				  , AFT_VALUE_CN
+				  , REQ_DT
+				  , APPLY_DT
+				  , DOC_NEED_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{chgReqNo}
+				  , #{contNo}
+				  , #{memberNo}
+				  , #{contractorNm}
+				  , #{chgItemCd}
+				  , #{befValueCn}
+				  , #{aftValueCn}
+				  , #{reqDt}
+				  , #{applyDt}
+				  , #{docNeedYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyMyContInfoChg" parameterType="kr.co.nurilife.cpt.my.service.MyContInfoChgVO">
+
+			UPDATE TB_MY_CONT_INFO_CHG
+			SET CONT_NO = #{contNo},
+			   MEMBER_NO = #{memberNo},
+			   CONTRACTOR_NM = #{contractorNm},
+			   CHG_ITEM_CD = #{chgItemCd},
+			   BEF_VALUE_CN = #{befValueCn},
+			   AFT_VALUE_CN = #{aftValueCn},
+			   REQ_DT = #{reqDt},
+			   APPLY_DT = #{applyDt},
+			   DOC_NEED_YN = #{docNeedYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE CHG_REQ_NO = #{chgReqNo}
+
+	</update>
+
+	<delete id="removeMyContInfoChg" parameterType="kr.co.nurilife.cpt.my.service.MyContInfoChgVO">
+
+			DELETE FROM TB_MY_CONT_INFO_CHG
+			WHERE CHG_REQ_NO = #{chgReqNo}
+
+	</delete>
+
+	<select id="retrieveMyContInfoChg" parameterType="kr.co.nurilife.cpt.my.service.MyContInfoChgVO" resultMap="myContInfoChg">
+
+			SELECT
+				CHG_REQ_NO
+				, CONT_NO
+				, MEMBER_NO
+				, CONTRACTOR_NM
+				, CHG_ITEM_CD
+				, BEF_VALUE_CN
+				, AFT_VALUE_CN
+				, REQ_DT
+				, APPLY_DT
+				, DOC_NEED_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_MY_CONT_INFO_CHG
+			WHERE CHG_REQ_NO = #{chgReqNo}
+
+	</select>
+
+	<select id="retrieveMyContInfoChgList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.CHG_REQ_NO,
+						  A.CONT_NO,
+						  A.MEMBER_NO,
+						  A.CONTRACTOR_NM,
+						  A.CHG_ITEM_CD,
+						  A.BEF_VALUE_CN,
+						  A.AFT_VALUE_CN,
+						  A.REQ_DT,
+						  A.APPLY_DT,
+						  A.DOC_NEED_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_MY_CONT_INFO_CHG A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CHG_REQ_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY CHG_REQ_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveMyContInfoChgListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_MY_CONT_INFO_CHG A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CHG_REQ_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CONT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

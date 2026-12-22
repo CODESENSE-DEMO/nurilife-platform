@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	상담예약 (TB_RQ_RESERVATION) SQL Mapper
+	작성자 : 윤태식
+-->
+<mapper namespace="kr.co.nurilife.cpt.rq.service.impl.RqReservationMapper">
+
+	<resultMap id="rqReservation" type="kr.co.nurilife.cpt.rq.service.RqReservationVO">
+		<result property="reserveNo" column="RESERVE_NO"/>
+		<result property="memberNo" column="MEMBER_NO"/>
+		<result property="memberNm" column="MEMBER_NM"/>
+		<result property="branchCd" column="BRANCH_CD"/>
+		<result property="reserveDt" column="RESERVE_DT"/>
+		<result property="reserveTm" column="RESERVE_TM"/>
+		<result property="consultTypeCd" column="CONSULT_TYPE_CD"/>
+		<result property="telNo" column="TEL_NO"/>
+		<result property="visitYn" column="VISIT_YN"/>
+		<result property="noShowCnt" column="NO_SHOW_CNT"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registRqReservation" parameterType="kr.co.nurilife.cpt.rq.service.RqReservationVO">
+
+			INSERT INTO TB_RQ_RESERVATION
+				( RESERVE_NO
+				  , MEMBER_NO
+				  , MEMBER_NM
+				  , BRANCH_CD
+				  , RESERVE_DT
+				  , RESERVE_TM
+				  , CONSULT_TYPE_CD
+				  , TEL_NO
+				  , VISIT_YN
+				  , NO_SHOW_CNT
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{reserveNo}
+				  , #{memberNo}
+				  , #{memberNm}
+				  , #{branchCd}
+				  , #{reserveDt}
+				  , #{reserveTm}
+				  , #{consultTypeCd}
+				  , #{telNo}
+				  , #{visitYn}
+				  , #{noShowCnt}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyRqReservation" parameterType="kr.co.nurilife.cpt.rq.service.RqReservationVO">
+
+			UPDATE TB_RQ_RESERVATION
+			SET MEMBER_NO = #{memberNo},
+			   MEMBER_NM = #{memberNm},
+			   BRANCH_CD = #{branchCd},
+			   RESERVE_DT = #{reserveDt},
+			   RESERVE_TM = #{reserveTm},
+			   CONSULT_TYPE_CD = #{consultTypeCd},
+			   TEL_NO = #{telNo},
+			   VISIT_YN = #{visitYn},
+			   NO_SHOW_CNT = #{noShowCnt},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE RESERVE_NO = #{reserveNo}
+
+	</update>
+
+	<delete id="removeRqReservation" parameterType="kr.co.nurilife.cpt.rq.service.RqReservationVO">
+
+			DELETE FROM TB_RQ_RESERVATION
+			WHERE RESERVE_NO = #{reserveNo}
+
+	</delete>
+
+	<select id="retrieveRqReservation" parameterType="kr.co.nurilife.cpt.rq.service.RqReservationVO" resultMap="rqReservation">
+
+			SELECT
+				RESERVE_NO
+				, MEMBER_NO
+				, MEMBER_NM
+				, BRANCH_CD
+				, RESERVE_DT
+				, RESERVE_TM
+				, CONSULT_TYPE_CD
+				, TEL_NO
+				, VISIT_YN
+				, NO_SHOW_CNT
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_RQ_RESERVATION
+			WHERE RESERVE_NO = #{reserveNo}
+
+	</select>
+
+	<select id="retrieveRqReservationList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.RESERVE_NO,
+						  A.MEMBER_NO,
+						  A.MEMBER_NM,
+						  A.BRANCH_CD,
+						  A.RESERVE_DT,
+						  A.RESERVE_TM,
+						  A.CONSULT_TYPE_CD,
+						  A.TEL_NO,
+						  A.VISIT_YN,
+						  A.NO_SHOW_CNT,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_RQ_RESERVATION A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				RESERVE_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				MEMBER_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY RESERVE_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveRqReservationListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_RQ_RESERVATION A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				RESERVE_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				MEMBER_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

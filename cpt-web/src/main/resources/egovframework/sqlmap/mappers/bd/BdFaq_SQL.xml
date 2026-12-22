@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	자주묻는질문 (TB_BD_FAQ) SQL Mapper
+	작성자 : 윤태식
+-->
+<mapper namespace="kr.co.nurilife.cpt.bd.service.impl.BdFaqMapper">
+
+	<resultMap id="bdFaq" type="kr.co.nurilife.cpt.bd.service.BdFaqVO">
+		<result property="faqNo" column="FAQ_NO"/>
+		<result property="faqNm" column="FAQ_NM"/>
+		<result property="answerCn" column="ANSWER_CN"/>
+		<result property="categoryCd" column="CATEGORY_CD"/>
+		<result property="sortOrdr" column="SORT_ORDR"/>
+		<result property="viewCnt" column="VIEW_CNT"/>
+		<result property="helpfulCnt" column="HELPFUL_CNT"/>
+		<result property="applyDt" column="APPLY_DT"/>
+		<result property="openYn" column="OPEN_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="registBdFaq" parameterType="kr.co.nurilife.cpt.bd.service.BdFaqVO">
+
+			INSERT INTO TB_BD_FAQ
+				( FAQ_NO
+				  , FAQ_NM
+				  , ANSWER_CN
+				  , CATEGORY_CD
+				  , SORT_ORDR
+				  , VIEW_CNT
+				  , HELPFUL_CNT
+				  , APPLY_DT
+				  , OPEN_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{faqNo}
+				  , #{faqNm}
+				  , #{answerCn}
+				  , #{categoryCd}
+				  , #{sortOrdr}
+				  , #{viewCnt}
+				  , #{helpfulCnt}
+				  , #{applyDt}
+				  , #{openYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="modifyBdFaq" parameterType="kr.co.nurilife.cpt.bd.service.BdFaqVO">
+
+			UPDATE TB_BD_FAQ
+			SET FAQ_NM = #{faqNm},
+			   ANSWER_CN = #{answerCn},
+			   CATEGORY_CD = #{categoryCd},
+			   SORT_ORDR = #{sortOrdr},
+			   VIEW_CNT = #{viewCnt},
+			   HELPFUL_CNT = #{helpfulCnt},
+			   APPLY_DT = #{applyDt},
+			   OPEN_YN = #{openYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE FAQ_NO = #{faqNo}
+
+	</update>
+
+	<delete id="removeBdFaq" parameterType="kr.co.nurilife.cpt.bd.service.BdFaqVO">
+
+			DELETE FROM TB_BD_FAQ
+			WHERE FAQ_NO = #{faqNo}
+
+	</delete>
+
+	<select id="retrieveBdFaq" parameterType="kr.co.nurilife.cpt.bd.service.BdFaqVO" resultMap="bdFaq">
+
+			SELECT
+				FAQ_NO
+				, FAQ_NM
+				, ANSWER_CN
+				, CATEGORY_CD
+				, SORT_ORDR
+				, VIEW_CNT
+				, HELPFUL_CNT
+				, APPLY_DT
+				, OPEN_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_BD_FAQ
+			WHERE FAQ_NO = #{faqNo}
+
+	</select>
+
+	<select id="retrieveBdFaqList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.FAQ_NO,
+						  A.FAQ_NM,
+						  A.ANSWER_CN,
+						  A.CATEGORY_CD,
+						  A.SORT_ORDR,
+						  A.VIEW_CNT,
+						  A.HELPFUL_CNT,
+						  A.APPLY_DT,
+						  A.OPEN_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_BD_FAQ A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				FAQ_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				FAQ_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY FAQ_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="retrieveBdFaqListCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_BD_FAQ A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				FAQ_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				FAQ_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>
