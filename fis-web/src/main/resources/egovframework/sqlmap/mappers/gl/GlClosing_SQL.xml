@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	결산작업 (TB_GL_CLOSING) SQL Mapper
+	작성자 : 오지은
+-->
+<mapper namespace="glClosingDAO">
+
+	<resultMap id="glClosing" type="kr.co.nurilife.fis.gl.service.GlClosingVO">
+		<result property="closingNo" column="CLOSING_NO"/>
+		<result property="closingYm" column="CLOSING_YM"/>
+		<result property="closingTypeCd" column="CLOSING_TYPE_CD"/>
+		<result property="closingNm" column="CLOSING_NM"/>
+		<result property="workOrdr" column="WORK_ORDR"/>
+		<result property="planDt" column="PLAN_DT"/>
+		<result property="finishDt" column="FINISH_DT"/>
+		<result property="targetCnt" column="TARGET_CNT"/>
+		<result property="profitAmt" column="PROFIT_AMT"/>
+		<result property="forceYn" column="FORCE_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertGlClosing" parameterType="kr.co.nurilife.fis.gl.service.GlClosingVO">
+
+			INSERT INTO TB_GL_CLOSING
+				( CLOSING_NO
+				  , CLOSING_YM
+				  , CLOSING_TYPE_CD
+				  , CLOSING_NM
+				  , WORK_ORDR
+				  , PLAN_DT
+				  , FINISH_DT
+				  , TARGET_CNT
+				  , PROFIT_AMT
+				  , FORCE_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{closingNo}
+				  , #{closingYm}
+				  , #{closingTypeCd}
+				  , #{closingNm}
+				  , #{workOrdr}
+				  , #{planDt}
+				  , #{finishDt}
+				  , #{targetCnt}
+				  , #{profitAmt}
+				  , #{forceYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateGlClosing" parameterType="kr.co.nurilife.fis.gl.service.GlClosingVO">
+
+			UPDATE TB_GL_CLOSING
+			SET CLOSING_YM = #{closingYm},
+			   CLOSING_TYPE_CD = #{closingTypeCd},
+			   CLOSING_NM = #{closingNm},
+			   WORK_ORDR = #{workOrdr},
+			   PLAN_DT = #{planDt},
+			   FINISH_DT = #{finishDt},
+			   TARGET_CNT = #{targetCnt},
+			   PROFIT_AMT = #{profitAmt},
+			   FORCE_YN = #{forceYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE CLOSING_NO = #{closingNo}
+
+	</update>
+
+	<delete id="deleteGlClosing" parameterType="kr.co.nurilife.fis.gl.service.GlClosingVO">
+
+			DELETE FROM TB_GL_CLOSING
+			WHERE CLOSING_NO = #{closingNo}
+
+	</delete>
+
+	<select id="selectGlClosing" parameterType="kr.co.nurilife.fis.gl.service.GlClosingVO" resultMap="glClosing">
+
+			SELECT
+				CLOSING_NO
+				, CLOSING_YM
+				, CLOSING_TYPE_CD
+				, CLOSING_NM
+				, WORK_ORDR
+				, PLAN_DT
+				, FINISH_DT
+				, TARGET_CNT
+				, PROFIT_AMT
+				, FORCE_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_GL_CLOSING
+			WHERE CLOSING_NO = #{closingNo}
+
+	</select>
+
+	<select id="selectGlClosingList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.CLOSING_NO,
+						  A.CLOSING_YM,
+						  A.CLOSING_TYPE_CD,
+						  A.CLOSING_NM,
+						  A.WORK_ORDR,
+						  A.PLAN_DT,
+						  A.FINISH_DT,
+						  A.TARGET_CNT,
+						  A.PROFIT_AMT,
+						  A.FORCE_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_GL_CLOSING A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CLOSING_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CLOSING_YM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY CLOSING_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectGlClosingListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_GL_CLOSING A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CLOSING_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CLOSING_YM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	채권투자 일집계 (TB_IV_BOND_DAY_SUM) SQL Mapper
+	작성자 : 황보람
+-->
+<mapper namespace="ivBondDaySumDAO">
+
+	<resultMap id="ivBondDaySum" type="kr.co.nurilife.fis.iv.service.IvBondDaySumVO">
+		<result property="sumDt" column="SUM_DT"/>
+		<result property="sumOrgCd" column="SUM_ORG_CD"/>
+		<result property="creditGradeCd" column="CREDIT_GRADE_CD"/>
+		<result property="newCnt" column="NEW_CNT"/>
+		<result property="doneCnt" column="DONE_CNT"/>
+		<result property="cancelCnt" column="CANCEL_CNT"/>
+		<result property="sumCnt" column="SUM_CNT"/>
+		<result property="sumAmt" column="SUM_AMT"/>
+		<result property="befDayCnt" column="BEF_DAY_CNT"/>
+		<result property="befDayAmt" column="BEF_DAY_AMT"/>
+		<result property="monAccumCnt" column="MON_ACCUM_CNT"/>
+		<result property="monAccumAmt" column="MON_ACCUM_AMT"/>
+		<result property="jobRunNo" column="JOB_RUN_NO"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertIvBondDaySum" parameterType="kr.co.nurilife.fis.iv.service.IvBondDaySumVO">
+
+			INSERT INTO TB_IV_BOND_DAY_SUM
+				( SUM_DT
+				  , SUM_ORG_CD
+				  , CREDIT_GRADE_CD
+				  , NEW_CNT
+				  , DONE_CNT
+				  , CANCEL_CNT
+				  , SUM_CNT
+				  , SUM_AMT
+				  , BEF_DAY_CNT
+				  , BEF_DAY_AMT
+				  , MON_ACCUM_CNT
+				  , MON_ACCUM_AMT
+				  , JOB_RUN_NO
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{sumDt}
+				  , #{sumOrgCd}
+				  , #{creditGradeCd}
+				  , #{newCnt}
+				  , #{doneCnt}
+				  , #{cancelCnt}
+				  , #{sumCnt}
+				  , #{sumAmt}
+				  , #{befDayCnt}
+				  , #{befDayAmt}
+				  , #{monAccumCnt}
+				  , #{monAccumAmt}
+				  , #{jobRunNo}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateIvBondDaySum" parameterType="kr.co.nurilife.fis.iv.service.IvBondDaySumVO">
+
+			UPDATE TB_IV_BOND_DAY_SUM
+			SET NEW_CNT = #{newCnt},
+			   DONE_CNT = #{doneCnt},
+			   CANCEL_CNT = #{cancelCnt},
+			   SUM_CNT = #{sumCnt},
+			   SUM_AMT = #{sumAmt},
+			   BEF_DAY_CNT = #{befDayCnt},
+			   BEF_DAY_AMT = #{befDayAmt},
+			   MON_ACCUM_CNT = #{monAccumCnt},
+			   MON_ACCUM_AMT = #{monAccumAmt},
+			   JOB_RUN_NO = #{jobRunNo}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE SUM_DT = #{sumDt}
+		   AND SUM_ORG_CD = #{sumOrgCd}
+		   AND CREDIT_GRADE_CD = #{creditGradeCd}
+
+	</update>
+
+	<delete id="deleteIvBondDaySum" parameterType="kr.co.nurilife.fis.iv.service.IvBondDaySumVO">
+
+			DELETE FROM TB_IV_BOND_DAY_SUM
+			WHERE SUM_DT = #{sumDt}
+		   AND SUM_ORG_CD = #{sumOrgCd}
+		   AND CREDIT_GRADE_CD = #{creditGradeCd}
+
+	</delete>
+
+	<select id="selectIvBondDaySum" parameterType="kr.co.nurilife.fis.iv.service.IvBondDaySumVO" resultMap="ivBondDaySum">
+
+			SELECT
+				SUM_DT
+				, SUM_ORG_CD
+				, CREDIT_GRADE_CD
+				, NEW_CNT
+				, DONE_CNT
+				, CANCEL_CNT
+				, SUM_CNT
+				, SUM_AMT
+				, BEF_DAY_CNT
+				, BEF_DAY_AMT
+				, MON_ACCUM_CNT
+				, MON_ACCUM_AMT
+				, JOB_RUN_NO
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_IV_BOND_DAY_SUM
+			WHERE SUM_DT = #{sumDt}
+		   AND SUM_ORG_CD = #{sumOrgCd}
+		   AND CREDIT_GRADE_CD = #{creditGradeCd}
+
+	</select>
+
+	<select id="selectIvBondDaySumList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.SUM_DT,
+						  A.SUM_ORG_CD,
+						  A.CREDIT_GRADE_CD,
+						  A.NEW_CNT,
+						  A.DONE_CNT,
+						  A.CANCEL_CNT,
+						  A.SUM_CNT,
+						  A.SUM_AMT,
+						  A.BEF_DAY_CNT,
+						  A.BEF_DAY_AMT,
+						  A.MON_ACCUM_CNT,
+						  A.MON_ACCUM_AMT,
+						  A.JOB_RUN_NO,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_IV_BOND_DAY_SUM A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				SUM_DT LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				JOB_RUN_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY SUM_DT, SUM_ORG_CD, CREDIT_GRADE_CD DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectIvBondDaySumListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_IV_BOND_DAY_SUM A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				SUM_DT LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				JOB_RUN_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	채권투자 (TB_IV_BOND) SQL Mapper
+	작성자 : 박지영
+-->
+<mapper namespace="ivBondDAO">
+
+	<resultMap id="ivBond" type="kr.co.nurilife.fis.iv.service.IvBondVO">
+		<result property="bondNo" column="BOND_NO"/>
+		<result property="bondNm" column="BOND_NM"/>
+		<result property="issuerNm" column="ISSUER_NM"/>
+		<result property="issueDt" column="ISSUE_DT"/>
+		<result property="maturityDt" column="MATURITY_DT"/>
+		<result property="faceAmt" column="FACE_AMT"/>
+		<result property="buyAmt" column="BUY_AMT"/>
+		<result property="couponRate" column="COUPON_RATE"/>
+		<result property="yieldRate" column="YIELD_RATE"/>
+		<result property="creditGradeCd" column="CREDIT_GRADE_CD"/>
+		<result property="intCycleMm" column="INT_CYCLE_MM"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertIvBond" parameterType="kr.co.nurilife.fis.iv.service.IvBondVO">
+
+			INSERT INTO TB_IV_BOND
+				( BOND_NO
+				  , BOND_NM
+				  , ISSUER_NM
+				  , ISSUE_DT
+				  , MATURITY_DT
+				  , FACE_AMT
+				  , BUY_AMT
+				  , COUPON_RATE
+				  , YIELD_RATE
+				  , CREDIT_GRADE_CD
+				  , INT_CYCLE_MM
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{bondNo}
+				  , #{bondNm}
+				  , #{issuerNm}
+				  , #{issueDt}
+				  , #{maturityDt}
+				  , #{faceAmt}
+				  , #{buyAmt}
+				  , #{couponRate}
+				  , #{yieldRate}
+				  , #{creditGradeCd}
+				  , #{intCycleMm}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateIvBond" parameterType="kr.co.nurilife.fis.iv.service.IvBondVO">
+
+			UPDATE TB_IV_BOND
+			SET BOND_NM = #{bondNm},
+			   ISSUER_NM = #{issuerNm},
+			   ISSUE_DT = #{issueDt},
+			   MATURITY_DT = #{maturityDt},
+			   FACE_AMT = #{faceAmt},
+			   BUY_AMT = #{buyAmt},
+			   COUPON_RATE = #{couponRate},
+			   YIELD_RATE = #{yieldRate},
+			   CREDIT_GRADE_CD = #{creditGradeCd},
+			   INT_CYCLE_MM = #{intCycleMm},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE BOND_NO = #{bondNo}
+
+	</update>
+
+	<delete id="deleteIvBond" parameterType="kr.co.nurilife.fis.iv.service.IvBondVO">
+
+			DELETE FROM TB_IV_BOND
+			WHERE BOND_NO = #{bondNo}
+
+	</delete>
+
+	<select id="selectIvBond" parameterType="kr.co.nurilife.fis.iv.service.IvBondVO" resultMap="ivBond">
+
+			SELECT
+				BOND_NO
+				, BOND_NM
+				, ISSUER_NM
+				, ISSUE_DT
+				, MATURITY_DT
+				, FACE_AMT
+				, BUY_AMT
+				, COUPON_RATE
+				, YIELD_RATE
+				, CREDIT_GRADE_CD
+				, INT_CYCLE_MM
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_IV_BOND
+			WHERE BOND_NO = #{bondNo}
+
+	</select>
+
+	<select id="selectIvBondList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.BOND_NO,
+						  A.BOND_NM,
+						  A.ISSUER_NM,
+						  A.ISSUE_DT,
+						  A.MATURITY_DT,
+						  A.FACE_AMT,
+						  A.BUY_AMT,
+						  A.COUPON_RATE,
+						  A.YIELD_RATE,
+						  A.CREDIT_GRADE_CD,
+						  A.INT_CYCLE_MM,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_IV_BOND A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				BOND_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				BOND_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY BOND_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectIvBondListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_IV_BOND A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				BOND_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				BOND_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

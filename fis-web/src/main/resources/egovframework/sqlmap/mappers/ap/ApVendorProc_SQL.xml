@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 거래처 처리 (TB_AP_VENDOR) SQL Mapper -->
+<mapper namespace="kr.co.nurilife.fis.ap.service.impl.ApVendorProcMapper">
+
+	<select id="selectForUpdate" parameterType="string" resultMap="apVendorDAO.apVendor">
+		SELECT * FROM TB_AP_VENDOR WHERE VENDOR_CD = #{vendorCd} FOR UPDATE
+	</select>
+
+	<update id="updateStatus" parameterType="map">
+		UPDATE TB_AP_VENDOR
+		SET STAT_CD = #{aftStatCd}
+		  , PROC_USER_ID = #{userId}
+		  , UPD_ID = #{userId}
+		  , UPD_DT = SYSDATE
+		WHERE VENDOR_CD = #{vendorCd}
+		  AND STAT_CD = #{befStatCd}
+	</update>
+
+	<select id="selectStatusSummary" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+		SELECT STAT_CD, COUNT(*) AS CNT, NVL(SUM(CREDIT_LIMIT_AMT), 0) AS AMT, MIN(CONTRACT_START_DT) AS MIN_DT, MAX(CONTRACT_START_DT) AS MAX_DT
+		FROM TB_AP_VENDOR
+		WHERE 1=1
+		<if test="searchStartDt != null and searchStartDt != ''">
+		  AND CONTRACT_START_DT &gt;= #{searchStartDt}
+		</if>
+		<if test="searchEndDt != null and searchEndDt != ''">
+		  AND CONTRACT_START_DT &lt;= #{searchEndDt}
+		</if>
+		GROUP BY STAT_CD
+		ORDER BY STAT_CD
+	</select>
+
+	<select id="selectOverdue" parameterType="map" resultMap="apVendorDAO.apVendor">
+		SELECT * FROM TB_AP_VENDOR
+		WHERE CONTRACT_START_DT &lt; #{limitDt}
+		  AND STAT_CD IN
+		<foreach collection="openStates" item="state" open="(" separator="," close=")">#{state}</foreach>
+		ORDER BY CONTRACT_START_DT, VENDOR_CD
+	</select>
+
+	<select id="selectForExport" parameterType="string" resultMap="apVendorDAO.apVendor">
+		SELECT * FROM TB_AP_VENDOR
+		WHERE CONTRACT_START_DT = #{stdDt}
+		  AND STAT_CD NOT IN ('99')
+		ORDER BY VENDOR_CD
+	</select>
+
+	<select id="selectNextHistSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(HIST_SEQ), 0) + 1 FROM TB_AP_VENDOR_HIST WHERE VENDOR_CD = #{vendorCd}
+	</select>
+
+	<select id="selectHistory" parameterType="string" resultType="egovMap">
+		SELECT HIST_SEQ, CHG_TYPE_CD, BEF_VALUE_CN, AFT_VALUE_CN, CHG_REASON_CN, CHG_USER_ID, CHG_DT
+		FROM TB_AP_VENDOR_HIST
+		WHERE VENDOR_CD = #{vendorCd}
+		ORDER BY HIST_SEQ DESC
+	</select>
+
+	<select id="selectNextAprvSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(APRV_SEQ), 0) + 1 FROM TB_AP_VENDOR_APRV WHERE VENDOR_CD = #{vendorCd}
+	</select>
+
+	<update id="updateApproval" parameterType="map">
+		UPDATE TB_AP_VENDOR_APRV
+		SET APRV_STAT_CD = #{aprvStatCd}
+		  , APRV_USER_ID = #{userId}
+		  , APRV_USER_NM = #{userNm}
+		  , APRV_DT = #{aprvDt}
+		  , APRV_OPINION_CN = #{opinionCn}
+		  , UPD_ID = #{userId}
+		  , UPD_DT = SYSDATE
+		WHERE VENDOR_CD = #{vendorCd}
+		  AND APRV_STAT_CD = '01'
+	</update>
+
+	<select id="selectPendingAprvCnt" parameterType="string" resultType="int">
+		SELECT COUNT(*) FROM TB_AP_VENDOR_APRV WHERE VENDOR_CD = #{vendorCd} AND APRV_STAT_CD = '01'
+	</select>
+
+	<select id="selectAtchCnt" parameterType="string" resultType="int">
+		SELECT COUNT(*) FROM TB_AP_VENDOR_ATCH WHERE VENDOR_CD = #{vendorCd} AND NVL(DEL_YN, 'N') = 'N'
+	</select>
+
+	<select id="selectNextCrctSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(CRCT_SEQ), 0) + 1 FROM TB_AP_VENDOR_CRCT WHERE VENDOR_CD = #{vendorCd}
+	</select>
+
+	<update id="updateCorrectValue" parameterType="map">
+		UPDATE TB_AP_VENDOR SET CREDIT_LIMIT_AMT = #{aftValue}, UPD_ID = #{userId}, UPD_DT = SYSDATE WHERE VENDOR_CD = #{vendorCd}
+	</update>
+
+</mapper>

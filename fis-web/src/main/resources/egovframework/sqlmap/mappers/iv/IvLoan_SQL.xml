@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	대출자산 (TB_IV_LOAN) SQL Mapper
+	작성자 : 윤태식
+-->
+<mapper namespace="ivLoanDAO">
+
+	<resultMap id="ivLoan" type="kr.co.nurilife.fis.iv.service.IvLoanVO">
+		<result property="loanNo" column="LOAN_NO"/>
+		<result property="borrowerNm" column="BORROWER_NM"/>
+		<result property="loanTypeCd" column="LOAN_TYPE_CD"/>
+		<result property="execDt" column="EXEC_DT"/>
+		<result property="expireDt" column="EXPIRE_DT"/>
+		<result property="loanAmt" column="LOAN_AMT"/>
+		<result property="balanceAmt" column="BALANCE_AMT"/>
+		<result property="intRate" column="INT_RATE"/>
+		<result property="collateralAmt" column="COLLATERAL_AMT"/>
+		<result property="overdueDays" column="OVERDUE_DAYS"/>
+		<result property="refixYn" column="REFIX_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertIvLoan" parameterType="kr.co.nurilife.fis.iv.service.IvLoanVO">
+
+			INSERT INTO TB_IV_LOAN
+				( LOAN_NO
+				  , BORROWER_NM
+				  , LOAN_TYPE_CD
+				  , EXEC_DT
+				  , EXPIRE_DT
+				  , LOAN_AMT
+				  , BALANCE_AMT
+				  , INT_RATE
+				  , COLLATERAL_AMT
+				  , OVERDUE_DAYS
+				  , REFIX_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{loanNo}
+				  , #{borrowerNm}
+				  , #{loanTypeCd}
+				  , #{execDt}
+				  , #{expireDt}
+				  , #{loanAmt}
+				  , #{balanceAmt}
+				  , #{intRate}
+				  , #{collateralAmt}
+				  , #{overdueDays}
+				  , #{refixYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateIvLoan" parameterType="kr.co.nurilife.fis.iv.service.IvLoanVO">
+
+			UPDATE TB_IV_LOAN
+			SET BORROWER_NM = #{borrowerNm},
+			   LOAN_TYPE_CD = #{loanTypeCd},
+			   EXEC_DT = #{execDt},
+			   EXPIRE_DT = #{expireDt},
+			   LOAN_AMT = #{loanAmt},
+			   BALANCE_AMT = #{balanceAmt},
+			   INT_RATE = #{intRate},
+			   COLLATERAL_AMT = #{collateralAmt},
+			   OVERDUE_DAYS = #{overdueDays},
+			   REFIX_YN = #{refixYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE LOAN_NO = #{loanNo}
+
+	</update>
+
+	<delete id="deleteIvLoan" parameterType="kr.co.nurilife.fis.iv.service.IvLoanVO">
+
+			DELETE FROM TB_IV_LOAN
+			WHERE LOAN_NO = #{loanNo}
+
+	</delete>
+
+	<select id="selectIvLoan" parameterType="kr.co.nurilife.fis.iv.service.IvLoanVO" resultMap="ivLoan">
+
+			SELECT
+				LOAN_NO
+				, BORROWER_NM
+				, LOAN_TYPE_CD
+				, EXEC_DT
+				, EXPIRE_DT
+				, LOAN_AMT
+				, BALANCE_AMT
+				, INT_RATE
+				, COLLATERAL_AMT
+				, OVERDUE_DAYS
+				, REFIX_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_IV_LOAN
+			WHERE LOAN_NO = #{loanNo}
+
+	</select>
+
+	<select id="selectIvLoanList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.LOAN_NO,
+						  A.BORROWER_NM,
+						  A.LOAN_TYPE_CD,
+						  A.EXEC_DT,
+						  A.EXPIRE_DT,
+						  A.LOAN_AMT,
+						  A.BALANCE_AMT,
+						  A.INT_RATE,
+						  A.COLLATERAL_AMT,
+						  A.OVERDUE_DAYS,
+						  A.REFIX_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_IV_LOAN A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				LOAN_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				BORROWER_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY LOAN_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectIvLoanListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_IV_LOAN A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				LOAN_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				BORROWER_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

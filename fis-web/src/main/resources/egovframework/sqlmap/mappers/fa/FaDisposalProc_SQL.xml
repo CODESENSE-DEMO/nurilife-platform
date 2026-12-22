@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 자산처분 처리 (TB_FA_DISPOSAL) SQL Mapper -->
+<mapper namespace="kr.co.nurilife.fis.fa.service.impl.FaDisposalProcMapper">
+
+	<select id="selectForUpdate" parameterType="string" resultMap="faDisposalDAO.faDisposal">
+		SELECT * FROM TB_FA_DISPOSAL WHERE DISPOSAL_NO = #{disposalNo} FOR UPDATE
+	</select>
+
+	<update id="updateStatus" parameterType="map">
+		UPDATE TB_FA_DISPOSAL
+		SET STAT_CD = #{aftStatCd}
+		  , PROC_USER_ID = #{userId}
+		  , UPD_ID = #{userId}
+		  , UPD_DT = SYSDATE
+		WHERE DISPOSAL_NO = #{disposalNo}
+		  AND STAT_CD = #{befStatCd}
+	</update>
+
+	<select id="selectStatusSummary" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+		SELECT STAT_CD, COUNT(*) AS CNT, NVL(SUM(BOOK_AMT), 0) AS AMT, MIN(DISPOSAL_DT) AS MIN_DT, MAX(DISPOSAL_DT) AS MAX_DT
+		FROM TB_FA_DISPOSAL
+		WHERE 1=1
+		<if test="searchStartDt != null and searchStartDt != ''">
+		  AND DISPOSAL_DT &gt;= #{searchStartDt}
+		</if>
+		<if test="searchEndDt != null and searchEndDt != ''">
+		  AND DISPOSAL_DT &lt;= #{searchEndDt}
+		</if>
+		GROUP BY STAT_CD
+		ORDER BY STAT_CD
+	</select>
+
+	<select id="selectOverdue" parameterType="map" resultMap="faDisposalDAO.faDisposal">
+		SELECT * FROM TB_FA_DISPOSAL
+		WHERE DISPOSAL_DT &lt; #{limitDt}
+		  AND STAT_CD IN
+		<foreach collection="openStates" item="state" open="(" separator="," close=")">#{state}</foreach>
+		ORDER BY DISPOSAL_DT, DISPOSAL_NO
+	</select>
+
+	<select id="selectForExport" parameterType="string" resultMap="faDisposalDAO.faDisposal">
+		SELECT * FROM TB_FA_DISPOSAL
+		WHERE DISPOSAL_DT = #{stdDt}
+		  AND STAT_CD NOT IN ('99')
+		ORDER BY DISPOSAL_NO
+	</select>
+
+	<select id="selectNextHistSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(HIST_SEQ), 0) + 1 FROM TB_FA_DISPOSAL_HIST WHERE DISPOSAL_NO = #{disposalNo}
+	</select>
+
+	<select id="selectHistory" parameterType="string" resultType="egovMap">
+		SELECT HIST_SEQ, CHG_TYPE_CD, BEF_VALUE_CN, AFT_VALUE_CN, CHG_REASON_CN, CHG_USER_ID, CHG_DT
+		FROM TB_FA_DISPOSAL_HIST
+		WHERE DISPOSAL_NO = #{disposalNo}
+		ORDER BY HIST_SEQ DESC
+	</select>
+
+	<select id="selectNextAprvSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(APRV_SEQ), 0) + 1 FROM TB_FA_DISPOSAL_APRV WHERE DISPOSAL_NO = #{disposalNo}
+	</select>
+
+	<update id="updateApproval" parameterType="map">
+		UPDATE TB_FA_DISPOSAL_APRV
+		SET APRV_STAT_CD = #{aprvStatCd}
+		  , APRV_USER_ID = #{userId}
+		  , APRV_USER_NM = #{userNm}
+		  , APRV_DT = #{aprvDt}
+		  , APRV_OPINION_CN = #{opinionCn}
+		  , UPD_ID = #{userId}
+		  , UPD_DT = SYSDATE
+		WHERE DISPOSAL_NO = #{disposalNo}
+		  AND APRV_STAT_CD = '01'
+	</update>
+
+	<select id="selectPendingAprvCnt" parameterType="string" resultType="int">
+		SELECT COUNT(*) FROM TB_FA_DISPOSAL_APRV WHERE DISPOSAL_NO = #{disposalNo} AND APRV_STAT_CD = '01'
+	</select>
+
+	<select id="selectDetailSum" parameterType="string" resultType="java.math.BigDecimal">
+		SELECT SUM(DTL_AMT) FROM TB_FA_DISPOSAL_DTL WHERE DISPOSAL_NO = #{disposalNo}
+	</select>
+
+	<select id="selectAtchCnt" parameterType="string" resultType="int">
+		SELECT COUNT(*) FROM TB_FA_DISPOSAL_ATCH WHERE DISPOSAL_NO = #{disposalNo} AND NVL(DEL_YN, 'N') = 'N'
+	</select>
+
+</mapper>

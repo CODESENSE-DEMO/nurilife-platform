@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	지급요청 (TB_AP_PAY_REQ) SQL Mapper
+	작성자 : 박지영
+-->
+<mapper namespace="apPayReqDAO">
+
+	<resultMap id="apPayReq" type="kr.co.nurilife.fis.ap.service.ApPayReqVO">
+		<result property="payReqNo" column="PAY_REQ_NO"/>
+		<result property="reqDt" column="REQ_DT"/>
+		<result property="payDueDt" column="PAY_DUE_DT"/>
+		<result property="vendorCd" column="VENDOR_CD"/>
+		<result property="vendorNm" column="VENDOR_NM"/>
+		<result property="bankCd" column="BANK_CD"/>
+		<result property="acctNo" column="ACCT_NO"/>
+		<result property="supplyAmt" column="SUPPLY_AMT"/>
+		<result property="vatAmt" column="VAT_AMT"/>
+		<result property="payAmt" column="PAY_AMT"/>
+		<result property="payTypeCd" column="PAY_TYPE_CD"/>
+		<result property="urgentYn" column="URGENT_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertApPayReq" parameterType="kr.co.nurilife.fis.ap.service.ApPayReqVO">
+
+			INSERT INTO TB_AP_PAY_REQ
+				( PAY_REQ_NO
+				  , REQ_DT
+				  , PAY_DUE_DT
+				  , VENDOR_CD
+				  , VENDOR_NM
+				  , BANK_CD
+				  , ACCT_NO
+				  , SUPPLY_AMT
+				  , VAT_AMT
+				  , PAY_AMT
+				  , PAY_TYPE_CD
+				  , URGENT_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{payReqNo}
+				  , #{reqDt}
+				  , #{payDueDt}
+				  , #{vendorCd}
+				  , #{vendorNm}
+				  , #{bankCd}
+				  , #{acctNo}
+				  , #{supplyAmt}
+				  , #{vatAmt}
+				  , #{payAmt}
+				  , #{payTypeCd}
+				  , #{urgentYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateApPayReq" parameterType="kr.co.nurilife.fis.ap.service.ApPayReqVO">
+
+			UPDATE TB_AP_PAY_REQ
+			SET REQ_DT = #{reqDt},
+			   PAY_DUE_DT = #{payDueDt},
+			   VENDOR_CD = #{vendorCd},
+			   VENDOR_NM = #{vendorNm},
+			   BANK_CD = #{bankCd},
+			   ACCT_NO = #{acctNo},
+			   SUPPLY_AMT = #{supplyAmt},
+			   VAT_AMT = #{vatAmt},
+			   PAY_AMT = #{payAmt},
+			   PAY_TYPE_CD = #{payTypeCd},
+			   URGENT_YN = #{urgentYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE PAY_REQ_NO = #{payReqNo}
+
+	</update>
+
+	<delete id="deleteApPayReq" parameterType="kr.co.nurilife.fis.ap.service.ApPayReqVO">
+
+			DELETE FROM TB_AP_PAY_REQ
+			WHERE PAY_REQ_NO = #{payReqNo}
+
+	</delete>
+
+	<select id="selectApPayReq" parameterType="kr.co.nurilife.fis.ap.service.ApPayReqVO" resultMap="apPayReq">
+
+			SELECT
+				PAY_REQ_NO
+				, REQ_DT
+				, PAY_DUE_DT
+				, VENDOR_CD
+				, VENDOR_NM
+				, BANK_CD
+				, ACCT_NO
+				, SUPPLY_AMT
+				, VAT_AMT
+				, PAY_AMT
+				, PAY_TYPE_CD
+				, URGENT_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_AP_PAY_REQ
+			WHERE PAY_REQ_NO = #{payReqNo}
+
+	</select>
+
+	<select id="selectApPayReqList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.PAY_REQ_NO,
+						  A.REQ_DT,
+						  A.PAY_DUE_DT,
+						  A.VENDOR_CD,
+						  A.VENDOR_NM,
+						  A.BANK_CD,
+						  A.ACCT_NO,
+						  A.SUPPLY_AMT,
+						  A.VAT_AMT,
+						  A.PAY_AMT,
+						  A.PAY_TYPE_CD,
+						  A.URGENT_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_AP_PAY_REQ A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				PAY_REQ_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				VENDOR_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY PAY_REQ_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectApPayReqListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_AP_PAY_REQ A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				PAY_REQ_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				VENDOR_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

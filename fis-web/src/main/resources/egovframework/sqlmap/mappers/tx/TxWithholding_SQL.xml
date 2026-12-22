@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	원천세 (TB_TX_WITHHOLDING) SQL Mapper
+	작성자 : 최동욱
+-->
+<mapper namespace="txWithholdingDAO">
+
+	<resultMap id="txWithholding" type="kr.co.nurilife.fis.tx.service.TxWithholdingVO">
+		<result property="withholdNo" column="WITHHOLD_NO"/>
+		<result property="payYm" column="PAY_YM"/>
+		<result property="incomeTypeCd" column="INCOME_TYPE_CD"/>
+		<result property="earnerNo" column="EARNER_NO"/>
+		<result property="earnerNm" column="EARNER_NM"/>
+		<result property="incomeAmt" column="INCOME_AMT"/>
+		<result property="taxRate" column="TAX_RATE"/>
+		<result property="incomeTaxAmt" column="INCOME_TAX_AMT"/>
+		<result property="localTaxAmt" column="LOCAL_TAX_AMT"/>
+		<result property="reportDt" column="REPORT_DT"/>
+		<result property="residentYn" column="RESIDENT_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertTxWithholding" parameterType="kr.co.nurilife.fis.tx.service.TxWithholdingVO">
+
+			INSERT INTO TB_TX_WITHHOLDING
+				( WITHHOLD_NO
+				  , PAY_YM
+				  , INCOME_TYPE_CD
+				  , EARNER_NO
+				  , EARNER_NM
+				  , INCOME_AMT
+				  , TAX_RATE
+				  , INCOME_TAX_AMT
+				  , LOCAL_TAX_AMT
+				  , REPORT_DT
+				  , RESIDENT_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{withholdNo}
+				  , #{payYm}
+				  , #{incomeTypeCd}
+				  , #{earnerNo}
+				  , #{earnerNm}
+				  , #{incomeAmt}
+				  , #{taxRate}
+				  , #{incomeTaxAmt}
+				  , #{localTaxAmt}
+				  , #{reportDt}
+				  , #{residentYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateTxWithholding" parameterType="kr.co.nurilife.fis.tx.service.TxWithholdingVO">
+
+			UPDATE TB_TX_WITHHOLDING
+			SET PAY_YM = #{payYm},
+			   INCOME_TYPE_CD = #{incomeTypeCd},
+			   EARNER_NO = #{earnerNo},
+			   EARNER_NM = #{earnerNm},
+			   INCOME_AMT = #{incomeAmt},
+			   TAX_RATE = #{taxRate},
+			   INCOME_TAX_AMT = #{incomeTaxAmt},
+			   LOCAL_TAX_AMT = #{localTaxAmt},
+			   REPORT_DT = #{reportDt},
+			   RESIDENT_YN = #{residentYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE WITHHOLD_NO = #{withholdNo}
+
+	</update>
+
+	<delete id="deleteTxWithholding" parameterType="kr.co.nurilife.fis.tx.service.TxWithholdingVO">
+
+			DELETE FROM TB_TX_WITHHOLDING
+			WHERE WITHHOLD_NO = #{withholdNo}
+
+	</delete>
+
+	<select id="selectTxWithholding" parameterType="kr.co.nurilife.fis.tx.service.TxWithholdingVO" resultMap="txWithholding">
+
+			SELECT
+				WITHHOLD_NO
+				, PAY_YM
+				, INCOME_TYPE_CD
+				, EARNER_NO
+				, EARNER_NM
+				, INCOME_AMT
+				, TAX_RATE
+				, INCOME_TAX_AMT
+				, LOCAL_TAX_AMT
+				, REPORT_DT
+				, RESIDENT_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_TX_WITHHOLDING
+			WHERE WITHHOLD_NO = #{withholdNo}
+
+	</select>
+
+	<select id="selectTxWithholdingList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.WITHHOLD_NO,
+						  A.PAY_YM,
+						  A.INCOME_TYPE_CD,
+						  A.EARNER_NO,
+						  A.EARNER_NM,
+						  A.INCOME_AMT,
+						  A.TAX_RATE,
+						  A.INCOME_TAX_AMT,
+						  A.LOCAL_TAX_AMT,
+						  A.REPORT_DT,
+						  A.RESIDENT_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_TX_WITHHOLDING A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				WITHHOLD_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				PAY_YM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY WITHHOLD_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectTxWithholdingListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_TX_WITHHOLDING A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				WITHHOLD_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				PAY_YM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

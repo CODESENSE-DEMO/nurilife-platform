@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 미수채권 처리 (TB_AR_RECEIVABLE) SQL Mapper -->
+<mapper namespace="kr.co.nurilife.fis.ar.service.impl.ArReceivableProcMapper">
+
+	<select id="selectForUpdate" parameterType="string" resultMap="arReceivableDAO.arReceivable">
+		SELECT * FROM TB_AR_RECEIVABLE WHERE RECV_NO = #{recvNo} FOR UPDATE
+	</select>
+
+	<update id="updateStatus" parameterType="map">
+		UPDATE TB_AR_RECEIVABLE
+		SET STAT_CD = #{aftStatCd}
+		  , PROC_USER_ID = #{userId}
+		  , UPD_ID = #{userId}
+		  , UPD_DT = SYSDATE
+		WHERE RECV_NO = #{recvNo}
+		  AND STAT_CD = #{befStatCd}
+	</update>
+
+	<select id="selectStatusSummary" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+		SELECT STAT_CD, COUNT(*) AS CNT, NVL(SUM(PRINCIPAL_AMT), 0) AS AMT, MIN(OCCUR_DT) AS MIN_DT, MAX(OCCUR_DT) AS MAX_DT
+		FROM TB_AR_RECEIVABLE
+		WHERE 1=1
+		<if test="searchStartDt != null and searchStartDt != ''">
+		  AND OCCUR_DT &gt;= #{searchStartDt}
+		</if>
+		<if test="searchEndDt != null and searchEndDt != ''">
+		  AND OCCUR_DT &lt;= #{searchEndDt}
+		</if>
+		GROUP BY STAT_CD
+		ORDER BY STAT_CD
+	</select>
+
+	<select id="selectOverdue" parameterType="map" resultMap="arReceivableDAO.arReceivable">
+		SELECT * FROM TB_AR_RECEIVABLE
+		WHERE OCCUR_DT &lt; #{limitDt}
+		  AND STAT_CD IN
+		<foreach collection="openStates" item="state" open="(" separator="," close=")">#{state}</foreach>
+		ORDER BY OCCUR_DT, RECV_NO
+	</select>
+
+	<select id="selectForExport" parameterType="string" resultMap="arReceivableDAO.arReceivable">
+		SELECT * FROM TB_AR_RECEIVABLE
+		WHERE OCCUR_DT = #{stdDt}
+		  AND STAT_CD NOT IN ('99')
+		ORDER BY RECV_NO
+	</select>
+
+	<select id="selectNextHistSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(HIST_SEQ), 0) + 1 FROM TB_AR_RECEIVABLE_HIST WHERE RECV_NO = #{recvNo}
+	</select>
+
+	<select id="selectHistory" parameterType="string" resultType="egovMap">
+		SELECT HIST_SEQ, CHG_TYPE_CD, BEF_VALUE_CN, AFT_VALUE_CN, CHG_REASON_CN, CHG_USER_ID, CHG_DT
+		FROM TB_AR_RECEIVABLE_HIST
+		WHERE RECV_NO = #{recvNo}
+		ORDER BY HIST_SEQ DESC
+	</select>
+
+	<select id="selectClosedCnt" parameterType="string" resultType="int">
+		SELECT COUNT(*) FROM TB_AR_RECEIVABLE_MON_CLS WHERE CLOSE_YM = #{closeYm} AND CLOSE_YN = 'Y'
+	</select>
+
+	<select id="selectReopenCnt" parameterType="string" resultType="int">
+		SELECT NVL(MAX(REOPEN_CNT), 0) FROM TB_AR_RECEIVABLE_MON_CLS WHERE CLOSE_YM = #{closeYm}
+	</select>
+
+	<delete id="deleteMonCls" parameterType="string">
+		DELETE FROM TB_AR_RECEIVABLE_MON_CLS WHERE CLOSE_YM = #{closeYm}
+	</delete>
+
+	<!-- 당월 발생이 없어도 전월 기말이 있으면 이월되도록 전월 마감과 UNION -->
+	<insert id="insertMonCls" parameterType="map">
+		INSERT INTO TB_AR_RECEIVABLE_MON_CLS
+			( CLOSE_YM, CLOSE_ORG_CD, RECV_TYPE_CD, OPEN_CNT, OPEN_AMT, INC_AMT, DEC_AMT, CLOSE_CNT, CLOSE_AMT
+			, CLOSE_USER_ID, CLOSE_DT, CLOSE_YN, REOPEN_CNT, REG_ID, REG_DT, UPD_ID, UPD_DT )
+		SELECT #{closeYm}, X.ORG_CD, X.GUBUN_CD
+			 , SUM(X.OPEN_CNT), SUM(X.OPEN_AMT), SUM(X.INC_AMT), SUM(X.DEC_AMT)
+			 , SUM(X.OPEN_CNT + X.INC_CNT - X.DEC_CNT), SUM(X.OPEN_AMT + X.INC_AMT - X.DEC_AMT)
+			 , #{userId}, #{closeDt}, 'Y', #{reopenCnt}, #{userId}, SYSDATE, #{userId}, SYSDATE
+		FROM (
+			SELECT 'ALL' AS ORG_CD, NVL(A.RECV_TYPE_CD, '00') AS GUBUN_CD, 0 AS OPEN_CNT, 0 AS OPEN_AMT
+				 , 1 AS INC_CNT, NVL(A.PRINCIPAL_AMT, 0) AS INC_AMT
+				 , CASE WHEN A.STAT_CD IN ('99') THEN 1 ELSE 0 END AS DEC_CNT
+				 , CASE WHEN A.STAT_CD IN ('99') THEN NVL(A.PRINCIPAL_AMT, 0) ELSE 0 END AS DEC_AMT
+			FROM TB_AR_RECEIVABLE A
+			WHERE SUBSTR(A.OCCUR_DT, 1, 6) = #{closeYm}
+			UNION ALL
+			SELECT P.CLOSE_ORG_CD, P.RECV_TYPE_CD, P.CLOSE_CNT, P.CLOSE_AMT, 0, 0, 0, 0
+			FROM TB_AR_RECEIVABLE_MON_CLS P
+			WHERE P.CLOSE_YM = #{befYm}
+		) X
+		GROUP BY X.ORG_CD, X.GUBUN_CD
+	</insert>
+
+	<update id="updateMonClsReopen" parameterType="map">
+		UPDATE TB_AR_RECEIVABLE_MON_CLS
+		SET CLOSE_YN = 'N', REOPEN_CNT = NVL(REOPEN_CNT, 0) + 1, UPD_ID = #{userId}, UPD_DT = SYSDATE
+		WHERE CLOSE_YM = #{closeYm} AND CLOSE_YN = 'Y'
+	</update>
+
+	<select id="selectDayTotal" parameterType="string" resultType="java.util.HashMap">
+		SELECT COUNT(*) AS CNT, NVL(SUM(PRINCIPAL_AMT), 0) AS AMT FROM TB_AR_RECEIVABLE WHERE OCCUR_DT = #{stdDt} AND STAT_CD NOT IN ('99')
+	</select>
+
+	<select id="selectNextReconSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(RECON_SEQ), 0) + 1 FROM TB_AR_RECEIVABLE_RECON WHERE RECON_DT = #{stdDt}
+	</select>
+
+	<select id="selectNextCrctSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(CRCT_SEQ), 0) + 1 FROM TB_AR_RECEIVABLE_CRCT WHERE RECV_NO = #{recvNo}
+	</select>
+
+	<update id="updateCorrectValue" parameterType="map">
+		UPDATE TB_AR_RECEIVABLE SET PRINCIPAL_AMT = #{aftValue}, UPD_ID = #{userId}, UPD_DT = SYSDATE WHERE RECV_NO = #{recvNo}
+	</update>
+
+</mapper>

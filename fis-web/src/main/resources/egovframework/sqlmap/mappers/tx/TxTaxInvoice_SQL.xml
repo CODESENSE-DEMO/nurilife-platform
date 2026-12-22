@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	세금계산서 (TB_TX_TAX_INVOICE) SQL Mapper
+	작성자 : 서준호
+-->
+<mapper namespace="txTaxInvoiceDAO">
+
+	<resultMap id="txTaxInvoice" type="kr.co.nurilife.fis.tx.service.TxTaxInvoiceVO">
+		<result property="invoiceNo" column="INVOICE_NO"/>
+		<result property="writeDt" column="WRITE_DT"/>
+		<result property="sendDt" column="SEND_DT"/>
+		<result property="supplierBizNo" column="SUPPLIER_BIZ_NO"/>
+		<result property="buyerBizNo" column="BUYER_BIZ_NO"/>
+		<result property="buyerNm" column="BUYER_NM"/>
+		<result property="supplyAmt" column="SUPPLY_AMT"/>
+		<result property="taxAmt" column="TAX_AMT"/>
+		<result property="invoiceTypeCd" column="INVOICE_TYPE_CD"/>
+		<result property="ntsAprvNo" column="NTS_APRV_NO"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertTxTaxInvoice" parameterType="kr.co.nurilife.fis.tx.service.TxTaxInvoiceVO">
+
+			INSERT INTO TB_TX_TAX_INVOICE
+				( INVOICE_NO
+				  , WRITE_DT
+				  , SEND_DT
+				  , SUPPLIER_BIZ_NO
+				  , BUYER_BIZ_NO
+				  , BUYER_NM
+				  , SUPPLY_AMT
+				  , TAX_AMT
+				  , INVOICE_TYPE_CD
+				  , NTS_APRV_NO
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{invoiceNo}
+				  , #{writeDt}
+				  , #{sendDt}
+				  , #{supplierBizNo}
+				  , #{buyerBizNo}
+				  , #{buyerNm}
+				  , #{supplyAmt}
+				  , #{taxAmt}
+				  , #{invoiceTypeCd}
+				  , #{ntsAprvNo}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateTxTaxInvoice" parameterType="kr.co.nurilife.fis.tx.service.TxTaxInvoiceVO">
+
+			UPDATE TB_TX_TAX_INVOICE
+			SET WRITE_DT = #{writeDt},
+			   SEND_DT = #{sendDt},
+			   SUPPLIER_BIZ_NO = #{supplierBizNo},
+			   BUYER_BIZ_NO = #{buyerBizNo},
+			   BUYER_NM = #{buyerNm},
+			   SUPPLY_AMT = #{supplyAmt},
+			   TAX_AMT = #{taxAmt},
+			   INVOICE_TYPE_CD = #{invoiceTypeCd},
+			   NTS_APRV_NO = #{ntsAprvNo},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE INVOICE_NO = #{invoiceNo}
+
+	</update>
+
+	<delete id="deleteTxTaxInvoice" parameterType="kr.co.nurilife.fis.tx.service.TxTaxInvoiceVO">
+
+			DELETE FROM TB_TX_TAX_INVOICE
+			WHERE INVOICE_NO = #{invoiceNo}
+
+	</delete>
+
+	<select id="selectTxTaxInvoice" parameterType="kr.co.nurilife.fis.tx.service.TxTaxInvoiceVO" resultMap="txTaxInvoice">
+
+			SELECT
+				INVOICE_NO
+				, WRITE_DT
+				, SEND_DT
+				, SUPPLIER_BIZ_NO
+				, BUYER_BIZ_NO
+				, BUYER_NM
+				, SUPPLY_AMT
+				, TAX_AMT
+				, INVOICE_TYPE_CD
+				, NTS_APRV_NO
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_TX_TAX_INVOICE
+			WHERE INVOICE_NO = #{invoiceNo}
+
+	</select>
+
+	<select id="selectTxTaxInvoiceList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.INVOICE_NO,
+						  A.WRITE_DT,
+						  A.SEND_DT,
+						  A.SUPPLIER_BIZ_NO,
+						  A.BUYER_BIZ_NO,
+						  A.BUYER_NM,
+						  A.SUPPLY_AMT,
+						  A.TAX_AMT,
+						  A.INVOICE_TYPE_CD,
+						  A.NTS_APRV_NO,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_TX_TAX_INVOICE A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				INVOICE_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				SUPPLIER_BIZ_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY INVOICE_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectTxTaxInvoiceListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_TX_TAX_INVOICE A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				INVOICE_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				SUPPLIER_BIZ_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	거래처 결재 (TB_AP_VENDOR_APRV) SQL Mapper
+	작성자 : 정수진
+-->
+<mapper namespace="apVendorAprvDAO">
+
+	<resultMap id="apVendorAprv" type="kr.co.nurilife.fis.ap.service.ApVendorAprvVO">
+		<result property="vendorCd" column="VENDOR_CD"/>
+		<result property="aprvSeq" column="APRV_SEQ"/>
+		<result property="vendorNm" column="VENDOR_NM"/>
+		<result property="creditLimitAmt" column="CREDIT_LIMIT_AMT"/>
+		<result property="aprvStepCd" column="APRV_STEP_CD"/>
+		<result property="aprvUserId" column="APRV_USER_ID"/>
+		<result property="aprvUserNm" column="APRV_USER_NM"/>
+		<result property="reqUserId" column="REQ_USER_ID"/>
+		<result property="reqDt" column="REQ_DT"/>
+		<result property="aprvDt" column="APRV_DT"/>
+		<result property="aprvStatCd" column="APRV_STAT_CD"/>
+		<result property="aprvOpinionCn" column="APRV_OPINION_CN"/>
+		<result property="deputyYn" column="DEPUTY_YN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertApVendorAprv" parameterType="kr.co.nurilife.fis.ap.service.ApVendorAprvVO">
+
+			INSERT INTO TB_AP_VENDOR_APRV
+				( VENDOR_CD
+				  , APRV_SEQ
+				  , VENDOR_NM
+				  , CREDIT_LIMIT_AMT
+				  , APRV_STEP_CD
+				  , APRV_USER_ID
+				  , APRV_USER_NM
+				  , REQ_USER_ID
+				  , REQ_DT
+				  , APRV_DT
+				  , APRV_STAT_CD
+				  , APRV_OPINION_CN
+				  , DEPUTY_YN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{vendorCd}
+				  , #{aprvSeq}
+				  , #{vendorNm}
+				  , #{creditLimitAmt}
+				  , #{aprvStepCd}
+				  , #{aprvUserId}
+				  , #{aprvUserNm}
+				  , #{reqUserId}
+				  , #{reqDt}
+				  , #{aprvDt}
+				  , #{aprvStatCd}
+				  , #{aprvOpinionCn}
+				  , #{deputyYn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateApVendorAprv" parameterType="kr.co.nurilife.fis.ap.service.ApVendorAprvVO">
+
+			UPDATE TB_AP_VENDOR_APRV
+			SET VENDOR_NM = #{vendorNm},
+			   CREDIT_LIMIT_AMT = #{creditLimitAmt},
+			   APRV_STEP_CD = #{aprvStepCd},
+			   APRV_USER_ID = #{aprvUserId},
+			   APRV_USER_NM = #{aprvUserNm},
+			   REQ_USER_ID = #{reqUserId},
+			   REQ_DT = #{reqDt},
+			   APRV_DT = #{aprvDt},
+			   APRV_STAT_CD = #{aprvStatCd},
+			   APRV_OPINION_CN = #{aprvOpinionCn},
+			   DEPUTY_YN = #{deputyYn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE VENDOR_CD = #{vendorCd}
+		   AND APRV_SEQ = #{aprvSeq}
+
+	</update>
+
+	<delete id="deleteApVendorAprv" parameterType="kr.co.nurilife.fis.ap.service.ApVendorAprvVO">
+
+			DELETE FROM TB_AP_VENDOR_APRV
+			WHERE VENDOR_CD = #{vendorCd}
+		   AND APRV_SEQ = #{aprvSeq}
+
+	</delete>
+
+	<select id="selectApVendorAprv" parameterType="kr.co.nurilife.fis.ap.service.ApVendorAprvVO" resultMap="apVendorAprv">
+
+			SELECT
+				VENDOR_CD
+				, APRV_SEQ
+				, VENDOR_NM
+				, CREDIT_LIMIT_AMT
+				, APRV_STEP_CD
+				, APRV_USER_ID
+				, APRV_USER_NM
+				, REQ_USER_ID
+				, REQ_DT
+				, APRV_DT
+				, APRV_STAT_CD
+				, APRV_OPINION_CN
+				, DEPUTY_YN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_AP_VENDOR_APRV
+			WHERE VENDOR_CD = #{vendorCd}
+		   AND APRV_SEQ = #{aprvSeq}
+
+	</select>
+
+	<select id="selectApVendorAprvList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.VENDOR_CD,
+						  A.APRV_SEQ,
+						  A.VENDOR_NM,
+						  A.CREDIT_LIMIT_AMT,
+						  A.APRV_STEP_CD,
+						  A.APRV_USER_ID,
+						  A.APRV_USER_NM,
+						  A.REQ_USER_ID,
+						  A.REQ_DT,
+						  A.APRV_DT,
+						  A.APRV_STAT_CD,
+						  A.APRV_OPINION_CN,
+						  A.DEPUTY_YN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_AP_VENDOR_APRV A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				VENDOR_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				VENDOR_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY VENDOR_CD, APRV_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectApVendorAprvListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_AP_VENDOR_APRV A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				VENDOR_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				VENDOR_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

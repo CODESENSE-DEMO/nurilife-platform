@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	이연신계약비 (TB_RS_DAC) SQL Mapper
+	작성자 : 정수진
+-->
+<mapper namespace="rsDacDAO">
+
+	<resultMap id="rsDac" type="kr.co.nurilife.fis.rs.service.RsDacVO">
+		<result property="dacNo" column="DAC_NO"/>
+		<result property="contYm" column="CONT_YM"/>
+		<result property="prodCd" column="PROD_CD"/>
+		<result property="deferAmt" column="DEFER_AMT"/>
+		<result property="amortAmt" column="AMORT_AMT"/>
+		<result property="remainAmt" column="REMAIN_AMT"/>
+		<result property="amortMm" column="AMORT_MM"/>
+		<result property="startDt" column="START_DT"/>
+		<result property="lapseYn" column="LAPSE_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertRsDac" parameterType="kr.co.nurilife.fis.rs.service.RsDacVO">
+
+			INSERT INTO TB_RS_DAC
+				( DAC_NO
+				  , CONT_YM
+				  , PROD_CD
+				  , DEFER_AMT
+				  , AMORT_AMT
+				  , REMAIN_AMT
+				  , AMORT_MM
+				  , START_DT
+				  , LAPSE_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{dacNo}
+				  , #{contYm}
+				  , #{prodCd}
+				  , #{deferAmt}
+				  , #{amortAmt}
+				  , #{remainAmt}
+				  , #{amortMm}
+				  , #{startDt}
+				  , #{lapseYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateRsDac" parameterType="kr.co.nurilife.fis.rs.service.RsDacVO">
+
+			UPDATE TB_RS_DAC
+			SET CONT_YM = #{contYm},
+			   PROD_CD = #{prodCd},
+			   DEFER_AMT = #{deferAmt},
+			   AMORT_AMT = #{amortAmt},
+			   REMAIN_AMT = #{remainAmt},
+			   AMORT_MM = #{amortMm},
+			   START_DT = #{startDt},
+			   LAPSE_YN = #{lapseYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE DAC_NO = #{dacNo}
+
+	</update>
+
+	<delete id="deleteRsDac" parameterType="kr.co.nurilife.fis.rs.service.RsDacVO">
+
+			DELETE FROM TB_RS_DAC
+			WHERE DAC_NO = #{dacNo}
+
+	</delete>
+
+	<select id="selectRsDac" parameterType="kr.co.nurilife.fis.rs.service.RsDacVO" resultMap="rsDac">
+
+			SELECT
+				DAC_NO
+				, CONT_YM
+				, PROD_CD
+				, DEFER_AMT
+				, AMORT_AMT
+				, REMAIN_AMT
+				, AMORT_MM
+				, START_DT
+				, LAPSE_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_RS_DAC
+			WHERE DAC_NO = #{dacNo}
+
+	</select>
+
+	<select id="selectRsDacList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.DAC_NO,
+						  A.CONT_YM,
+						  A.PROD_CD,
+						  A.DEFER_AMT,
+						  A.AMORT_AMT,
+						  A.REMAIN_AMT,
+						  A.AMORT_MM,
+						  A.START_DT,
+						  A.LAPSE_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_RS_DAC A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				DAC_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CONT_YM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY DAC_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectRsDacListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_RS_DAC A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				DAC_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CONT_YM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

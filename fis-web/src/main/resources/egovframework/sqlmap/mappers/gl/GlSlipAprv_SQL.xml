@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	회계전표 결재 (TB_GL_SLIP_APRV) SQL Mapper
+	작성자 : 정수진
+-->
+<mapper namespace="glSlipAprvDAO">
+
+	<resultMap id="glSlipAprv" type="kr.co.nurilife.fis.gl.service.GlSlipAprvVO">
+		<result property="slipNo" column="SLIP_NO"/>
+		<result property="aprvSeq" column="APRV_SEQ"/>
+		<result property="slipNm" column="SLIP_NM"/>
+		<result property="debitAmt" column="DEBIT_AMT"/>
+		<result property="aprvStepCd" column="APRV_STEP_CD"/>
+		<result property="aprvUserId" column="APRV_USER_ID"/>
+		<result property="aprvUserNm" column="APRV_USER_NM"/>
+		<result property="reqUserId" column="REQ_USER_ID"/>
+		<result property="reqDt" column="REQ_DT"/>
+		<result property="aprvDt" column="APRV_DT"/>
+		<result property="aprvStatCd" column="APRV_STAT_CD"/>
+		<result property="aprvOpinionCn" column="APRV_OPINION_CN"/>
+		<result property="deputyYn" column="DEPUTY_YN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertGlSlipAprv" parameterType="kr.co.nurilife.fis.gl.service.GlSlipAprvVO">
+
+			INSERT INTO TB_GL_SLIP_APRV
+				( SLIP_NO
+				  , APRV_SEQ
+				  , SLIP_NM
+				  , DEBIT_AMT
+				  , APRV_STEP_CD
+				  , APRV_USER_ID
+				  , APRV_USER_NM
+				  , REQ_USER_ID
+				  , REQ_DT
+				  , APRV_DT
+				  , APRV_STAT_CD
+				  , APRV_OPINION_CN
+				  , DEPUTY_YN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{slipNo}
+				  , #{aprvSeq}
+				  , #{slipNm}
+				  , #{debitAmt}
+				  , #{aprvStepCd}
+				  , #{aprvUserId}
+				  , #{aprvUserNm}
+				  , #{reqUserId}
+				  , #{reqDt}
+				  , #{aprvDt}
+				  , #{aprvStatCd}
+				  , #{aprvOpinionCn}
+				  , #{deputyYn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateGlSlipAprv" parameterType="kr.co.nurilife.fis.gl.service.GlSlipAprvVO">
+
+			UPDATE TB_GL_SLIP_APRV
+			SET SLIP_NM = #{slipNm},
+			   DEBIT_AMT = #{debitAmt},
+			   APRV_STEP_CD = #{aprvStepCd},
+			   APRV_USER_ID = #{aprvUserId},
+			   APRV_USER_NM = #{aprvUserNm},
+			   REQ_USER_ID = #{reqUserId},
+			   REQ_DT = #{reqDt},
+			   APRV_DT = #{aprvDt},
+			   APRV_STAT_CD = #{aprvStatCd},
+			   APRV_OPINION_CN = #{aprvOpinionCn},
+			   DEPUTY_YN = #{deputyYn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE SLIP_NO = #{slipNo}
+		   AND APRV_SEQ = #{aprvSeq}
+
+	</update>
+
+	<delete id="deleteGlSlipAprv" parameterType="kr.co.nurilife.fis.gl.service.GlSlipAprvVO">
+
+			DELETE FROM TB_GL_SLIP_APRV
+			WHERE SLIP_NO = #{slipNo}
+		   AND APRV_SEQ = #{aprvSeq}
+
+	</delete>
+
+	<select id="selectGlSlipAprv" parameterType="kr.co.nurilife.fis.gl.service.GlSlipAprvVO" resultMap="glSlipAprv">
+
+			SELECT
+				SLIP_NO
+				, APRV_SEQ
+				, SLIP_NM
+				, DEBIT_AMT
+				, APRV_STEP_CD
+				, APRV_USER_ID
+				, APRV_USER_NM
+				, REQ_USER_ID
+				, REQ_DT
+				, APRV_DT
+				, APRV_STAT_CD
+				, APRV_OPINION_CN
+				, DEPUTY_YN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_GL_SLIP_APRV
+			WHERE SLIP_NO = #{slipNo}
+		   AND APRV_SEQ = #{aprvSeq}
+
+	</select>
+
+	<select id="selectGlSlipAprvList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.SLIP_NO,
+						  A.APRV_SEQ,
+						  A.SLIP_NM,
+						  A.DEBIT_AMT,
+						  A.APRV_STEP_CD,
+						  A.APRV_USER_ID,
+						  A.APRV_USER_NM,
+						  A.REQ_USER_ID,
+						  A.REQ_DT,
+						  A.APRV_DT,
+						  A.APRV_STAT_CD,
+						  A.APRV_OPINION_CN,
+						  A.DEPUTY_YN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_GL_SLIP_APRV A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				SLIP_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				SLIP_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY SLIP_NO, APRV_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectGlSlipAprvListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_GL_SLIP_APRV A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				SLIP_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				SLIP_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	거래처 (TB_AP_VENDOR) SQL Mapper
+	작성자 : 신미경
+-->
+<mapper namespace="apVendorDAO">
+
+	<resultMap id="apVendor" type="kr.co.nurilife.fis.ap.service.ApVendorVO">
+		<result property="vendorCd" column="VENDOR_CD"/>
+		<result property="vendorNm" column="VENDOR_NM"/>
+		<result property="bizNo" column="BIZ_NO"/>
+		<result property="ceoNm" column="CEO_NM"/>
+		<result property="bizTypeNm" column="BIZ_TYPE_NM"/>
+		<result property="telNo" column="TEL_NO"/>
+		<result property="zip" column="ZIP"/>
+		<result property="addr" column="ADDR"/>
+		<result property="creditLimitAmt" column="CREDIT_LIMIT_AMT"/>
+		<result property="contractStartDt" column="CONTRACT_START_DT"/>
+		<result property="contractEndDt" column="CONTRACT_END_DT"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertApVendor" parameterType="kr.co.nurilife.fis.ap.service.ApVendorVO">
+
+			INSERT INTO TB_AP_VENDOR
+				( VENDOR_CD
+				  , VENDOR_NM
+				  , BIZ_NO
+				  , CEO_NM
+				  , BIZ_TYPE_NM
+				  , TEL_NO
+				  , ZIP
+				  , ADDR
+				  , CREDIT_LIMIT_AMT
+				  , CONTRACT_START_DT
+				  , CONTRACT_END_DT
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{vendorCd}
+				  , #{vendorNm}
+				  , #{bizNo}
+				  , #{ceoNm}
+				  , #{bizTypeNm}
+				  , #{telNo}
+				  , #{zip}
+				  , #{addr}
+				  , #{creditLimitAmt}
+				  , #{contractStartDt}
+				  , #{contractEndDt}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateApVendor" parameterType="kr.co.nurilife.fis.ap.service.ApVendorVO">
+
+			UPDATE TB_AP_VENDOR
+			SET VENDOR_NM = #{vendorNm},
+			   BIZ_NO = #{bizNo},
+			   CEO_NM = #{ceoNm},
+			   BIZ_TYPE_NM = #{bizTypeNm},
+			   TEL_NO = #{telNo},
+			   ZIP = #{zip},
+			   ADDR = #{addr},
+			   CREDIT_LIMIT_AMT = #{creditLimitAmt},
+			   CONTRACT_START_DT = #{contractStartDt},
+			   CONTRACT_END_DT = #{contractEndDt},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE VENDOR_CD = #{vendorCd}
+
+	</update>
+
+	<delete id="deleteApVendor" parameterType="kr.co.nurilife.fis.ap.service.ApVendorVO">
+
+			DELETE FROM TB_AP_VENDOR
+			WHERE VENDOR_CD = #{vendorCd}
+
+	</delete>
+
+	<select id="selectApVendor" parameterType="kr.co.nurilife.fis.ap.service.ApVendorVO" resultMap="apVendor">
+
+			SELECT
+				VENDOR_CD
+				, VENDOR_NM
+				, BIZ_NO
+				, CEO_NM
+				, BIZ_TYPE_NM
+				, TEL_NO
+				, ZIP
+				, ADDR
+				, CREDIT_LIMIT_AMT
+				, CONTRACT_START_DT
+				, CONTRACT_END_DT
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_AP_VENDOR
+			WHERE VENDOR_CD = #{vendorCd}
+
+	</select>
+
+	<select id="selectApVendorList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.VENDOR_CD,
+						  A.VENDOR_NM,
+						  A.BIZ_NO,
+						  A.CEO_NM,
+						  A.BIZ_TYPE_NM,
+						  A.TEL_NO,
+						  A.ZIP,
+						  A.ADDR,
+						  A.CREDIT_LIMIT_AMT,
+						  A.CONTRACT_START_DT,
+						  A.CONTRACT_END_DT,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_AP_VENDOR A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				VENDOR_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				VENDOR_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY VENDOR_CD DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectApVendorListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_AP_VENDOR A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				VENDOR_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				VENDOR_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

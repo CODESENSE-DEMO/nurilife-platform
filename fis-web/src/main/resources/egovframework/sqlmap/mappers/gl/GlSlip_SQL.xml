@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	회계전표 (TB_GL_SLIP) SQL Mapper
+	작성자 : 조은비
+-->
+<mapper namespace="glSlipDAO">
+
+	<resultMap id="glSlip" type="kr.co.nurilife.fis.gl.service.GlSlipVO">
+		<result property="slipNo" column="SLIP_NO"/>
+		<result property="slipDt" column="SLIP_DT"/>
+		<result property="slipTypeCd" column="SLIP_TYPE_CD"/>
+		<result property="acctUnitCd" column="ACCT_UNIT_CD"/>
+		<result property="deptCd" column="DEPT_CD"/>
+		<result property="slipNm" column="SLIP_NM"/>
+		<result property="debitAmt" column="DEBIT_AMT"/>
+		<result property="creditAmt" column="CREDIT_AMT"/>
+		<result property="currCd" column="CURR_CD"/>
+		<result property="exchRate" column="EXCH_RATE"/>
+		<result property="revSlipYn" column="REV_SLIP_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertGlSlip" parameterType="kr.co.nurilife.fis.gl.service.GlSlipVO">
+
+			INSERT INTO TB_GL_SLIP
+				( SLIP_NO
+				  , SLIP_DT
+				  , SLIP_TYPE_CD
+				  , ACCT_UNIT_CD
+				  , DEPT_CD
+				  , SLIP_NM
+				  , DEBIT_AMT
+				  , CREDIT_AMT
+				  , CURR_CD
+				  , EXCH_RATE
+				  , REV_SLIP_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{slipNo}
+				  , #{slipDt}
+				  , #{slipTypeCd}
+				  , #{acctUnitCd}
+				  , #{deptCd}
+				  , #{slipNm}
+				  , #{debitAmt}
+				  , #{creditAmt}
+				  , #{currCd}
+				  , #{exchRate}
+				  , #{revSlipYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateGlSlip" parameterType="kr.co.nurilife.fis.gl.service.GlSlipVO">
+
+			UPDATE TB_GL_SLIP
+			SET SLIP_DT = #{slipDt},
+			   SLIP_TYPE_CD = #{slipTypeCd},
+			   ACCT_UNIT_CD = #{acctUnitCd},
+			   DEPT_CD = #{deptCd},
+			   SLIP_NM = #{slipNm},
+			   DEBIT_AMT = #{debitAmt},
+			   CREDIT_AMT = #{creditAmt},
+			   CURR_CD = #{currCd},
+			   EXCH_RATE = #{exchRate},
+			   REV_SLIP_YN = #{revSlipYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE SLIP_NO = #{slipNo}
+
+	</update>
+
+	<delete id="deleteGlSlip" parameterType="kr.co.nurilife.fis.gl.service.GlSlipVO">
+
+			DELETE FROM TB_GL_SLIP
+			WHERE SLIP_NO = #{slipNo}
+
+	</delete>
+
+	<select id="selectGlSlip" parameterType="kr.co.nurilife.fis.gl.service.GlSlipVO" resultMap="glSlip">
+
+			SELECT
+				SLIP_NO
+				, SLIP_DT
+				, SLIP_TYPE_CD
+				, ACCT_UNIT_CD
+				, DEPT_CD
+				, SLIP_NM
+				, DEBIT_AMT
+				, CREDIT_AMT
+				, CURR_CD
+				, EXCH_RATE
+				, REV_SLIP_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_GL_SLIP
+			WHERE SLIP_NO = #{slipNo}
+
+	</select>
+
+	<select id="selectGlSlipList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.SLIP_NO,
+						  A.SLIP_DT,
+						  A.SLIP_TYPE_CD,
+						  A.ACCT_UNIT_CD,
+						  A.DEPT_CD,
+						  A.SLIP_NM,
+						  A.DEBIT_AMT,
+						  A.CREDIT_AMT,
+						  A.CURR_CD,
+						  A.EXCH_RATE,
+						  A.REV_SLIP_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_GL_SLIP A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				SLIP_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				ACCT_UNIT_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY SLIP_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectGlSlipListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_GL_SLIP A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				SLIP_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				ACCT_UNIT_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

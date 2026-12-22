@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	부가세신고 결재 (TB_TX_VAT_REPORT_APRV) SQL Mapper
+	작성자 : 황보람
+-->
+<mapper namespace="txVatReportAprvDAO">
+
+	<resultMap id="txVatReportAprv" type="kr.co.nurilife.fis.tx.service.TxVatReportAprvVO">
+		<result property="vatReportNo" column="VAT_REPORT_NO"/>
+		<result property="aprvSeq" column="APRV_SEQ"/>
+		<result property="taxOfficeNm" column="TAX_OFFICE_NM"/>
+		<result property="salesAmt" column="SALES_AMT"/>
+		<result property="aprvStepCd" column="APRV_STEP_CD"/>
+		<result property="aprvUserId" column="APRV_USER_ID"/>
+		<result property="aprvUserNm" column="APRV_USER_NM"/>
+		<result property="reqUserId" column="REQ_USER_ID"/>
+		<result property="reqDt" column="REQ_DT"/>
+		<result property="aprvDt" column="APRV_DT"/>
+		<result property="aprvStatCd" column="APRV_STAT_CD"/>
+		<result property="aprvOpinionCn" column="APRV_OPINION_CN"/>
+		<result property="deputyYn" column="DEPUTY_YN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertTxVatReportAprv" parameterType="kr.co.nurilife.fis.tx.service.TxVatReportAprvVO">
+
+			INSERT INTO TB_TX_VAT_REPORT_APRV
+				( VAT_REPORT_NO
+				  , APRV_SEQ
+				  , TAX_OFFICE_NM
+				  , SALES_AMT
+				  , APRV_STEP_CD
+				  , APRV_USER_ID
+				  , APRV_USER_NM
+				  , REQ_USER_ID
+				  , REQ_DT
+				  , APRV_DT
+				  , APRV_STAT_CD
+				  , APRV_OPINION_CN
+				  , DEPUTY_YN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{vatReportNo}
+				  , #{aprvSeq}
+				  , #{taxOfficeNm}
+				  , #{salesAmt}
+				  , #{aprvStepCd}
+				  , #{aprvUserId}
+				  , #{aprvUserNm}
+				  , #{reqUserId}
+				  , #{reqDt}
+				  , #{aprvDt}
+				  , #{aprvStatCd}
+				  , #{aprvOpinionCn}
+				  , #{deputyYn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateTxVatReportAprv" parameterType="kr.co.nurilife.fis.tx.service.TxVatReportAprvVO">
+
+			UPDATE TB_TX_VAT_REPORT_APRV
+			SET TAX_OFFICE_NM = #{taxOfficeNm},
+			   SALES_AMT = #{salesAmt},
+			   APRV_STEP_CD = #{aprvStepCd},
+			   APRV_USER_ID = #{aprvUserId},
+			   APRV_USER_NM = #{aprvUserNm},
+			   REQ_USER_ID = #{reqUserId},
+			   REQ_DT = #{reqDt},
+			   APRV_DT = #{aprvDt},
+			   APRV_STAT_CD = #{aprvStatCd},
+			   APRV_OPINION_CN = #{aprvOpinionCn},
+			   DEPUTY_YN = #{deputyYn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE VAT_REPORT_NO = #{vatReportNo}
+		   AND APRV_SEQ = #{aprvSeq}
+
+	</update>
+
+	<delete id="deleteTxVatReportAprv" parameterType="kr.co.nurilife.fis.tx.service.TxVatReportAprvVO">
+
+			DELETE FROM TB_TX_VAT_REPORT_APRV
+			WHERE VAT_REPORT_NO = #{vatReportNo}
+		   AND APRV_SEQ = #{aprvSeq}
+
+	</delete>
+
+	<select id="selectTxVatReportAprv" parameterType="kr.co.nurilife.fis.tx.service.TxVatReportAprvVO" resultMap="txVatReportAprv">
+
+			SELECT
+				VAT_REPORT_NO
+				, APRV_SEQ
+				, TAX_OFFICE_NM
+				, SALES_AMT
+				, APRV_STEP_CD
+				, APRV_USER_ID
+				, APRV_USER_NM
+				, REQ_USER_ID
+				, REQ_DT
+				, APRV_DT
+				, APRV_STAT_CD
+				, APRV_OPINION_CN
+				, DEPUTY_YN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_TX_VAT_REPORT_APRV
+			WHERE VAT_REPORT_NO = #{vatReportNo}
+		   AND APRV_SEQ = #{aprvSeq}
+
+	</select>
+
+	<select id="selectTxVatReportAprvList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.VAT_REPORT_NO,
+						  A.APRV_SEQ,
+						  A.TAX_OFFICE_NM,
+						  A.SALES_AMT,
+						  A.APRV_STEP_CD,
+						  A.APRV_USER_ID,
+						  A.APRV_USER_NM,
+						  A.REQ_USER_ID,
+						  A.REQ_DT,
+						  A.APRV_DT,
+						  A.APRV_STAT_CD,
+						  A.APRV_OPINION_CN,
+						  A.DEPUTY_YN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_TX_VAT_REPORT_APRV A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				VAT_REPORT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				TAX_OFFICE_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY VAT_REPORT_NO, APRV_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectTxVatReportAprvListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_TX_VAT_REPORT_APRV A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				VAT_REPORT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				TAX_OFFICE_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

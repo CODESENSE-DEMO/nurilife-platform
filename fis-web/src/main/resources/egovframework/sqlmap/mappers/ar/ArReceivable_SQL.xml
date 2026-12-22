@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	미수채권 (TB_AR_RECEIVABLE) SQL Mapper
+	작성자 : 임재현
+-->
+<mapper namespace="arReceivableDAO">
+
+	<resultMap id="arReceivable" type="kr.co.nurilife.fis.ar.service.ArReceivableVO">
+		<result property="recvNo" column="RECV_NO"/>
+		<result property="occurDt" column="OCCUR_DT"/>
+		<result property="dueDt" column="DUE_DT"/>
+		<result property="debtorCd" column="DEBTOR_CD"/>
+		<result property="debtorNm" column="DEBTOR_NM"/>
+		<result property="recvTypeCd" column="RECV_TYPE_CD"/>
+		<result property="principalAmt" column="PRINCIPAL_AMT"/>
+		<result property="interestAmt" column="INTEREST_AMT"/>
+		<result property="collectAmt" column="COLLECT_AMT"/>
+		<result property="badDebtYn" column="BAD_DEBT_YN"/>
+		<result property="guaranteeYn" column="GUARANTEE_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertArReceivable" parameterType="kr.co.nurilife.fis.ar.service.ArReceivableVO">
+
+			INSERT INTO TB_AR_RECEIVABLE
+				( RECV_NO
+				  , OCCUR_DT
+				  , DUE_DT
+				  , DEBTOR_CD
+				  , DEBTOR_NM
+				  , RECV_TYPE_CD
+				  , PRINCIPAL_AMT
+				  , INTEREST_AMT
+				  , COLLECT_AMT
+				  , BAD_DEBT_YN
+				  , GUARANTEE_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{recvNo}
+				  , #{occurDt}
+				  , #{dueDt}
+				  , #{debtorCd}
+				  , #{debtorNm}
+				  , #{recvTypeCd}
+				  , #{principalAmt}
+				  , #{interestAmt}
+				  , #{collectAmt}
+				  , #{badDebtYn}
+				  , #{guaranteeYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateArReceivable" parameterType="kr.co.nurilife.fis.ar.service.ArReceivableVO">
+
+			UPDATE TB_AR_RECEIVABLE
+			SET OCCUR_DT = #{occurDt},
+			   DUE_DT = #{dueDt},
+			   DEBTOR_CD = #{debtorCd},
+			   DEBTOR_NM = #{debtorNm},
+			   RECV_TYPE_CD = #{recvTypeCd},
+			   PRINCIPAL_AMT = #{principalAmt},
+			   INTEREST_AMT = #{interestAmt},
+			   COLLECT_AMT = #{collectAmt},
+			   BAD_DEBT_YN = #{badDebtYn},
+			   GUARANTEE_YN = #{guaranteeYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE RECV_NO = #{recvNo}
+
+	</update>
+
+	<delete id="deleteArReceivable" parameterType="kr.co.nurilife.fis.ar.service.ArReceivableVO">
+
+			DELETE FROM TB_AR_RECEIVABLE
+			WHERE RECV_NO = #{recvNo}
+
+	</delete>
+
+	<select id="selectArReceivable" parameterType="kr.co.nurilife.fis.ar.service.ArReceivableVO" resultMap="arReceivable">
+
+			SELECT
+				RECV_NO
+				, OCCUR_DT
+				, DUE_DT
+				, DEBTOR_CD
+				, DEBTOR_NM
+				, RECV_TYPE_CD
+				, PRINCIPAL_AMT
+				, INTEREST_AMT
+				, COLLECT_AMT
+				, BAD_DEBT_YN
+				, GUARANTEE_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_AR_RECEIVABLE
+			WHERE RECV_NO = #{recvNo}
+
+	</select>
+
+	<select id="selectArReceivableList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.RECV_NO,
+						  A.OCCUR_DT,
+						  A.DUE_DT,
+						  A.DEBTOR_CD,
+						  A.DEBTOR_NM,
+						  A.RECV_TYPE_CD,
+						  A.PRINCIPAL_AMT,
+						  A.INTEREST_AMT,
+						  A.COLLECT_AMT,
+						  A.BAD_DEBT_YN,
+						  A.GUARANTEE_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_AR_RECEIVABLE A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				RECV_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				DEBTOR_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY RECV_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectArReceivableListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_AR_RECEIVABLE A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				RECV_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				DEBTOR_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

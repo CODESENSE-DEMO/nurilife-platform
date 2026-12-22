@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	가수금 (TB_AR_SUSPENSE) SQL Mapper
+	작성자 : 신미경
+-->
+<mapper namespace="arSuspenseDAO">
+
+	<resultMap id="arSuspense" type="kr.co.nurilife.fis.ar.service.ArSuspenseVO">
+		<result property="suspNo" column="SUSP_NO"/>
+		<result property="depositDt" column="DEPOSIT_DT"/>
+		<result property="bankCd" column="BANK_CD"/>
+		<result property="depositorNm" column="DEPOSITOR_NM"/>
+		<result property="depositAmt" column="DEPOSIT_AMT"/>
+		<result property="clearAmt" column="CLEAR_AMT"/>
+		<result property="clearDueDt" column="CLEAR_DUE_DT"/>
+		<result property="suspTypeCd" column="SUSP_TYPE_CD"/>
+		<result property="contNo" column="CONT_NO"/>
+		<result property="autoMatchYn" column="AUTO_MATCH_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertArSuspense" parameterType="kr.co.nurilife.fis.ar.service.ArSuspenseVO">
+
+			INSERT INTO TB_AR_SUSPENSE
+				( SUSP_NO
+				  , DEPOSIT_DT
+				  , BANK_CD
+				  , DEPOSITOR_NM
+				  , DEPOSIT_AMT
+				  , CLEAR_AMT
+				  , CLEAR_DUE_DT
+				  , SUSP_TYPE_CD
+				  , CONT_NO
+				  , AUTO_MATCH_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{suspNo}
+				  , #{depositDt}
+				  , #{bankCd}
+				  , #{depositorNm}
+				  , #{depositAmt}
+				  , #{clearAmt}
+				  , #{clearDueDt}
+				  , #{suspTypeCd}
+				  , #{contNo}
+				  , #{autoMatchYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateArSuspense" parameterType="kr.co.nurilife.fis.ar.service.ArSuspenseVO">
+
+			UPDATE TB_AR_SUSPENSE
+			SET DEPOSIT_DT = #{depositDt},
+			   BANK_CD = #{bankCd},
+			   DEPOSITOR_NM = #{depositorNm},
+			   DEPOSIT_AMT = #{depositAmt},
+			   CLEAR_AMT = #{clearAmt},
+			   CLEAR_DUE_DT = #{clearDueDt},
+			   SUSP_TYPE_CD = #{suspTypeCd},
+			   CONT_NO = #{contNo},
+			   AUTO_MATCH_YN = #{autoMatchYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE SUSP_NO = #{suspNo}
+
+	</update>
+
+	<delete id="deleteArSuspense" parameterType="kr.co.nurilife.fis.ar.service.ArSuspenseVO">
+
+			DELETE FROM TB_AR_SUSPENSE
+			WHERE SUSP_NO = #{suspNo}
+
+	</delete>
+
+	<select id="selectArSuspense" parameterType="kr.co.nurilife.fis.ar.service.ArSuspenseVO" resultMap="arSuspense">
+
+			SELECT
+				SUSP_NO
+				, DEPOSIT_DT
+				, BANK_CD
+				, DEPOSITOR_NM
+				, DEPOSIT_AMT
+				, CLEAR_AMT
+				, CLEAR_DUE_DT
+				, SUSP_TYPE_CD
+				, CONT_NO
+				, AUTO_MATCH_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_AR_SUSPENSE
+			WHERE SUSP_NO = #{suspNo}
+
+	</select>
+
+	<select id="selectArSuspenseList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.SUSP_NO,
+						  A.DEPOSIT_DT,
+						  A.BANK_CD,
+						  A.DEPOSITOR_NM,
+						  A.DEPOSIT_AMT,
+						  A.CLEAR_AMT,
+						  A.CLEAR_DUE_DT,
+						  A.SUSP_TYPE_CD,
+						  A.CONT_NO,
+						  A.AUTO_MATCH_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_AR_SUSPENSE A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				SUSP_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				BANK_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY SUSP_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectArSuspenseListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_AR_SUSPENSE A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				SUSP_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				BANK_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

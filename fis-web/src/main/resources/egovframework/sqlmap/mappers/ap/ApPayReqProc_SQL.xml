@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 지급요청 처리 (TB_AP_PAY_REQ) SQL Mapper -->
+<mapper namespace="kr.co.nurilife.fis.ap.service.impl.ApPayReqProcMapper">
+
+	<select id="selectForUpdate" parameterType="string" resultMap="apPayReqDAO.apPayReq">
+		SELECT * FROM TB_AP_PAY_REQ WHERE PAY_REQ_NO = #{payReqNo} FOR UPDATE
+	</select>
+
+	<update id="updateStatus" parameterType="map">
+		UPDATE TB_AP_PAY_REQ
+		SET STAT_CD = #{aftStatCd}
+		  , PROC_USER_ID = #{userId}
+		  , UPD_ID = #{userId}
+		  , UPD_DT = SYSDATE
+		WHERE PAY_REQ_NO = #{payReqNo}
+		  AND STAT_CD = #{befStatCd}
+	</update>
+
+	<select id="selectStatusSummary" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+		SELECT STAT_CD, COUNT(*) AS CNT, NVL(SUM(SUPPLY_AMT), 0) AS AMT, MIN(REQ_DT) AS MIN_DT, MAX(REQ_DT) AS MAX_DT
+		FROM TB_AP_PAY_REQ
+		WHERE 1=1
+		<if test="searchStartDt != null and searchStartDt != ''">
+		  AND REQ_DT &gt;= #{searchStartDt}
+		</if>
+		<if test="searchEndDt != null and searchEndDt != ''">
+		  AND REQ_DT &lt;= #{searchEndDt}
+		</if>
+		GROUP BY STAT_CD
+		ORDER BY STAT_CD
+	</select>
+
+	<select id="selectOverdue" parameterType="map" resultMap="apPayReqDAO.apPayReq">
+		SELECT * FROM TB_AP_PAY_REQ
+		WHERE REQ_DT &lt; #{limitDt}
+		  AND STAT_CD IN
+		<foreach collection="openStates" item="state" open="(" separator="," close=")">#{state}</foreach>
+		ORDER BY REQ_DT, PAY_REQ_NO
+	</select>
+
+	<select id="selectForExport" parameterType="string" resultMap="apPayReqDAO.apPayReq">
+		SELECT * FROM TB_AP_PAY_REQ
+		WHERE REQ_DT = #{stdDt}
+		  AND STAT_CD NOT IN ('99')
+		ORDER BY PAY_REQ_NO
+	</select>
+
+	<select id="selectNextHistSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(HIST_SEQ), 0) + 1 FROM TB_AP_PAY_REQ_HIST WHERE PAY_REQ_NO = #{payReqNo}
+	</select>
+
+	<select id="selectHistory" parameterType="string" resultType="egovMap">
+		SELECT HIST_SEQ, CHG_TYPE_CD, BEF_VALUE_CN, AFT_VALUE_CN, CHG_REASON_CN, CHG_USER_ID, CHG_DT
+		FROM TB_AP_PAY_REQ_HIST
+		WHERE PAY_REQ_NO = #{payReqNo}
+		ORDER BY HIST_SEQ DESC
+	</select>
+
+	<select id="selectNextNotiSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(NOTI_SEQ), 0) + 1 FROM TB_AP_PAY_REQ_NOTI WHERE PAY_REQ_NO = #{payReqNo}
+	</select>
+
+	<select id="selectNextAprvSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(APRV_SEQ), 0) + 1 FROM TB_AP_PAY_REQ_APRV WHERE PAY_REQ_NO = #{payReqNo}
+	</select>
+
+	<update id="updateApproval" parameterType="map">
+		UPDATE TB_AP_PAY_REQ_APRV
+		SET APRV_STAT_CD = #{aprvStatCd}
+		  , APRV_USER_ID = #{userId}
+		  , APRV_USER_NM = #{userNm}
+		  , APRV_DT = #{aprvDt}
+		  , APRV_OPINION_CN = #{opinionCn}
+		  , UPD_ID = #{userId}
+		  , UPD_DT = SYSDATE
+		WHERE PAY_REQ_NO = #{payReqNo}
+		  AND APRV_STAT_CD = '01'
+	</update>
+
+	<select id="selectPendingAprvCnt" parameterType="string" resultType="int">
+		SELECT COUNT(*) FROM TB_AP_PAY_REQ_APRV WHERE PAY_REQ_NO = #{payReqNo} AND APRV_STAT_CD = '01'
+	</select>
+
+	<select id="selectDetailSum" parameterType="string" resultType="java.math.BigDecimal">
+		SELECT SUM(DTL_AMT) FROM TB_AP_PAY_REQ_DTL WHERE PAY_REQ_NO = #{payReqNo}
+	</select>
+
+</mapper>

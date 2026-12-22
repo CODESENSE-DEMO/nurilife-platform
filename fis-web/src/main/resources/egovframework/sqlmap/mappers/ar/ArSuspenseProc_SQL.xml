@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 가수금 처리 (TB_AR_SUSPENSE) SQL Mapper -->
+<mapper namespace="kr.co.nurilife.fis.ar.service.impl.ArSuspenseProcMapper">
+
+	<select id="selectForUpdate" parameterType="string" resultMap="arSuspenseDAO.arSuspense">
+		SELECT * FROM TB_AR_SUSPENSE WHERE SUSP_NO = #{suspNo} FOR UPDATE
+	</select>
+
+	<update id="updateStatus" parameterType="map">
+		UPDATE TB_AR_SUSPENSE
+		SET STAT_CD = #{aftStatCd}
+		  , PROC_USER_ID = #{userId}
+		  , UPD_ID = #{userId}
+		  , UPD_DT = SYSDATE
+		WHERE SUSP_NO = #{suspNo}
+		  AND STAT_CD = #{befStatCd}
+	</update>
+
+	<select id="selectStatusSummary" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+		SELECT STAT_CD, COUNT(*) AS CNT, NVL(SUM(DEPOSIT_AMT), 0) AS AMT, MIN(DEPOSIT_DT) AS MIN_DT, MAX(DEPOSIT_DT) AS MAX_DT
+		FROM TB_AR_SUSPENSE
+		WHERE 1=1
+		<if test="searchStartDt != null and searchStartDt != ''">
+		  AND DEPOSIT_DT &gt;= #{searchStartDt}
+		</if>
+		<if test="searchEndDt != null and searchEndDt != ''">
+		  AND DEPOSIT_DT &lt;= #{searchEndDt}
+		</if>
+		GROUP BY STAT_CD
+		ORDER BY STAT_CD
+	</select>
+
+	<select id="selectOverdue" parameterType="map" resultMap="arSuspenseDAO.arSuspense">
+		SELECT * FROM TB_AR_SUSPENSE
+		WHERE DEPOSIT_DT &lt; #{limitDt}
+		  AND STAT_CD IN
+		<foreach collection="openStates" item="state" open="(" separator="," close=")">#{state}</foreach>
+		ORDER BY DEPOSIT_DT, SUSP_NO
+	</select>
+
+	<select id="selectForExport" parameterType="string" resultMap="arSuspenseDAO.arSuspense">
+		SELECT * FROM TB_AR_SUSPENSE
+		WHERE DEPOSIT_DT = #{stdDt}
+		  AND STAT_CD NOT IN ('99')
+		ORDER BY SUSP_NO
+	</select>
+
+	<select id="selectNextHistSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(HIST_SEQ), 0) + 1 FROM TB_AR_SUSPENSE_HIST WHERE SUSP_NO = #{suspNo}
+	</select>
+
+	<select id="selectHistory" parameterType="string" resultType="egovMap">
+		SELECT HIST_SEQ, CHG_TYPE_CD, BEF_VALUE_CN, AFT_VALUE_CN, CHG_REASON_CN, CHG_USER_ID, CHG_DT
+		FROM TB_AR_SUSPENSE_HIST
+		WHERE SUSP_NO = #{suspNo}
+		ORDER BY HIST_SEQ DESC
+	</select>
+
+	<select id="selectDayTotal" parameterType="string" resultType="java.util.HashMap">
+		SELECT COUNT(*) AS CNT, NVL(SUM(DEPOSIT_AMT), 0) AS AMT FROM TB_AR_SUSPENSE WHERE DEPOSIT_DT = #{stdDt} AND STAT_CD NOT IN ('99')
+	</select>
+
+	<select id="selectNextReconSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(RECON_SEQ), 0) + 1 FROM TB_AR_SUSPENSE_RECON WHERE RECON_DT = #{stdDt}
+	</select>
+
+	<delete id="deleteOpenTrgt" parameterType="string">
+		DELETE FROM TB_AR_SUSPENSE_TRGT WHERE EXTR_DT = #{extrDt} AND PROC_YN = 'N'
+	</delete>
+
+	<insert id="insertTrgt" parameterType="map">
+		INSERT INTO TB_AR_SUSPENSE_TRGT
+			( EXTR_DT, TRGT_SEQ, EXTR_COND_CD, TRGT_NO, TRGT_NM, TRGT_AMT, PROC_YN, RETRY_CNT, EXCLUDE_YN
+			, REG_ID, REG_DT, UPD_ID, UPD_DT )
+		SELECT #{extrDt}, (SELECT NVL(MAX(T.TRGT_SEQ), 0) FROM TB_AR_SUSPENSE_TRGT T WHERE T.EXTR_DT = #{extrDt}) + ROWNUM
+			 , '01', A.SUSP_NO, SUBSTR(A.DEPOSITOR_NM, 1, 100), NVL(A.DEPOSIT_AMT, 0), 'N', 0, 'N'
+			 , #{userId}, SYSDATE, #{userId}, SYSDATE
+		FROM TB_AR_SUSPENSE A
+		WHERE A.STAT_CD = '01'
+		  AND A.DEPOSIT_DT &lt;= #{extrDt}
+		  AND NOT EXISTS (SELECT 1 FROM TB_AR_SUSPENSE_TRGT T WHERE T.EXTR_DT = #{extrDt} AND T.TRGT_NO = A.SUSP_NO)
+	</insert>
+
+	<select id="selectOpenTrgt" parameterType="string" resultType="kr.co.nurilife.fis.ar.service.ArSuspenseTrgtVO">
+		SELECT EXTR_DT, TRGT_SEQ, TRGT_NO, TRGT_NM, TRGT_AMT, RETRY_CNT
+		FROM TB_AR_SUSPENSE_TRGT
+		WHERE EXTR_DT = #{extrDt} AND PROC_YN = 'N' AND EXCLUDE_YN = 'N'
+		ORDER BY TRGT_SEQ
+	</select>
+
+	<update id="updateTrgtResult" parameterType="map">
+		UPDATE TB_AR_SUSPENSE_TRGT
+		SET PROC_YN = #{procYn}
+		  , TRGT_PROC_DT = #{procDt}
+		  , PROC_RESULT_CD = #{procResultCd}
+		  , EXCLUDE_REASON_CN = #{reasonCn}
+		  , RETRY_CNT = RETRY_CNT + CASE WHEN #{procYn} = 'N' THEN 1 ELSE 0 END
+		  , UPD_DT = SYSDATE
+		WHERE EXTR_DT = #{extrDt} AND TRGT_SEQ = #{trgtSeq}
+	</update>
+
+	<select id="selectNextErrSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(ERR_SEQ), 0) + 1 FROM TB_AR_SUSPENSE_ERR WHERE SUSP_NO = #{suspNo}
+	</select>
+
+</mapper>

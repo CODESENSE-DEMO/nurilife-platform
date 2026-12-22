@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 고정자산 처리 (TB_FA_ASSET) SQL Mapper -->
+<mapper namespace="kr.co.nurilife.fis.fa.service.impl.FaAssetProcMapper">
+
+	<select id="selectForUpdate" parameterType="string" resultMap="faAssetDAO.faAsset">
+		SELECT * FROM TB_FA_ASSET WHERE ASSET_NO = #{assetNo} FOR UPDATE
+	</select>
+
+	<update id="updateStatus" parameterType="map">
+		UPDATE TB_FA_ASSET
+		SET STAT_CD = #{aftStatCd}
+		  , PROC_USER_ID = #{userId}
+		  , UPD_ID = #{userId}
+		  , UPD_DT = SYSDATE
+		WHERE ASSET_NO = #{assetNo}
+		  AND STAT_CD = #{befStatCd}
+	</update>
+
+	<select id="selectStatusSummary" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+		SELECT STAT_CD, COUNT(*) AS CNT, NVL(SUM(ACQUIRE_AMT), 0) AS AMT, MIN(ACQUIRE_DT) AS MIN_DT, MAX(ACQUIRE_DT) AS MAX_DT
+		FROM TB_FA_ASSET
+		WHERE 1=1
+		<if test="searchStartDt != null and searchStartDt != ''">
+		  AND ACQUIRE_DT &gt;= #{searchStartDt}
+		</if>
+		<if test="searchEndDt != null and searchEndDt != ''">
+		  AND ACQUIRE_DT &lt;= #{searchEndDt}
+		</if>
+		GROUP BY STAT_CD
+		ORDER BY STAT_CD
+	</select>
+
+	<select id="selectOverdue" parameterType="map" resultMap="faAssetDAO.faAsset">
+		SELECT * FROM TB_FA_ASSET
+		WHERE ACQUIRE_DT &lt; #{limitDt}
+		  AND STAT_CD IN
+		<foreach collection="openStates" item="state" open="(" separator="," close=")">#{state}</foreach>
+		ORDER BY ACQUIRE_DT, ASSET_NO
+	</select>
+
+	<select id="selectForExport" parameterType="string" resultMap="faAssetDAO.faAsset">
+		SELECT * FROM TB_FA_ASSET
+		WHERE ACQUIRE_DT = #{stdDt}
+		  AND STAT_CD NOT IN ('99')
+		ORDER BY ASSET_NO
+	</select>
+
+	<select id="selectNextHistSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(HIST_SEQ), 0) + 1 FROM TB_FA_ASSET_HIST WHERE ASSET_NO = #{assetNo}
+	</select>
+
+	<select id="selectHistory" parameterType="string" resultType="egovMap">
+		SELECT HIST_SEQ, CHG_TYPE_CD, BEF_VALUE_CN, AFT_VALUE_CN, CHG_REASON_CN, CHG_USER_ID, CHG_DT
+		FROM TB_FA_ASSET_HIST
+		WHERE ASSET_NO = #{assetNo}
+		ORDER BY HIST_SEQ DESC
+	</select>
+
+	<select id="selectNextAprvSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(APRV_SEQ), 0) + 1 FROM TB_FA_ASSET_APRV WHERE ASSET_NO = #{assetNo}
+	</select>
+
+	<update id="updateApproval" parameterType="map">
+		UPDATE TB_FA_ASSET_APRV
+		SET APRV_STAT_CD = #{aprvStatCd}
+		  , APRV_USER_ID = #{userId}
+		  , APRV_USER_NM = #{userNm}
+		  , APRV_DT = #{aprvDt}
+		  , APRV_OPINION_CN = #{opinionCn}
+		  , UPD_ID = #{userId}
+		  , UPD_DT = SYSDATE
+		WHERE ASSET_NO = #{assetNo}
+		  AND APRV_STAT_CD = '01'
+	</update>
+
+	<select id="selectPendingAprvCnt" parameterType="string" resultType="int">
+		SELECT COUNT(*) FROM TB_FA_ASSET_APRV WHERE ASSET_NO = #{assetNo} AND APRV_STAT_CD = '01'
+	</select>
+
+	<select id="selectClosedCnt" parameterType="string" resultType="int">
+		SELECT COUNT(*) FROM TB_FA_ASSET_MON_CLS WHERE CLOSE_YM = #{closeYm} AND CLOSE_YN = 'Y'
+	</select>
+
+	<select id="selectReopenCnt" parameterType="string" resultType="int">
+		SELECT NVL(MAX(REOPEN_CNT), 0) FROM TB_FA_ASSET_MON_CLS WHERE CLOSE_YM = #{closeYm}
+	</select>
+
+	<delete id="deleteMonCls" parameterType="string">
+		DELETE FROM TB_FA_ASSET_MON_CLS WHERE CLOSE_YM = #{closeYm}
+	</delete>
+
+	<!-- 당월 발생이 없어도 전월 기말이 있으면 이월되도록 전월 마감과 UNION -->
+	<insert id="insertMonCls" parameterType="map">
+		INSERT INTO TB_FA_ASSET_MON_CLS
+			( CLOSE_YM, CLOSE_ORG_CD, ASSET_TYPE_CD, OPEN_CNT, OPEN_AMT, INC_AMT, DEC_AMT, CLOSE_CNT, CLOSE_AMT
+			, CLOSE_USER_ID, CLOSE_DT, CLOSE_YN, REOPEN_CNT, REG_ID, REG_DT, UPD_ID, UPD_DT )
+		SELECT #{closeYm}, X.ORG_CD, X.GUBUN_CD
+			 , SUM(X.OPEN_CNT), SUM(X.OPEN_AMT), SUM(X.INC_AMT), SUM(X.DEC_AMT)
+			 , SUM(X.OPEN_CNT + X.INC_CNT - X.DEC_CNT), SUM(X.OPEN_AMT + X.INC_AMT - X.DEC_AMT)
+			 , #{userId}, #{closeDt}, 'Y', #{reopenCnt}, #{userId}, SYSDATE, #{userId}, SYSDATE
+		FROM (
+			SELECT 'ALL' AS ORG_CD, NVL(A.ASSET_TYPE_CD, '00') AS GUBUN_CD, 0 AS OPEN_CNT, 0 AS OPEN_AMT
+				 , 1 AS INC_CNT, NVL(A.ACQUIRE_AMT, 0) AS INC_AMT
+				 , CASE WHEN A.STAT_CD IN ('99') THEN 1 ELSE 0 END AS DEC_CNT
+				 , CASE WHEN A.STAT_CD IN ('99') THEN NVL(A.ACQUIRE_AMT, 0) ELSE 0 END AS DEC_AMT
+			FROM TB_FA_ASSET A
+			WHERE SUBSTR(A.ACQUIRE_DT, 1, 6) = #{closeYm}
+			UNION ALL
+			SELECT P.CLOSE_ORG_CD, P.ASSET_TYPE_CD, P.CLOSE_CNT, P.CLOSE_AMT, 0, 0, 0, 0
+			FROM TB_FA_ASSET_MON_CLS P
+			WHERE P.CLOSE_YM = #{befYm}
+		) X
+		GROUP BY X.ORG_CD, X.GUBUN_CD
+	</insert>
+
+	<update id="updateMonClsReopen" parameterType="map">
+		UPDATE TB_FA_ASSET_MON_CLS
+		SET CLOSE_YN = 'N', REOPEN_CNT = NVL(REOPEN_CNT, 0) + 1, UPD_ID = #{userId}, UPD_DT = SYSDATE
+		WHERE CLOSE_YM = #{closeYm} AND CLOSE_YN = 'Y'
+	</update>
+
+	<select id="selectNextCrctSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(CRCT_SEQ), 0) + 1 FROM TB_FA_ASSET_CRCT WHERE ASSET_NO = #{assetNo}
+	</select>
+
+	<update id="updateCorrectValue" parameterType="map">
+		UPDATE TB_FA_ASSET SET ACQUIRE_AMT = #{aftValue}, UPD_ID = #{userId}, UPD_DT = SYSDATE WHERE ASSET_NO = #{assetNo}
+	</update>
+
+</mapper>

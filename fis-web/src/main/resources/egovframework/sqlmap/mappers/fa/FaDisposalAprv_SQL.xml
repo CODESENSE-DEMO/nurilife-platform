@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	자산처분 결재 (TB_FA_DISPOSAL_APRV) SQL Mapper
+	작성자 : 한승우
+-->
+<mapper namespace="faDisposalAprvDAO">
+
+	<resultMap id="faDisposalAprv" type="kr.co.nurilife.fis.fa.service.FaDisposalAprvVO">
+		<result property="disposalNo" column="DISPOSAL_NO"/>
+		<result property="aprvSeq" column="APRV_SEQ"/>
+		<result property="buyerNm" column="BUYER_NM"/>
+		<result property="bookAmt" column="BOOK_AMT"/>
+		<result property="aprvStepCd" column="APRV_STEP_CD"/>
+		<result property="aprvUserId" column="APRV_USER_ID"/>
+		<result property="aprvUserNm" column="APRV_USER_NM"/>
+		<result property="reqUserId" column="REQ_USER_ID"/>
+		<result property="reqDt" column="REQ_DT"/>
+		<result property="aprvDt" column="APRV_DT"/>
+		<result property="aprvStatCd" column="APRV_STAT_CD"/>
+		<result property="aprvOpinionCn" column="APRV_OPINION_CN"/>
+		<result property="deputyYn" column="DEPUTY_YN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertFaDisposalAprv" parameterType="kr.co.nurilife.fis.fa.service.FaDisposalAprvVO">
+
+			INSERT INTO TB_FA_DISPOSAL_APRV
+				( DISPOSAL_NO
+				  , APRV_SEQ
+				  , BUYER_NM
+				  , BOOK_AMT
+				  , APRV_STEP_CD
+				  , APRV_USER_ID
+				  , APRV_USER_NM
+				  , REQ_USER_ID
+				  , REQ_DT
+				  , APRV_DT
+				  , APRV_STAT_CD
+				  , APRV_OPINION_CN
+				  , DEPUTY_YN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{disposalNo}
+				  , #{aprvSeq}
+				  , #{buyerNm}
+				  , #{bookAmt}
+				  , #{aprvStepCd}
+				  , #{aprvUserId}
+				  , #{aprvUserNm}
+				  , #{reqUserId}
+				  , #{reqDt}
+				  , #{aprvDt}
+				  , #{aprvStatCd}
+				  , #{aprvOpinionCn}
+				  , #{deputyYn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateFaDisposalAprv" parameterType="kr.co.nurilife.fis.fa.service.FaDisposalAprvVO">
+
+			UPDATE TB_FA_DISPOSAL_APRV
+			SET BUYER_NM = #{buyerNm},
+			   BOOK_AMT = #{bookAmt},
+			   APRV_STEP_CD = #{aprvStepCd},
+			   APRV_USER_ID = #{aprvUserId},
+			   APRV_USER_NM = #{aprvUserNm},
+			   REQ_USER_ID = #{reqUserId},
+			   REQ_DT = #{reqDt},
+			   APRV_DT = #{aprvDt},
+			   APRV_STAT_CD = #{aprvStatCd},
+			   APRV_OPINION_CN = #{aprvOpinionCn},
+			   DEPUTY_YN = #{deputyYn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE DISPOSAL_NO = #{disposalNo}
+		   AND APRV_SEQ = #{aprvSeq}
+
+	</update>
+
+	<delete id="deleteFaDisposalAprv" parameterType="kr.co.nurilife.fis.fa.service.FaDisposalAprvVO">
+
+			DELETE FROM TB_FA_DISPOSAL_APRV
+			WHERE DISPOSAL_NO = #{disposalNo}
+		   AND APRV_SEQ = #{aprvSeq}
+
+	</delete>
+
+	<select id="selectFaDisposalAprv" parameterType="kr.co.nurilife.fis.fa.service.FaDisposalAprvVO" resultMap="faDisposalAprv">
+
+			SELECT
+				DISPOSAL_NO
+				, APRV_SEQ
+				, BUYER_NM
+				, BOOK_AMT
+				, APRV_STEP_CD
+				, APRV_USER_ID
+				, APRV_USER_NM
+				, REQ_USER_ID
+				, REQ_DT
+				, APRV_DT
+				, APRV_STAT_CD
+				, APRV_OPINION_CN
+				, DEPUTY_YN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_FA_DISPOSAL_APRV
+			WHERE DISPOSAL_NO = #{disposalNo}
+		   AND APRV_SEQ = #{aprvSeq}
+
+	</select>
+
+	<select id="selectFaDisposalAprvList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.DISPOSAL_NO,
+						  A.APRV_SEQ,
+						  A.BUYER_NM,
+						  A.BOOK_AMT,
+						  A.APRV_STEP_CD,
+						  A.APRV_USER_ID,
+						  A.APRV_USER_NM,
+						  A.REQ_USER_ID,
+						  A.REQ_DT,
+						  A.APRV_DT,
+						  A.APRV_STAT_CD,
+						  A.APRV_OPINION_CN,
+						  A.DEPUTY_YN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_FA_DISPOSAL_APRV A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				DISPOSAL_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				BUYER_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY DISPOSAL_NO, APRV_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectFaDisposalAprvListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_FA_DISPOSAL_APRV A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				DISPOSAL_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				BUYER_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

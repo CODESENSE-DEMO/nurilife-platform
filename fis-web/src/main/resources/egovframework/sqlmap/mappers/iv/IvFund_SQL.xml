@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	수익증권 (TB_IV_FUND) SQL Mapper
+	작성자 : 윤태식
+-->
+<mapper namespace="ivFundDAO">
+
+	<resultMap id="ivFund" type="kr.co.nurilife.fis.iv.service.IvFundVO">
+		<result property="fundNo" column="FUND_NO"/>
+		<result property="fundNm" column="FUND_NM"/>
+		<result property="mgmtCompNm" column="MGMT_COMP_NM"/>
+		<result property="buyDt" column="BUY_DT"/>
+		<result property="buyQty" column="BUY_QTY"/>
+		<result property="buyAmt" column="BUY_AMT"/>
+		<result property="basePrice" column="BASE_PRICE"/>
+		<result property="evalAmt" column="EVAL_AMT"/>
+		<result property="fundTypeCd" column="FUND_TYPE_CD"/>
+		<result property="hedgeYn" column="HEDGE_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertIvFund" parameterType="kr.co.nurilife.fis.iv.service.IvFundVO">
+
+			INSERT INTO TB_IV_FUND
+				( FUND_NO
+				  , FUND_NM
+				  , MGMT_COMP_NM
+				  , BUY_DT
+				  , BUY_QTY
+				  , BUY_AMT
+				  , BASE_PRICE
+				  , EVAL_AMT
+				  , FUND_TYPE_CD
+				  , HEDGE_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{fundNo}
+				  , #{fundNm}
+				  , #{mgmtCompNm}
+				  , #{buyDt}
+				  , #{buyQty}
+				  , #{buyAmt}
+				  , #{basePrice}
+				  , #{evalAmt}
+				  , #{fundTypeCd}
+				  , #{hedgeYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateIvFund" parameterType="kr.co.nurilife.fis.iv.service.IvFundVO">
+
+			UPDATE TB_IV_FUND
+			SET FUND_NM = #{fundNm},
+			   MGMT_COMP_NM = #{mgmtCompNm},
+			   BUY_DT = #{buyDt},
+			   BUY_QTY = #{buyQty},
+			   BUY_AMT = #{buyAmt},
+			   BASE_PRICE = #{basePrice},
+			   EVAL_AMT = #{evalAmt},
+			   FUND_TYPE_CD = #{fundTypeCd},
+			   HEDGE_YN = #{hedgeYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE FUND_NO = #{fundNo}
+
+	</update>
+
+	<delete id="deleteIvFund" parameterType="kr.co.nurilife.fis.iv.service.IvFundVO">
+
+			DELETE FROM TB_IV_FUND
+			WHERE FUND_NO = #{fundNo}
+
+	</delete>
+
+	<select id="selectIvFund" parameterType="kr.co.nurilife.fis.iv.service.IvFundVO" resultMap="ivFund">
+
+			SELECT
+				FUND_NO
+				, FUND_NM
+				, MGMT_COMP_NM
+				, BUY_DT
+				, BUY_QTY
+				, BUY_AMT
+				, BASE_PRICE
+				, EVAL_AMT
+				, FUND_TYPE_CD
+				, HEDGE_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_IV_FUND
+			WHERE FUND_NO = #{fundNo}
+
+	</select>
+
+	<select id="selectIvFundList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.FUND_NO,
+						  A.FUND_NM,
+						  A.MGMT_COMP_NM,
+						  A.BUY_DT,
+						  A.BUY_QTY,
+						  A.BUY_AMT,
+						  A.BASE_PRICE,
+						  A.EVAL_AMT,
+						  A.FUND_TYPE_CD,
+						  A.HEDGE_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_IV_FUND A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				FUND_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				FUND_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY FUND_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectIvFundListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_IV_FUND A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				FUND_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				FUND_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

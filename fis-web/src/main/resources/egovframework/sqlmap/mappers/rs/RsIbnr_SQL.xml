@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	미보고발생손해액 (TB_RS_IBNR) SQL Mapper
+	작성자 : 조은비
+-->
+<mapper namespace="rsIbnrDAO">
+
+	<resultMap id="rsIbnr" type="kr.co.nurilife.fis.rs.service.RsIbnrVO">
+		<result property="ibnrNo" column="IBNR_NO"/>
+		<result property="baseDt" column="BASE_DT"/>
+		<result property="coverTypeCd" column="COVER_TYPE_CD"/>
+		<result property="accidentYy" column="ACCIDENT_YY"/>
+		<result property="paidAmt" column="PAID_AMT"/>
+		<result property="caseReserveAmt" column="CASE_RESERVE_AMT"/>
+		<result property="ibnrAmt" column="IBNR_AMT"/>
+		<result property="devFactor" column="DEV_FACTOR"/>
+		<result property="methodCd" column="METHOD_CD"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertRsIbnr" parameterType="kr.co.nurilife.fis.rs.service.RsIbnrVO">
+
+			INSERT INTO TB_RS_IBNR
+				( IBNR_NO
+				  , BASE_DT
+				  , COVER_TYPE_CD
+				  , ACCIDENT_YY
+				  , PAID_AMT
+				  , CASE_RESERVE_AMT
+				  , IBNR_AMT
+				  , DEV_FACTOR
+				  , METHOD_CD
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{ibnrNo}
+				  , #{baseDt}
+				  , #{coverTypeCd}
+				  , #{accidentYy}
+				  , #{paidAmt}
+				  , #{caseReserveAmt}
+				  , #{ibnrAmt}
+				  , #{devFactor}
+				  , #{methodCd}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateRsIbnr" parameterType="kr.co.nurilife.fis.rs.service.RsIbnrVO">
+
+			UPDATE TB_RS_IBNR
+			SET BASE_DT = #{baseDt},
+			   COVER_TYPE_CD = #{coverTypeCd},
+			   ACCIDENT_YY = #{accidentYy},
+			   PAID_AMT = #{paidAmt},
+			   CASE_RESERVE_AMT = #{caseReserveAmt},
+			   IBNR_AMT = #{ibnrAmt},
+			   DEV_FACTOR = #{devFactor},
+			   METHOD_CD = #{methodCd},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE IBNR_NO = #{ibnrNo}
+
+	</update>
+
+	<delete id="deleteRsIbnr" parameterType="kr.co.nurilife.fis.rs.service.RsIbnrVO">
+
+			DELETE FROM TB_RS_IBNR
+			WHERE IBNR_NO = #{ibnrNo}
+
+	</delete>
+
+	<select id="selectRsIbnr" parameterType="kr.co.nurilife.fis.rs.service.RsIbnrVO" resultMap="rsIbnr">
+
+			SELECT
+				IBNR_NO
+				, BASE_DT
+				, COVER_TYPE_CD
+				, ACCIDENT_YY
+				, PAID_AMT
+				, CASE_RESERVE_AMT
+				, IBNR_AMT
+				, DEV_FACTOR
+				, METHOD_CD
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_RS_IBNR
+			WHERE IBNR_NO = #{ibnrNo}
+
+	</select>
+
+	<select id="selectRsIbnrList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.IBNR_NO,
+						  A.BASE_DT,
+						  A.COVER_TYPE_CD,
+						  A.ACCIDENT_YY,
+						  A.PAID_AMT,
+						  A.CASE_RESERVE_AMT,
+						  A.IBNR_AMT,
+						  A.DEV_FACTOR,
+						  A.METHOD_CD,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_RS_IBNR A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				IBNR_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				ACCIDENT_YY LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY IBNR_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectRsIbnrListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_RS_IBNR A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				IBNR_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				ACCIDENT_YY LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

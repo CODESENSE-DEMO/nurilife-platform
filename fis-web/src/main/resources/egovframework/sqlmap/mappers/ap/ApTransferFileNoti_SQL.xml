@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	이체파일 통지 (TB_AP_TRANSFER_FILE_NOTI) SQL Mapper
+	작성자 : 최동욱
+-->
+<mapper namespace="apTransferFileNotiDAO">
+
+	<resultMap id="apTransferFileNoti" type="kr.co.nurilife.fis.ap.service.ApTransferFileNotiVO">
+		<result property="transferNo" column="TRANSFER_NO"/>
+		<result property="notiSeq" column="NOTI_SEQ"/>
+		<result property="fileNm" column="FILE_NM"/>
+		<result property="totAmt" column="TOT_AMT"/>
+		<result property="notiChannelCd" column="NOTI_CHANNEL_CD"/>
+		<result property="notiTypeCd" column="NOTI_TYPE_CD"/>
+		<result property="recvUserId" column="RECV_USER_ID"/>
+		<result property="recvNm" column="RECV_NM"/>
+		<result property="recvAddr" column="RECV_ADDR"/>
+		<result property="notiTitleNm" column="NOTI_TITLE_NM"/>
+		<result property="notiCn" column="NOTI_CN"/>
+		<result property="sendDt" column="SEND_DT"/>
+		<result property="readYn" column="READ_YN"/>
+		<result property="sendResultCd" column="SEND_RESULT_CD"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertApTransferFileNoti" parameterType="kr.co.nurilife.fis.ap.service.ApTransferFileNotiVO">
+
+			INSERT INTO TB_AP_TRANSFER_FILE_NOTI
+				( TRANSFER_NO
+				  , NOTI_SEQ
+				  , FILE_NM
+				  , TOT_AMT
+				  , NOTI_CHANNEL_CD
+				  , NOTI_TYPE_CD
+				  , RECV_USER_ID
+				  , RECV_NM
+				  , RECV_ADDR
+				  , NOTI_TITLE_NM
+				  , NOTI_CN
+				  , SEND_DT
+				  , READ_YN
+				  , SEND_RESULT_CD
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{transferNo}
+				  , #{notiSeq}
+				  , #{fileNm}
+				  , #{totAmt}
+				  , #{notiChannelCd}
+				  , #{notiTypeCd}
+				  , #{recvUserId}
+				  , #{recvNm}
+				  , #{recvAddr}
+				  , #{notiTitleNm}
+				  , #{notiCn}
+				  , #{sendDt}
+				  , #{readYn}
+				  , #{sendResultCd}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateApTransferFileNoti" parameterType="kr.co.nurilife.fis.ap.service.ApTransferFileNotiVO">
+
+			UPDATE TB_AP_TRANSFER_FILE_NOTI
+			SET FILE_NM = #{fileNm},
+			   TOT_AMT = #{totAmt},
+			   NOTI_CHANNEL_CD = #{notiChannelCd},
+			   NOTI_TYPE_CD = #{notiTypeCd},
+			   RECV_USER_ID = #{recvUserId},
+			   RECV_NM = #{recvNm},
+			   RECV_ADDR = #{recvAddr},
+			   NOTI_TITLE_NM = #{notiTitleNm},
+			   NOTI_CN = #{notiCn},
+			   SEND_DT = #{sendDt},
+			   READ_YN = #{readYn},
+			   SEND_RESULT_CD = #{sendResultCd}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE TRANSFER_NO = #{transferNo}
+		   AND NOTI_SEQ = #{notiSeq}
+
+	</update>
+
+	<delete id="deleteApTransferFileNoti" parameterType="kr.co.nurilife.fis.ap.service.ApTransferFileNotiVO">
+
+			DELETE FROM TB_AP_TRANSFER_FILE_NOTI
+			WHERE TRANSFER_NO = #{transferNo}
+		   AND NOTI_SEQ = #{notiSeq}
+
+	</delete>
+
+	<select id="selectApTransferFileNoti" parameterType="kr.co.nurilife.fis.ap.service.ApTransferFileNotiVO" resultMap="apTransferFileNoti">
+
+			SELECT
+				TRANSFER_NO
+				, NOTI_SEQ
+				, FILE_NM
+				, TOT_AMT
+				, NOTI_CHANNEL_CD
+				, NOTI_TYPE_CD
+				, RECV_USER_ID
+				, RECV_NM
+				, RECV_ADDR
+				, NOTI_TITLE_NM
+				, NOTI_CN
+				, SEND_DT
+				, READ_YN
+				, SEND_RESULT_CD
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_AP_TRANSFER_FILE_NOTI
+			WHERE TRANSFER_NO = #{transferNo}
+		   AND NOTI_SEQ = #{notiSeq}
+
+	</select>
+
+	<select id="selectApTransferFileNotiList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.TRANSFER_NO,
+						  A.NOTI_SEQ,
+						  A.FILE_NM,
+						  A.TOT_AMT,
+						  A.NOTI_CHANNEL_CD,
+						  A.NOTI_TYPE_CD,
+						  A.RECV_USER_ID,
+						  A.RECV_NM,
+						  A.RECV_ADDR,
+						  A.NOTI_TITLE_NM,
+						  A.NOTI_CN,
+						  A.SEND_DT,
+						  A.READ_YN,
+						  A.SEND_RESULT_CD,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_AP_TRANSFER_FILE_NOTI A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				TRANSFER_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				FILE_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY TRANSFER_NO, NOTI_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectApTransferFileNotiListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_AP_TRANSFER_FILE_NOTI A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				TRANSFER_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				FILE_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

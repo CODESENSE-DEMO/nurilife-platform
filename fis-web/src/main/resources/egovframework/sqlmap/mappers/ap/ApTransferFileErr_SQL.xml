@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	이체파일 오류 (TB_AP_TRANSFER_FILE_ERR) SQL Mapper
+	작성자 : 한승우
+-->
+<mapper namespace="apTransferFileErrDAO">
+
+	<resultMap id="apTransferFileErr" type="kr.co.nurilife.fis.ap.service.ApTransferFileErrVO">
+		<result property="transferNo" column="TRANSFER_NO"/>
+		<result property="errSeq" column="ERR_SEQ"/>
+		<result property="fileNm" column="FILE_NM"/>
+		<result property="totAmt" column="TOT_AMT"/>
+		<result property="errCd" column="ERR_CD"/>
+		<result property="errStepCd" column="ERR_STEP_CD"/>
+		<result property="errNm" column="ERR_NM"/>
+		<result property="errCn" column="ERR_CN"/>
+		<result property="errDt" column="ERR_DT"/>
+		<result property="retryCnt" column="RETRY_CNT"/>
+		<result property="resolveYn" column="RESOLVE_YN"/>
+		<result property="resolveUserId" column="RESOLVE_USER_ID"/>
+		<result property="resolveCn" column="RESOLVE_CN"/>
+		<result property="resolveDt" column="RESOLVE_DT"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertApTransferFileErr" parameterType="kr.co.nurilife.fis.ap.service.ApTransferFileErrVO">
+
+			INSERT INTO TB_AP_TRANSFER_FILE_ERR
+				( TRANSFER_NO
+				  , ERR_SEQ
+				  , FILE_NM
+				  , TOT_AMT
+				  , ERR_CD
+				  , ERR_STEP_CD
+				  , ERR_NM
+				  , ERR_CN
+				  , ERR_DT
+				  , RETRY_CNT
+				  , RESOLVE_YN
+				  , RESOLVE_USER_ID
+				  , RESOLVE_CN
+				  , RESOLVE_DT
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{transferNo}
+				  , #{errSeq}
+				  , #{fileNm}
+				  , #{totAmt}
+				  , #{errCd}
+				  , #{errStepCd}
+				  , #{errNm}
+				  , #{errCn}
+				  , #{errDt}
+				  , #{retryCnt}
+				  , #{resolveYn}
+				  , #{resolveUserId}
+				  , #{resolveCn}
+				  , #{resolveDt}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateApTransferFileErr" parameterType="kr.co.nurilife.fis.ap.service.ApTransferFileErrVO">
+
+			UPDATE TB_AP_TRANSFER_FILE_ERR
+			SET FILE_NM = #{fileNm},
+			   TOT_AMT = #{totAmt},
+			   ERR_CD = #{errCd},
+			   ERR_STEP_CD = #{errStepCd},
+			   ERR_NM = #{errNm},
+			   ERR_CN = #{errCn},
+			   ERR_DT = #{errDt},
+			   RETRY_CNT = #{retryCnt},
+			   RESOLVE_YN = #{resolveYn},
+			   RESOLVE_USER_ID = #{resolveUserId},
+			   RESOLVE_CN = #{resolveCn},
+			   RESOLVE_DT = #{resolveDt}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE TRANSFER_NO = #{transferNo}
+		   AND ERR_SEQ = #{errSeq}
+
+	</update>
+
+	<delete id="deleteApTransferFileErr" parameterType="kr.co.nurilife.fis.ap.service.ApTransferFileErrVO">
+
+			DELETE FROM TB_AP_TRANSFER_FILE_ERR
+			WHERE TRANSFER_NO = #{transferNo}
+		   AND ERR_SEQ = #{errSeq}
+
+	</delete>
+
+	<select id="selectApTransferFileErr" parameterType="kr.co.nurilife.fis.ap.service.ApTransferFileErrVO" resultMap="apTransferFileErr">
+
+			SELECT
+				TRANSFER_NO
+				, ERR_SEQ
+				, FILE_NM
+				, TOT_AMT
+				, ERR_CD
+				, ERR_STEP_CD
+				, ERR_NM
+				, ERR_CN
+				, ERR_DT
+				, RETRY_CNT
+				, RESOLVE_YN
+				, RESOLVE_USER_ID
+				, RESOLVE_CN
+				, RESOLVE_DT
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_AP_TRANSFER_FILE_ERR
+			WHERE TRANSFER_NO = #{transferNo}
+		   AND ERR_SEQ = #{errSeq}
+
+	</select>
+
+	<select id="selectApTransferFileErrList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.TRANSFER_NO,
+						  A.ERR_SEQ,
+						  A.FILE_NM,
+						  A.TOT_AMT,
+						  A.ERR_CD,
+						  A.ERR_STEP_CD,
+						  A.ERR_NM,
+						  A.ERR_CN,
+						  A.ERR_DT,
+						  A.RETRY_CNT,
+						  A.RESOLVE_YN,
+						  A.RESOLVE_USER_ID,
+						  A.RESOLVE_CN,
+						  A.RESOLVE_DT,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_AP_TRANSFER_FILE_ERR A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				TRANSFER_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				FILE_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY TRANSFER_NO, ERR_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectApTransferFileErrListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_AP_TRANSFER_FILE_ERR A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				TRANSFER_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				FILE_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

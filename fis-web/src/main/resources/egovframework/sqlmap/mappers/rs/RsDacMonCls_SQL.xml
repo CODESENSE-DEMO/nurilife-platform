@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	이연신계약비 월마감 (TB_RS_DAC_MON_CLS) SQL Mapper
+	작성자 : 이정민
+-->
+<mapper namespace="rsDacMonClsDAO">
+
+	<resultMap id="rsDacMonCls" type="kr.co.nurilife.fis.rs.service.RsDacMonClsVO">
+		<result property="closeYm" column="CLOSE_YM"/>
+		<result property="closeOrgCd" column="CLOSE_ORG_CD"/>
+		<result property="sumGubunCd" column="SUM_GUBUN_CD"/>
+		<result property="openCnt" column="OPEN_CNT"/>
+		<result property="openAmt" column="OPEN_AMT"/>
+		<result property="incAmt" column="INC_AMT"/>
+		<result property="decAmt" column="DEC_AMT"/>
+		<result property="closeCnt" column="CLOSE_CNT"/>
+		<result property="closeAmt" column="CLOSE_AMT"/>
+		<result property="closeUserId" column="CLOSE_USER_ID"/>
+		<result property="closeDt" column="CLOSE_DT"/>
+		<result property="closeYn" column="CLOSE_YN"/>
+		<result property="reopenCnt" column="REOPEN_CNT"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertRsDacMonCls" parameterType="kr.co.nurilife.fis.rs.service.RsDacMonClsVO">
+
+			INSERT INTO TB_RS_DAC_MON_CLS
+				( CLOSE_YM
+				  , CLOSE_ORG_CD
+				  , SUM_GUBUN_CD
+				  , OPEN_CNT
+				  , OPEN_AMT
+				  , INC_AMT
+				  , DEC_AMT
+				  , CLOSE_CNT
+				  , CLOSE_AMT
+				  , CLOSE_USER_ID
+				  , CLOSE_DT
+				  , CLOSE_YN
+				  , REOPEN_CNT
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{closeYm}
+				  , #{closeOrgCd}
+				  , #{sumGubunCd}
+				  , #{openCnt}
+				  , #{openAmt}
+				  , #{incAmt}
+				  , #{decAmt}
+				  , #{closeCnt}
+				  , #{closeAmt}
+				  , #{closeUserId}
+				  , #{closeDt}
+				  , #{closeYn}
+				  , #{reopenCnt}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateRsDacMonCls" parameterType="kr.co.nurilife.fis.rs.service.RsDacMonClsVO">
+
+			UPDATE TB_RS_DAC_MON_CLS
+			SET OPEN_CNT = #{openCnt},
+			   OPEN_AMT = #{openAmt},
+			   INC_AMT = #{incAmt},
+			   DEC_AMT = #{decAmt},
+			   CLOSE_CNT = #{closeCnt},
+			   CLOSE_AMT = #{closeAmt},
+			   CLOSE_USER_ID = #{closeUserId},
+			   CLOSE_DT = #{closeDt},
+			   CLOSE_YN = #{closeYn},
+			   REOPEN_CNT = #{reopenCnt}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE CLOSE_YM = #{closeYm}
+		   AND CLOSE_ORG_CD = #{closeOrgCd}
+		   AND SUM_GUBUN_CD = #{sumGubunCd}
+
+	</update>
+
+	<delete id="deleteRsDacMonCls" parameterType="kr.co.nurilife.fis.rs.service.RsDacMonClsVO">
+
+			DELETE FROM TB_RS_DAC_MON_CLS
+			WHERE CLOSE_YM = #{closeYm}
+		   AND CLOSE_ORG_CD = #{closeOrgCd}
+		   AND SUM_GUBUN_CD = #{sumGubunCd}
+
+	</delete>
+
+	<select id="selectRsDacMonCls" parameterType="kr.co.nurilife.fis.rs.service.RsDacMonClsVO" resultMap="rsDacMonCls">
+
+			SELECT
+				CLOSE_YM
+				, CLOSE_ORG_CD
+				, SUM_GUBUN_CD
+				, OPEN_CNT
+				, OPEN_AMT
+				, INC_AMT
+				, DEC_AMT
+				, CLOSE_CNT
+				, CLOSE_AMT
+				, CLOSE_USER_ID
+				, CLOSE_DT
+				, CLOSE_YN
+				, REOPEN_CNT
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_RS_DAC_MON_CLS
+			WHERE CLOSE_YM = #{closeYm}
+		   AND CLOSE_ORG_CD = #{closeOrgCd}
+		   AND SUM_GUBUN_CD = #{sumGubunCd}
+
+	</select>
+
+	<select id="selectRsDacMonClsList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.CLOSE_YM,
+						  A.CLOSE_ORG_CD,
+						  A.SUM_GUBUN_CD,
+						  A.OPEN_CNT,
+						  A.OPEN_AMT,
+						  A.INC_AMT,
+						  A.DEC_AMT,
+						  A.CLOSE_CNT,
+						  A.CLOSE_AMT,
+						  A.CLOSE_USER_ID,
+						  A.CLOSE_DT,
+						  A.CLOSE_YN,
+						  A.REOPEN_CNT,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_RS_DAC_MON_CLS A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CLOSE_YM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CLOSE_USER_ID LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY CLOSE_YM, CLOSE_ORG_CD, SUM_GUBUN_CD DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectRsDacMonClsListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_RS_DAC_MON_CLS A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				CLOSE_YM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				CLOSE_USER_ID LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

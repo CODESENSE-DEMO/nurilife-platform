@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	계정과목 (TB_GL_ACCOUNT) SQL Mapper
+	작성자 : 정수진
+-->
+<mapper namespace="glAccountDAO">
+
+	<resultMap id="glAccount" type="kr.co.nurilife.fis.gl.service.GlAccountVO">
+		<result property="acctCd" column="ACCT_CD"/>
+		<result property="acctNm" column="ACCT_NM"/>
+		<result property="upperAcctCd" column="UPPER_ACCT_CD"/>
+		<result property="acctTypeCd" column="ACCT_TYPE_CD"/>
+		<result property="drCrCd" column="DR_CR_CD"/>
+		<result property="mgmtItemYn" column="MGMT_ITEM_YN"/>
+		<result property="budgetCtrlYn" column="BUDGET_CTRL_YN"/>
+		<result property="useStartDt" column="USE_START_DT"/>
+		<result property="useEndDt" column="USE_END_DT"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertGlAccount" parameterType="kr.co.nurilife.fis.gl.service.GlAccountVO">
+
+			INSERT INTO TB_GL_ACCOUNT
+				( ACCT_CD
+				  , ACCT_NM
+				  , UPPER_ACCT_CD
+				  , ACCT_TYPE_CD
+				  , DR_CR_CD
+				  , MGMT_ITEM_YN
+				  , BUDGET_CTRL_YN
+				  , USE_START_DT
+				  , USE_END_DT
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{acctCd}
+				  , #{acctNm}
+				  , #{upperAcctCd}
+				  , #{acctTypeCd}
+				  , #{drCrCd}
+				  , #{mgmtItemYn}
+				  , #{budgetCtrlYn}
+				  , #{useStartDt}
+				  , #{useEndDt}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateGlAccount" parameterType="kr.co.nurilife.fis.gl.service.GlAccountVO">
+
+			UPDATE TB_GL_ACCOUNT
+			SET ACCT_NM = #{acctNm},
+			   UPPER_ACCT_CD = #{upperAcctCd},
+			   ACCT_TYPE_CD = #{acctTypeCd},
+			   DR_CR_CD = #{drCrCd},
+			   MGMT_ITEM_YN = #{mgmtItemYn},
+			   BUDGET_CTRL_YN = #{budgetCtrlYn},
+			   USE_START_DT = #{useStartDt},
+			   USE_END_DT = #{useEndDt},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE ACCT_CD = #{acctCd}
+
+	</update>
+
+	<delete id="deleteGlAccount" parameterType="kr.co.nurilife.fis.gl.service.GlAccountVO">
+
+			DELETE FROM TB_GL_ACCOUNT
+			WHERE ACCT_CD = #{acctCd}
+
+	</delete>
+
+	<select id="selectGlAccount" parameterType="kr.co.nurilife.fis.gl.service.GlAccountVO" resultMap="glAccount">
+
+			SELECT
+				ACCT_CD
+				, ACCT_NM
+				, UPPER_ACCT_CD
+				, ACCT_TYPE_CD
+				, DR_CR_CD
+				, MGMT_ITEM_YN
+				, BUDGET_CTRL_YN
+				, USE_START_DT
+				, USE_END_DT
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_GL_ACCOUNT
+			WHERE ACCT_CD = #{acctCd}
+
+	</select>
+
+	<select id="selectGlAccountList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.ACCT_CD,
+						  A.ACCT_NM,
+						  A.UPPER_ACCT_CD,
+						  A.ACCT_TYPE_CD,
+						  A.DR_CR_CD,
+						  A.MGMT_ITEM_YN,
+						  A.BUDGET_CTRL_YN,
+						  A.USE_START_DT,
+						  A.USE_END_DT,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_GL_ACCOUNT A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				ACCT_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				ACCT_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY ACCT_CD DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectGlAccountListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_GL_ACCOUNT A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				ACCT_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				ACCT_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	부가세신고 (TB_TX_VAT_REPORT) SQL Mapper
+	작성자 : 강민호
+-->
+<mapper namespace="txVatReportDAO">
+
+	<resultMap id="txVatReport" type="kr.co.nurilife.fis.tx.service.TxVatReportVO">
+		<result property="vatReportNo" column="VAT_REPORT_NO"/>
+		<result property="vatYy" column="VAT_YY"/>
+		<result property="vatTermCd" column="VAT_TERM_CD"/>
+		<result property="reportDt" column="REPORT_DT"/>
+		<result property="salesAmt" column="SALES_AMT"/>
+		<result property="purchaseAmt" column="PURCHASE_AMT"/>
+		<result property="salesTaxAmt" column="SALES_TAX_AMT"/>
+		<result property="purchaseTaxAmt" column="PURCHASE_TAX_AMT"/>
+		<result property="payTaxAmt" column="PAY_TAX_AMT"/>
+		<result property="taxOfficeNm" column="TAX_OFFICE_NM"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertTxVatReport" parameterType="kr.co.nurilife.fis.tx.service.TxVatReportVO">
+
+			INSERT INTO TB_TX_VAT_REPORT
+				( VAT_REPORT_NO
+				  , VAT_YY
+				  , VAT_TERM_CD
+				  , REPORT_DT
+				  , SALES_AMT
+				  , PURCHASE_AMT
+				  , SALES_TAX_AMT
+				  , PURCHASE_TAX_AMT
+				  , PAY_TAX_AMT
+				  , TAX_OFFICE_NM
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{vatReportNo}
+				  , #{vatYy}
+				  , #{vatTermCd}
+				  , #{reportDt}
+				  , #{salesAmt}
+				  , #{purchaseAmt}
+				  , #{salesTaxAmt}
+				  , #{purchaseTaxAmt}
+				  , #{payTaxAmt}
+				  , #{taxOfficeNm}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateTxVatReport" parameterType="kr.co.nurilife.fis.tx.service.TxVatReportVO">
+
+			UPDATE TB_TX_VAT_REPORT
+			SET VAT_YY = #{vatYy},
+			   VAT_TERM_CD = #{vatTermCd},
+			   REPORT_DT = #{reportDt},
+			   SALES_AMT = #{salesAmt},
+			   PURCHASE_AMT = #{purchaseAmt},
+			   SALES_TAX_AMT = #{salesTaxAmt},
+			   PURCHASE_TAX_AMT = #{purchaseTaxAmt},
+			   PAY_TAX_AMT = #{payTaxAmt},
+			   TAX_OFFICE_NM = #{taxOfficeNm},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE VAT_REPORT_NO = #{vatReportNo}
+
+	</update>
+
+	<delete id="deleteTxVatReport" parameterType="kr.co.nurilife.fis.tx.service.TxVatReportVO">
+
+			DELETE FROM TB_TX_VAT_REPORT
+			WHERE VAT_REPORT_NO = #{vatReportNo}
+
+	</delete>
+
+	<select id="selectTxVatReport" parameterType="kr.co.nurilife.fis.tx.service.TxVatReportVO" resultMap="txVatReport">
+
+			SELECT
+				VAT_REPORT_NO
+				, VAT_YY
+				, VAT_TERM_CD
+				, REPORT_DT
+				, SALES_AMT
+				, PURCHASE_AMT
+				, SALES_TAX_AMT
+				, PURCHASE_TAX_AMT
+				, PAY_TAX_AMT
+				, TAX_OFFICE_NM
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_TX_VAT_REPORT
+			WHERE VAT_REPORT_NO = #{vatReportNo}
+
+	</select>
+
+	<select id="selectTxVatReportList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.VAT_REPORT_NO,
+						  A.VAT_YY,
+						  A.VAT_TERM_CD,
+						  A.REPORT_DT,
+						  A.SALES_AMT,
+						  A.PURCHASE_AMT,
+						  A.SALES_TAX_AMT,
+						  A.PURCHASE_TAX_AMT,
+						  A.PAY_TAX_AMT,
+						  A.TAX_OFFICE_NM,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_TX_VAT_REPORT A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				VAT_REPORT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				VAT_YY LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY VAT_REPORT_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectTxVatReportListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_TX_VAT_REPORT A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				VAT_REPORT_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				VAT_YY LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

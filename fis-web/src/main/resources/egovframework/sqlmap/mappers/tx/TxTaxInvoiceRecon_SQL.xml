@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	세금계산서 대사 (TB_TX_TAX_INVOICE_RECON) SQL Mapper
+	작성자 : 최동욱
+-->
+<mapper namespace="txTaxInvoiceReconDAO">
+
+	<resultMap id="txTaxInvoiceRecon" type="kr.co.nurilife.fis.tx.service.TxTaxInvoiceReconVO">
+		<result property="reconDt" column="RECON_DT"/>
+		<result property="reconSeq" column="RECON_SEQ"/>
+		<result property="srcSysCd" column="SRC_SYS_CD"/>
+		<result property="srcCnt" column="SRC_CNT"/>
+		<result property="srcAmt" column="SRC_AMT"/>
+		<result property="tgtCnt" column="TGT_CNT"/>
+		<result property="tgtAmt" column="TGT_AMT"/>
+		<result property="diffCnt" column="DIFF_CNT"/>
+		<result property="diffAmt" column="DIFF_AMT"/>
+		<result property="reconStatCd" column="RECON_STAT_CD"/>
+		<result property="diffReasonCn" column="DIFF_REASON_CN"/>
+		<result property="reconUserId" column="RECON_USER_ID"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertTxTaxInvoiceRecon" parameterType="kr.co.nurilife.fis.tx.service.TxTaxInvoiceReconVO">
+
+			INSERT INTO TB_TX_TAX_INVOICE_RECON
+				( RECON_DT
+				  , RECON_SEQ
+				  , SRC_SYS_CD
+				  , SRC_CNT
+				  , SRC_AMT
+				  , TGT_CNT
+				  , TGT_AMT
+				  , DIFF_CNT
+				  , DIFF_AMT
+				  , RECON_STAT_CD
+				  , DIFF_REASON_CN
+				  , RECON_USER_ID
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{reconDt}
+				  , #{reconSeq}
+				  , #{srcSysCd}
+				  , #{srcCnt}
+				  , #{srcAmt}
+				  , #{tgtCnt}
+				  , #{tgtAmt}
+				  , #{diffCnt}
+				  , #{diffAmt}
+				  , #{reconStatCd}
+				  , #{diffReasonCn}
+				  , #{reconUserId}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateTxTaxInvoiceRecon" parameterType="kr.co.nurilife.fis.tx.service.TxTaxInvoiceReconVO">
+
+			UPDATE TB_TX_TAX_INVOICE_RECON
+			SET SRC_SYS_CD = #{srcSysCd},
+			   SRC_CNT = #{srcCnt},
+			   SRC_AMT = #{srcAmt},
+			   TGT_CNT = #{tgtCnt},
+			   TGT_AMT = #{tgtAmt},
+			   DIFF_CNT = #{diffCnt},
+			   DIFF_AMT = #{diffAmt},
+			   RECON_STAT_CD = #{reconStatCd},
+			   DIFF_REASON_CN = #{diffReasonCn},
+			   RECON_USER_ID = #{reconUserId}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE RECON_DT = #{reconDt}
+		   AND RECON_SEQ = #{reconSeq}
+
+	</update>
+
+	<delete id="deleteTxTaxInvoiceRecon" parameterType="kr.co.nurilife.fis.tx.service.TxTaxInvoiceReconVO">
+
+			DELETE FROM TB_TX_TAX_INVOICE_RECON
+			WHERE RECON_DT = #{reconDt}
+		   AND RECON_SEQ = #{reconSeq}
+
+	</delete>
+
+	<select id="selectTxTaxInvoiceRecon" parameterType="kr.co.nurilife.fis.tx.service.TxTaxInvoiceReconVO" resultMap="txTaxInvoiceRecon">
+
+			SELECT
+				RECON_DT
+				, RECON_SEQ
+				, SRC_SYS_CD
+				, SRC_CNT
+				, SRC_AMT
+				, TGT_CNT
+				, TGT_AMT
+				, DIFF_CNT
+				, DIFF_AMT
+				, RECON_STAT_CD
+				, DIFF_REASON_CN
+				, RECON_USER_ID
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_TX_TAX_INVOICE_RECON
+			WHERE RECON_DT = #{reconDt}
+		   AND RECON_SEQ = #{reconSeq}
+
+	</select>
+
+	<select id="selectTxTaxInvoiceReconList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.RECON_DT,
+						  A.RECON_SEQ,
+						  A.SRC_SYS_CD,
+						  A.SRC_CNT,
+						  A.SRC_AMT,
+						  A.TGT_CNT,
+						  A.TGT_AMT,
+						  A.DIFF_CNT,
+						  A.DIFF_AMT,
+						  A.RECON_STAT_CD,
+						  A.DIFF_REASON_CN,
+						  A.RECON_USER_ID,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_TX_TAX_INVOICE_RECON A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				RECON_DT LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				SRC_SYS_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY RECON_DT, RECON_SEQ DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectTxTaxInvoiceReconListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_TX_TAX_INVOICE_RECON A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				RECON_DT LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				SRC_SYS_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	자산처분 (TB_FA_DISPOSAL) SQL Mapper
+	작성자 : 임재현
+-->
+<mapper namespace="faDisposalDAO">
+
+	<resultMap id="faDisposal" type="kr.co.nurilife.fis.fa.service.FaDisposalVO">
+		<result property="disposalNo" column="DISPOSAL_NO"/>
+		<result property="assetNo" column="ASSET_NO"/>
+		<result property="disposalDt" column="DISPOSAL_DT"/>
+		<result property="disposalTypeCd" column="DISPOSAL_TYPE_CD"/>
+		<result property="bookAmt" column="BOOK_AMT"/>
+		<result property="saleAmt" column="SALE_AMT"/>
+		<result property="gainLossAmt" column="GAIN_LOSS_AMT"/>
+		<result property="buyerNm" column="BUYER_NM"/>
+		<result property="taxInvoiceYn" column="TAX_INVOICE_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertFaDisposal" parameterType="kr.co.nurilife.fis.fa.service.FaDisposalVO">
+
+			INSERT INTO TB_FA_DISPOSAL
+				( DISPOSAL_NO
+				  , ASSET_NO
+				  , DISPOSAL_DT
+				  , DISPOSAL_TYPE_CD
+				  , BOOK_AMT
+				  , SALE_AMT
+				  , GAIN_LOSS_AMT
+				  , BUYER_NM
+				  , TAX_INVOICE_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{disposalNo}
+				  , #{assetNo}
+				  , #{disposalDt}
+				  , #{disposalTypeCd}
+				  , #{bookAmt}
+				  , #{saleAmt}
+				  , #{gainLossAmt}
+				  , #{buyerNm}
+				  , #{taxInvoiceYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateFaDisposal" parameterType="kr.co.nurilife.fis.fa.service.FaDisposalVO">
+
+			UPDATE TB_FA_DISPOSAL
+			SET ASSET_NO = #{assetNo},
+			   DISPOSAL_DT = #{disposalDt},
+			   DISPOSAL_TYPE_CD = #{disposalTypeCd},
+			   BOOK_AMT = #{bookAmt},
+			   SALE_AMT = #{saleAmt},
+			   GAIN_LOSS_AMT = #{gainLossAmt},
+			   BUYER_NM = #{buyerNm},
+			   TAX_INVOICE_YN = #{taxInvoiceYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE DISPOSAL_NO = #{disposalNo}
+
+	</update>
+
+	<delete id="deleteFaDisposal" parameterType="kr.co.nurilife.fis.fa.service.FaDisposalVO">
+
+			DELETE FROM TB_FA_DISPOSAL
+			WHERE DISPOSAL_NO = #{disposalNo}
+
+	</delete>
+
+	<select id="selectFaDisposal" parameterType="kr.co.nurilife.fis.fa.service.FaDisposalVO" resultMap="faDisposal">
+
+			SELECT
+				DISPOSAL_NO
+				, ASSET_NO
+				, DISPOSAL_DT
+				, DISPOSAL_TYPE_CD
+				, BOOK_AMT
+				, SALE_AMT
+				, GAIN_LOSS_AMT
+				, BUYER_NM
+				, TAX_INVOICE_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_FA_DISPOSAL
+			WHERE DISPOSAL_NO = #{disposalNo}
+
+	</select>
+
+	<select id="selectFaDisposalList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.DISPOSAL_NO,
+						  A.ASSET_NO,
+						  A.DISPOSAL_DT,
+						  A.DISPOSAL_TYPE_CD,
+						  A.BOOK_AMT,
+						  A.SALE_AMT,
+						  A.GAIN_LOSS_AMT,
+						  A.BUYER_NM,
+						  A.TAX_INVOICE_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_FA_DISPOSAL A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				DISPOSAL_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				ASSET_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY DISPOSAL_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectFaDisposalListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_FA_DISPOSAL A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				DISPOSAL_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				ASSET_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

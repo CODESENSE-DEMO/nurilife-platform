@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	고정자산 (TB_FA_ASSET) SQL Mapper
+	작성자 : 이정민
+-->
+<mapper namespace="faAssetDAO">
+
+	<resultMap id="faAsset" type="kr.co.nurilife.fis.fa.service.FaAssetVO">
+		<result property="assetNo" column="ASSET_NO"/>
+		<result property="assetNm" column="ASSET_NM"/>
+		<result property="assetTypeCd" column="ASSET_TYPE_CD"/>
+		<result property="acquireDt" column="ACQUIRE_DT"/>
+		<result property="acquireAmt" column="ACQUIRE_AMT"/>
+		<result property="residualAmt" column="RESIDUAL_AMT"/>
+		<result property="usefulYy" column="USEFUL_YY"/>
+		<result property="deprMethodCd" column="DEPR_METHOD_CD"/>
+		<result property="deprAccumAmt" column="DEPR_ACCUM_AMT"/>
+		<result property="locationNm" column="LOCATION_NM"/>
+		<result property="insureYn" column="INSURE_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertFaAsset" parameterType="kr.co.nurilife.fis.fa.service.FaAssetVO">
+
+			INSERT INTO TB_FA_ASSET
+				( ASSET_NO
+				  , ASSET_NM
+				  , ASSET_TYPE_CD
+				  , ACQUIRE_DT
+				  , ACQUIRE_AMT
+				  , RESIDUAL_AMT
+				  , USEFUL_YY
+				  , DEPR_METHOD_CD
+				  , DEPR_ACCUM_AMT
+				  , LOCATION_NM
+				  , INSURE_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{assetNo}
+				  , #{assetNm}
+				  , #{assetTypeCd}
+				  , #{acquireDt}
+				  , #{acquireAmt}
+				  , #{residualAmt}
+				  , #{usefulYy}
+				  , #{deprMethodCd}
+				  , #{deprAccumAmt}
+				  , #{locationNm}
+				  , #{insureYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateFaAsset" parameterType="kr.co.nurilife.fis.fa.service.FaAssetVO">
+
+			UPDATE TB_FA_ASSET
+			SET ASSET_NM = #{assetNm},
+			   ASSET_TYPE_CD = #{assetTypeCd},
+			   ACQUIRE_DT = #{acquireDt},
+			   ACQUIRE_AMT = #{acquireAmt},
+			   RESIDUAL_AMT = #{residualAmt},
+			   USEFUL_YY = #{usefulYy},
+			   DEPR_METHOD_CD = #{deprMethodCd},
+			   DEPR_ACCUM_AMT = #{deprAccumAmt},
+			   LOCATION_NM = #{locationNm},
+			   INSURE_YN = #{insureYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE ASSET_NO = #{assetNo}
+
+	</update>
+
+	<delete id="deleteFaAsset" parameterType="kr.co.nurilife.fis.fa.service.FaAssetVO">
+
+			DELETE FROM TB_FA_ASSET
+			WHERE ASSET_NO = #{assetNo}
+
+	</delete>
+
+	<select id="selectFaAsset" parameterType="kr.co.nurilife.fis.fa.service.FaAssetVO" resultMap="faAsset">
+
+			SELECT
+				ASSET_NO
+				, ASSET_NM
+				, ASSET_TYPE_CD
+				, ACQUIRE_DT
+				, ACQUIRE_AMT
+				, RESIDUAL_AMT
+				, USEFUL_YY
+				, DEPR_METHOD_CD
+				, DEPR_ACCUM_AMT
+				, LOCATION_NM
+				, INSURE_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_FA_ASSET
+			WHERE ASSET_NO = #{assetNo}
+
+	</select>
+
+	<select id="selectFaAssetList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.ASSET_NO,
+						  A.ASSET_NM,
+						  A.ASSET_TYPE_CD,
+						  A.ACQUIRE_DT,
+						  A.ACQUIRE_AMT,
+						  A.RESIDUAL_AMT,
+						  A.USEFUL_YY,
+						  A.DEPR_METHOD_CD,
+						  A.DEPR_ACCUM_AMT,
+						  A.LOCATION_NM,
+						  A.INSURE_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_FA_ASSET A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				ASSET_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				ASSET_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY ASSET_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectFaAssetListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_FA_ASSET A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				ASSET_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				ASSET_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

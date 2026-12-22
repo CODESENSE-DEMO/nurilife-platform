@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 세금계산서 처리 (TB_TX_TAX_INVOICE) SQL Mapper -->
+<mapper namespace="kr.co.nurilife.fis.tx.service.impl.TxTaxInvoiceProcMapper">
+
+	<select id="selectForUpdate" parameterType="string" resultMap="txTaxInvoiceDAO.txTaxInvoice">
+		SELECT * FROM TB_TX_TAX_INVOICE WHERE INVOICE_NO = #{invoiceNo} FOR UPDATE
+	</select>
+
+	<update id="updateStatus" parameterType="map">
+		UPDATE TB_TX_TAX_INVOICE
+		SET STAT_CD = #{aftStatCd}
+		  , PROC_USER_ID = #{userId}
+		  , UPD_ID = #{userId}
+		  , UPD_DT = SYSDATE
+		WHERE INVOICE_NO = #{invoiceNo}
+		  AND STAT_CD = #{befStatCd}
+	</update>
+
+	<select id="selectStatusSummary" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+		SELECT STAT_CD, COUNT(*) AS CNT, NVL(SUM(SUPPLY_AMT), 0) AS AMT, MIN(WRITE_DT) AS MIN_DT, MAX(WRITE_DT) AS MAX_DT
+		FROM TB_TX_TAX_INVOICE
+		WHERE 1=1
+		<if test="searchStartDt != null and searchStartDt != ''">
+		  AND WRITE_DT &gt;= #{searchStartDt}
+		</if>
+		<if test="searchEndDt != null and searchEndDt != ''">
+		  AND WRITE_DT &lt;= #{searchEndDt}
+		</if>
+		GROUP BY STAT_CD
+		ORDER BY STAT_CD
+	</select>
+
+	<select id="selectOverdue" parameterType="map" resultMap="txTaxInvoiceDAO.txTaxInvoice">
+		SELECT * FROM TB_TX_TAX_INVOICE
+		WHERE WRITE_DT &lt; #{limitDt}
+		  AND STAT_CD IN
+		<foreach collection="openStates" item="state" open="(" separator="," close=")">#{state}</foreach>
+		ORDER BY WRITE_DT, INVOICE_NO
+	</select>
+
+	<select id="selectForExport" parameterType="string" resultMap="txTaxInvoiceDAO.txTaxInvoice">
+		SELECT * FROM TB_TX_TAX_INVOICE
+		WHERE WRITE_DT = #{stdDt}
+		  AND STAT_CD NOT IN ('99')
+		ORDER BY INVOICE_NO
+	</select>
+
+	<select id="selectNextHistSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(HIST_SEQ), 0) + 1 FROM TB_TX_TAX_INVOICE_HIST WHERE INVOICE_NO = #{invoiceNo}
+	</select>
+
+	<select id="selectHistory" parameterType="string" resultType="egovMap">
+		SELECT HIST_SEQ, CHG_TYPE_CD, BEF_VALUE_CN, AFT_VALUE_CN, CHG_REASON_CN, CHG_USER_ID, CHG_DT
+		FROM TB_TX_TAX_INVOICE_HIST
+		WHERE INVOICE_NO = #{invoiceNo}
+		ORDER BY HIST_SEQ DESC
+	</select>
+
+	<select id="selectNextNotiSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(NOTI_SEQ), 0) + 1 FROM TB_TX_TAX_INVOICE_NOTI WHERE INVOICE_NO = #{invoiceNo}
+	</select>
+
+	<select id="selectDayTotal" parameterType="string" resultType="java.util.HashMap">
+		SELECT COUNT(*) AS CNT, NVL(SUM(SUPPLY_AMT), 0) AS AMT FROM TB_TX_TAX_INVOICE WHERE WRITE_DT = #{stdDt} AND STAT_CD NOT IN ('99')
+	</select>
+
+	<select id="selectNextReconSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(RECON_SEQ), 0) + 1 FROM TB_TX_TAX_INVOICE_RECON WHERE RECON_DT = #{stdDt}
+	</select>
+
+	<select id="selectNextErrSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(ERR_SEQ), 0) + 1 FROM TB_TX_TAX_INVOICE_ERR WHERE INVOICE_NO = #{invoiceNo}
+	</select>
+
+</mapper>

@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	책임준비금 (TB_RS_RESERVE) SQL Mapper
+	작성자 : 최동욱
+-->
+<mapper namespace="rsReserveDAO">
+
+	<resultMap id="rsReserve" type="kr.co.nurilife.fis.rs.service.RsReserveVO">
+		<result property="reserveNo" column="RESERVE_NO"/>
+		<result property="baseDt" column="BASE_DT"/>
+		<result property="prodCatCd" column="PROD_CAT_CD"/>
+		<result property="reserveTypeCd" column="RESERVE_TYPE_CD"/>
+		<result property="contCnt" column="CONT_CNT"/>
+		<result property="netPremAmt" column="NET_PREM_AMT"/>
+		<result property="reserveAmt" column="RESERVE_AMT"/>
+		<result property="befReserveAmt" column="BEF_RESERVE_AMT"/>
+		<result property="intRate" column="INT_RATE"/>
+		<result property="verifyYn" column="VERIFY_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertRsReserve" parameterType="kr.co.nurilife.fis.rs.service.RsReserveVO">
+
+			INSERT INTO TB_RS_RESERVE
+				( RESERVE_NO
+				  , BASE_DT
+				  , PROD_CAT_CD
+				  , RESERVE_TYPE_CD
+				  , CONT_CNT
+				  , NET_PREM_AMT
+				  , RESERVE_AMT
+				  , BEF_RESERVE_AMT
+				  , INT_RATE
+				  , VERIFY_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{reserveNo}
+				  , #{baseDt}
+				  , #{prodCatCd}
+				  , #{reserveTypeCd}
+				  , #{contCnt}
+				  , #{netPremAmt}
+				  , #{reserveAmt}
+				  , #{befReserveAmt}
+				  , #{intRate}
+				  , #{verifyYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateRsReserve" parameterType="kr.co.nurilife.fis.rs.service.RsReserveVO">
+
+			UPDATE TB_RS_RESERVE
+			SET BASE_DT = #{baseDt},
+			   PROD_CAT_CD = #{prodCatCd},
+			   RESERVE_TYPE_CD = #{reserveTypeCd},
+			   CONT_CNT = #{contCnt},
+			   NET_PREM_AMT = #{netPremAmt},
+			   RESERVE_AMT = #{reserveAmt},
+			   BEF_RESERVE_AMT = #{befReserveAmt},
+			   INT_RATE = #{intRate},
+			   VERIFY_YN = #{verifyYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE RESERVE_NO = #{reserveNo}
+
+	</update>
+
+	<delete id="deleteRsReserve" parameterType="kr.co.nurilife.fis.rs.service.RsReserveVO">
+
+			DELETE FROM TB_RS_RESERVE
+			WHERE RESERVE_NO = #{reserveNo}
+
+	</delete>
+
+	<select id="selectRsReserve" parameterType="kr.co.nurilife.fis.rs.service.RsReserveVO" resultMap="rsReserve">
+
+			SELECT
+				RESERVE_NO
+				, BASE_DT
+				, PROD_CAT_CD
+				, RESERVE_TYPE_CD
+				, CONT_CNT
+				, NET_PREM_AMT
+				, RESERVE_AMT
+				, BEF_RESERVE_AMT
+				, INT_RATE
+				, VERIFY_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_RS_RESERVE
+			WHERE RESERVE_NO = #{reserveNo}
+
+	</select>
+
+	<select id="selectRsReserveList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.RESERVE_NO,
+						  A.BASE_DT,
+						  A.PROD_CAT_CD,
+						  A.RESERVE_TYPE_CD,
+						  A.CONT_CNT,
+						  A.NET_PREM_AMT,
+						  A.RESERVE_AMT,
+						  A.BEF_RESERVE_AMT,
+						  A.INT_RATE,
+						  A.VERIFY_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_RS_RESERVE A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				RESERVE_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				PROC_USER_ID LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY RESERVE_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectRsReserveListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_RS_RESERVE A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				RESERVE_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				PROC_USER_ID LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

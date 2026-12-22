@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	이체파일 (TB_AP_TRANSFER_FILE) SQL Mapper
+	작성자 : 박지영
+-->
+<mapper namespace="apTransferFileDAO">
+
+	<resultMap id="apTransferFile" type="kr.co.nurilife.fis.ap.service.ApTransferFileVO">
+		<result property="transferNo" column="TRANSFER_NO"/>
+		<result property="transferDt" column="TRANSFER_DT"/>
+		<result property="bankCd" column="BANK_CD"/>
+		<result property="fileNm" column="FILE_NM"/>
+		<result property="totCnt" column="TOT_CNT"/>
+		<result property="totAmt" column="TOT_AMT"/>
+		<result property="normCnt" column="NORM_CNT"/>
+		<result property="normAmt" column="NORM_AMT"/>
+		<result property="errCnt" column="ERR_CNT"/>
+		<result property="sendYn" column="SEND_YN"/>
+		<result property="statCd" column="STAT_CD"/>
+		<result property="procUserId" column="PROC_USER_ID"/>
+		<result property="rmkCn" column="RMK_CN"/>
+		<result property="regId" column="REG_ID"/>
+		<result property="regDt" column="REG_DT"/>
+		<result property="updId" column="UPD_ID"/>
+		<result property="updDt" column="UPD_DT"/>
+	</resultMap>
+
+	<insert id="insertApTransferFile" parameterType="kr.co.nurilife.fis.ap.service.ApTransferFileVO">
+
+			INSERT INTO TB_AP_TRANSFER_FILE
+				( TRANSFER_NO
+				  , TRANSFER_DT
+				  , BANK_CD
+				  , FILE_NM
+				  , TOT_CNT
+				  , TOT_AMT
+				  , NORM_CNT
+				  , NORM_AMT
+				  , ERR_CNT
+				  , SEND_YN
+				  , STAT_CD
+				  , PROC_USER_ID
+				  , RMK_CN
+				  , REG_ID, REG_DT, UPD_ID, UPD_DT )
+			VALUES ( #{transferNo}
+				  , #{transferDt}
+				  , #{bankCd}
+				  , #{fileNm}
+				  , #{totCnt}
+				  , #{totAmt}
+				  , #{normCnt}
+				  , #{normAmt}
+				  , #{errCnt}
+				  , #{sendYn}
+				  , #{statCd}
+				  , #{procUserId}
+				  , #{rmkCn}
+				  , #{regId}, SYSDATE, #{updId}, SYSDATE )
+
+	</insert>
+
+	<update id="updateApTransferFile" parameterType="kr.co.nurilife.fis.ap.service.ApTransferFileVO">
+
+			UPDATE TB_AP_TRANSFER_FILE
+			SET TRANSFER_DT = #{transferDt},
+			   BANK_CD = #{bankCd},
+			   FILE_NM = #{fileNm},
+			   TOT_CNT = #{totCnt},
+			   TOT_AMT = #{totAmt},
+			   NORM_CNT = #{normCnt},
+			   NORM_AMT = #{normAmt},
+			   ERR_CNT = #{errCnt},
+			   SEND_YN = #{sendYn},
+			   RMK_CN = #{rmkCn}
+			   , UPD_ID = #{updId}
+			   , UPD_DT = SYSDATE
+			WHERE TRANSFER_NO = #{transferNo}
+
+	</update>
+
+	<delete id="deleteApTransferFile" parameterType="kr.co.nurilife.fis.ap.service.ApTransferFileVO">
+
+			DELETE FROM TB_AP_TRANSFER_FILE
+			WHERE TRANSFER_NO = #{transferNo}
+
+	</delete>
+
+	<select id="selectApTransferFile" parameterType="kr.co.nurilife.fis.ap.service.ApTransferFileVO" resultMap="apTransferFile">
+
+			SELECT
+				TRANSFER_NO
+				, TRANSFER_DT
+				, BANK_CD
+				, FILE_NM
+				, TOT_CNT
+				, TOT_AMT
+				, NORM_CNT
+				, NORM_AMT
+				, ERR_CNT
+				, SEND_YN
+				, STAT_CD
+				, PROC_USER_ID
+				, RMK_CN
+				, REG_ID, TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+				, UPD_ID, TO_CHAR(UPD_DT, 'YYYY-MM-DD HH24:MI:SS') AS UPD_DT
+			FROM TB_AP_TRANSFER_FILE
+			WHERE TRANSFER_NO = #{transferNo}
+
+	</select>
+
+	<select id="selectApTransferFileList" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+
+			SELECT * FROM (
+				SELECT ROWNUM RN, TB.* FROM (
+					SELECT
+						  A.TRANSFER_NO,
+						  A.TRANSFER_DT,
+						  A.BANK_CD,
+						  A.FILE_NM,
+						  A.TOT_CNT,
+						  A.TOT_AMT,
+						  A.NORM_CNT,
+						  A.NORM_AMT,
+						  A.ERR_CNT,
+						  A.SEND_YN,
+						  A.STAT_CD,
+						  A.PROC_USER_ID,
+						  A.RMK_CN,
+						  A.REG_ID,
+						  A.REG_DT,
+						  A.UPD_ID,
+						  A.UPD_DT
+					FROM TB_AP_TRANSFER_FILE A
+					WHERE 1=1
+						<if test="searchCondition == 0">AND
+				TRANSFER_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				BANK_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+					ORDER BY TRANSFER_NO DESC
+				) TB WHERE ROWNUM &lt;= #{lastIndex}
+			) WHERE RN &gt; #{firstIndex}
+
+	</select>
+
+	<select id="selectApTransferFileListTotCnt" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="int">
+
+			SELECT COUNT(*) totcnt
+			FROM TB_AP_TRANSFER_FILE A
+			WHERE 1=1
+						<if test="searchCondition == 0">AND
+				TRANSFER_NO LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == 1">AND
+				BANK_CD LIKE '%' || #{searchKeyword} || '%'
+			</if>
+
+	</select>
+
+</mapper>

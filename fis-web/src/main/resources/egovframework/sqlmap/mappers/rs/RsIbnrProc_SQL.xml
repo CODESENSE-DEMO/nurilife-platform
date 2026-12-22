@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 미보고발생손해액 처리 (TB_RS_IBNR) SQL Mapper -->
+<mapper namespace="kr.co.nurilife.fis.rs.service.impl.RsIbnrProcMapper">
+
+	<select id="selectForUpdate" parameterType="string" resultMap="rsIbnrDAO.rsIbnr">
+		SELECT * FROM TB_RS_IBNR WHERE IBNR_NO = #{ibnrNo} FOR UPDATE
+	</select>
+
+	<update id="updateStatus" parameterType="map">
+		UPDATE TB_RS_IBNR
+		SET STAT_CD = #{aftStatCd}
+		  , PROC_USER_ID = #{userId}
+		  , UPD_ID = #{userId}
+		  , UPD_DT = SYSDATE
+		WHERE IBNR_NO = #{ibnrNo}
+		  AND STAT_CD = #{befStatCd}
+	</update>
+
+	<select id="selectStatusSummary" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+		SELECT STAT_CD, COUNT(*) AS CNT, NVL(SUM(PAID_AMT), 0) AS AMT, MIN(BASE_DT) AS MIN_DT, MAX(BASE_DT) AS MAX_DT
+		FROM TB_RS_IBNR
+		WHERE 1=1
+		<if test="searchStartDt != null and searchStartDt != ''">
+		  AND BASE_DT &gt;= #{searchStartDt}
+		</if>
+		<if test="searchEndDt != null and searchEndDt != ''">
+		  AND BASE_DT &lt;= #{searchEndDt}
+		</if>
+		GROUP BY STAT_CD
+		ORDER BY STAT_CD
+	</select>
+
+	<select id="selectOverdue" parameterType="map" resultMap="rsIbnrDAO.rsIbnr">
+		SELECT * FROM TB_RS_IBNR
+		WHERE BASE_DT &lt; #{limitDt}
+		  AND STAT_CD IN
+		<foreach collection="openStates" item="state" open="(" separator="," close=")">#{state}</foreach>
+		ORDER BY BASE_DT, IBNR_NO
+	</select>
+
+	<select id="selectForExport" parameterType="string" resultMap="rsIbnrDAO.rsIbnr">
+		SELECT * FROM TB_RS_IBNR
+		WHERE BASE_DT = #{stdDt}
+		  AND STAT_CD NOT IN ('99')
+		ORDER BY IBNR_NO
+	</select>
+
+	<select id="selectNextHistSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(HIST_SEQ), 0) + 1 FROM TB_RS_IBNR_HIST WHERE IBNR_NO = #{ibnrNo}
+	</select>
+
+	<select id="selectHistory" parameterType="string" resultType="egovMap">
+		SELECT HIST_SEQ, CHG_TYPE_CD, BEF_VALUE_CN, AFT_VALUE_CN, CHG_REASON_CN, CHG_USER_ID, CHG_DT
+		FROM TB_RS_IBNR_HIST
+		WHERE IBNR_NO = #{ibnrNo}
+		ORDER BY HIST_SEQ DESC
+	</select>
+
+	<select id="selectNextAprvSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(APRV_SEQ), 0) + 1 FROM TB_RS_IBNR_APRV WHERE IBNR_NO = #{ibnrNo}
+	</select>
+
+	<update id="updateApproval" parameterType="map">
+		UPDATE TB_RS_IBNR_APRV
+		SET APRV_STAT_CD = #{aprvStatCd}
+		  , APRV_USER_ID = #{userId}
+		  , APRV_USER_NM = #{userNm}
+		  , APRV_DT = #{aprvDt}
+		  , APRV_OPINION_CN = #{opinionCn}
+		  , UPD_ID = #{userId}
+		  , UPD_DT = SYSDATE
+		WHERE IBNR_NO = #{ibnrNo}
+		  AND APRV_STAT_CD = '01'
+	</update>
+
+	<select id="selectPendingAprvCnt" parameterType="string" resultType="int">
+		SELECT COUNT(*) FROM TB_RS_IBNR_APRV WHERE IBNR_NO = #{ibnrNo} AND APRV_STAT_CD = '01'
+	</select>
+
+	<select id="selectDayTotal" parameterType="string" resultType="java.util.HashMap">
+		SELECT COUNT(*) AS CNT, NVL(SUM(PAID_AMT), 0) AS AMT FROM TB_RS_IBNR WHERE BASE_DT = #{stdDt} AND STAT_CD NOT IN ('99')
+	</select>
+
+	<select id="selectNextReconSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(RECON_SEQ), 0) + 1 FROM TB_RS_IBNR_RECON WHERE RECON_DT = #{stdDt}
+	</select>
+
+	<select id="selectNextCrctSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(CRCT_SEQ), 0) + 1 FROM TB_RS_IBNR_CRCT WHERE IBNR_NO = #{ibnrNo}
+	</select>
+
+	<update id="updateCorrectValue" parameterType="map">
+		UPDATE TB_RS_IBNR SET PAID_AMT = #{aftValue}, UPD_ID = #{userId}, UPD_DT = SYSDATE WHERE IBNR_NO = #{ibnrNo}
+	</update>
+
+</mapper>

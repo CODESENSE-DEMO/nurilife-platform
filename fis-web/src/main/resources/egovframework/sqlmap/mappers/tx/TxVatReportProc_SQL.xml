@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 부가세신고 처리 (TB_TX_VAT_REPORT) SQL Mapper -->
+<mapper namespace="kr.co.nurilife.fis.tx.service.impl.TxVatReportProcMapper">
+
+	<select id="selectForUpdate" parameterType="string" resultMap="txVatReportDAO.txVatReport">
+		SELECT * FROM TB_TX_VAT_REPORT WHERE VAT_REPORT_NO = #{vatReportNo} FOR UPDATE
+	</select>
+
+	<update id="updateStatus" parameterType="map">
+		UPDATE TB_TX_VAT_REPORT
+		SET STAT_CD = #{aftStatCd}
+		  , PROC_USER_ID = #{userId}
+		  , UPD_ID = #{userId}
+		  , UPD_DT = SYSDATE
+		WHERE VAT_REPORT_NO = #{vatReportNo}
+		  AND STAT_CD = #{befStatCd}
+	</update>
+
+	<select id="selectStatusSummary" parameterType="kr.co.nurilife.common.vo.CmmDefaultVO" resultType="egovMap">
+		SELECT STAT_CD, COUNT(*) AS CNT, NVL(SUM(SALES_AMT), 0) AS AMT, MIN(REPORT_DT) AS MIN_DT, MAX(REPORT_DT) AS MAX_DT
+		FROM TB_TX_VAT_REPORT
+		WHERE 1=1
+		<if test="searchStartDt != null and searchStartDt != ''">
+		  AND REPORT_DT &gt;= #{searchStartDt}
+		</if>
+		<if test="searchEndDt != null and searchEndDt != ''">
+		  AND REPORT_DT &lt;= #{searchEndDt}
+		</if>
+		GROUP BY STAT_CD
+		ORDER BY STAT_CD
+	</select>
+
+	<select id="selectOverdue" parameterType="map" resultMap="txVatReportDAO.txVatReport">
+		SELECT * FROM TB_TX_VAT_REPORT
+		WHERE REPORT_DT &lt; #{limitDt}
+		  AND STAT_CD IN
+		<foreach collection="openStates" item="state" open="(" separator="," close=")">#{state}</foreach>
+		ORDER BY REPORT_DT, VAT_REPORT_NO
+	</select>
+
+	<select id="selectForExport" parameterType="string" resultMap="txVatReportDAO.txVatReport">
+		SELECT * FROM TB_TX_VAT_REPORT
+		WHERE REPORT_DT = #{stdDt}
+		  AND STAT_CD NOT IN ('99')
+		ORDER BY VAT_REPORT_NO
+	</select>
+
+	<select id="selectNextHistSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(HIST_SEQ), 0) + 1 FROM TB_TX_VAT_REPORT_HIST WHERE VAT_REPORT_NO = #{vatReportNo}
+	</select>
+
+	<select id="selectHistory" parameterType="string" resultType="egovMap">
+		SELECT HIST_SEQ, CHG_TYPE_CD, BEF_VALUE_CN, AFT_VALUE_CN, CHG_REASON_CN, CHG_USER_ID, CHG_DT
+		FROM TB_TX_VAT_REPORT_HIST
+		WHERE VAT_REPORT_NO = #{vatReportNo}
+		ORDER BY HIST_SEQ DESC
+	</select>
+
+	<select id="selectNextAprvSeq" parameterType="string" resultType="int">
+		SELECT NVL(MAX(APRV_SEQ), 0) + 1 FROM TB_TX_VAT_REPORT_APRV WHERE VAT_REPORT_NO = #{vatReportNo}
+	</select>
+
+	<update id="updateApproval" parameterType="map">
+		UPDATE TB_TX_VAT_REPORT_APRV
+		SET APRV_STAT_CD = #{aprvStatCd}
+		  , APRV_USER_ID = #{userId}
+		  , APRV_USER_NM = #{userNm}
+		  , APRV_DT = #{aprvDt}
+		  , APRV_OPINION_CN = #{opinionCn}
+		  , UPD_ID = #{userId}
+		  , UPD_DT = SYSDATE
+		WHERE VAT_REPORT_NO = #{vatReportNo}
+		  AND APRV_STAT_CD = '01'
+	</update>
+
+	<select id="selectPendingAprvCnt" parameterType="string" resultType="int">
+		SELECT COUNT(*) FROM TB_TX_VAT_REPORT_APRV WHERE VAT_REPORT_NO = #{vatReportNo} AND APRV_STAT_CD = '01'
+	</select>
+
+	<select id="selectDetailSum" parameterType="string" resultType="java.math.BigDecimal">
+		SELECT SUM(DTL_AMT) FROM TB_TX_VAT_REPORT_DTL WHERE VAT_REPORT_NO = #{vatReportNo}
+	</select>
+
+	<select id="selectAtchCnt" parameterType="string" resultType="int">
+		SELECT COUNT(*) FROM TB_TX_VAT_REPORT_ATCH WHERE VAT_REPORT_NO = #{vatReportNo} AND NVL(DEL_YN, 'N') = 'N'
+	</select>
+
+</mapper>
