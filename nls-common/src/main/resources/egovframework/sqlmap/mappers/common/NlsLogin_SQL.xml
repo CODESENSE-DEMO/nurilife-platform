@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 공통 로그인 (TB_CMN_USER) SQL Mapper -->
+<mapper namespace="kr.co.nurilife.common.login.service.impl.NlsLoginMapper">
+
+	<select id="selectUser" parameterType="string" resultType="kr.co.nurilife.common.vo.LoginVO">
+		SELECT USER_ID, USER_NM, PASSWORD_HASH AS PASSWORD, DEPT_CD, BRANCH_CD, AUTH_CD
+		FROM TB_CMN_USER
+		WHERE USER_ID = #{userId}
+		  AND USE_YN = 'Y'
+	</select>
+
+	<select id="selectFailCnt" parameterType="string" resultType="int">
+		SELECT LOGIN_FAIL_CNT FROM TB_CMN_USER WHERE USER_ID = #{userId}
+	</select>
+
+	<update id="updateLoginFail" parameterType="string">
+		UPDATE TB_CMN_USER SET LOGIN_FAIL_CNT = LOGIN_FAIL_CNT + 1 WHERE USER_ID = #{userId}
+	</update>
+
+	<update id="updateLoginSuccess" parameterType="map">
+		UPDATE TB_CMN_USER
+		SET LOGIN_FAIL_CNT = 0
+		  , LAST_LOGIN_IP = #{ip}
+		  , LAST_LOGIN_DT = SYSDATE
+		WHERE USER_ID = #{userId}
+	</update>
+
+</mapper>
